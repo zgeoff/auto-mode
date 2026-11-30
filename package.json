@@ -38,7 +38,7 @@
   },
   "scripts": {
     "audit": "bun audit --ignore=GHSA-g3hv-75wg-m249",
-    "bench": "bun --no-env-file src/secrets/find-secret.bench.ts",
+    "bench": "rig bench",
     "build": "tsdown",
     "check": "bun run format:check && bun run lint:full && bun run typecheck && bun run deadcode && bun run test && bun run build && bun run check:artifact && bun run publint",
     "deadcode": "bash scripts/run-knip.sh",
