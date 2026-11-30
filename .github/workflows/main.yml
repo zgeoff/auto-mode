@@ -27,7 +27,7 @@ jobs:
       cancel-in-progress: false
     permissions:
       contents: read
-    uses: zgeoff/tools/.github/workflows/bun-checks.yml@946b5834842f2d1b96bebf40ff5e3dd3b8443c5e # main
+    uses: zgeoff/tools/.github/workflows/bun-checks.yml@3c23a77f165bf3c69c026bb035bfaed14ee0f9d1 # main
     with:
       scripts: ${{ vars.BUN_CHECK_SCRIPTS }}
       node-version: ${{ vars.NODE_VERSION }}
@@ -50,7 +50,7 @@ jobs:
     permissions:
       contents: write
       pull-requests: write
-    uses: zgeoff/tools/.github/workflows/release-please.yml@946b5834842f2d1b96bebf40ff5e3dd3b8443c5e # main
+    uses: zgeoff/tools/.github/workflows/release-please.yml@3c23a77f165bf3c69c026bb035bfaed14ee0f9d1 # main
     with:
       app-id: ${{ vars.RELEASE_APP_ID }}
       merge: true
