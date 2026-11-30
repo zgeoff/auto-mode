@@ -23,8 +23,7 @@ None.
 ## Adding a check
 
 - Add a check as a package script, and add its name to the `BUN_CHECK_SCRIPTS` repo variable, as the
-  Jobs section of [ci-design](../ci-design/SKILL.md) says. Both
-  [`pr.yml`](../../../.github/workflows/pr.yml) and
+  Jobs section of the `ci-design` skill says. Both [`pr.yml`](../../../.github/workflows/pr.yml) and
   [`main.yml`](../../../.github/workflows/main.yml) pass that variable to `bun-checks.yml`, so the
   script runs on each pull request and each push to `main`. Read the current list with
   `gh variable get BUN_CHECK_SCRIPTS -R zgeoff/auto-mode`.
