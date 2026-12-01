@@ -13,7 +13,7 @@
         "@tsconfig/strictest": "2.0.8",
         "@types/bun": "1.4.4",
         "@types/node": "26.6.6",
-        "@zgeoff/agent-hooks": "0.3.9",
+        "@zgeoff/agent-hooks": "0.3.10",
         "@zgeoff/bun-test-extended": "0.2.4",
         "@zgeoff/chex": "0.4.8",
         "@zgeoff/diet": "0.3.8",
@@ -455,7 +455,7 @@
 
     "@yuku-toolchain/types": ["@yuku-toolchain/types@0.19.0", "", {}, "sha512-tFkNbsP4WXX9UMUC5syJGdK9dPMLK0PPaIuXCcCYH75sZ8MrebfBZ2XvCILRTw8AgLivSSCfDa4R67iYBDa4Kg=="],
 
-    "@zgeoff/agent-hooks": ["@zgeoff/agent-hooks@0.3.9", "", { "bin": { "agent-hooks": "dist/cli.js" } }, "sha512-WXlNADUa/kDl44evt+3u7pKA5lS7Ntnf0xxzOggfmknGwAMpK3pPpwch4bI5aeFQvUid60zKKTwQ2QHDOW47UQ=="],
+    "@zgeoff/agent-hooks": ["@zgeoff/agent-hooks@0.3.10", "", { "bin": { "agent-hooks": "dist/cli.js" } }, "sha512-WBcESfA+T6e4xpv+DCp2iCgg6XWMRj0abpkUJKGQVt9Vc9x0bgB/xzwnOVVApTPAqTlHIim0zeztm4nVzM+G2Q=="],
 
     "@zgeoff/bun-test-extended": ["@zgeoff/bun-test-extended@0.2.4", "", { "dependencies": { "jest-extended": "7.0.0", "jest-matcher-utils": "30.5.2" } }, "sha512-pjHhfUFSQVOG97CPobmUJ3v1xbigRe5DOD+7VDoe5IIYvAOMkctmkHznj4EKKnZSpQp0b3/jqvYuzIFrpeaZMw=="],
 
