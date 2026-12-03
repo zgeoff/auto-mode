@@ -72,7 +72,9 @@ jobs:
   # the version, so its push run is the one that finds a version missing.
   publish-check:
     needs: [release]
-    if: ${{ !cancelled() && needs.release.result == 'success' }}
+    if: >-
+      ${{ !cancelled() && github.event_name == 'push' && needs.release.result == 'success' &&
+      !contains(needs.*.result, 'failure') && !contains(needs.*.result, 'cancelled') }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     environment: release
@@ -102,7 +104,9 @@ jobs:
   # run.
   publish:
     needs: [publish-check]
-    if: ${{ !cancelled() && needs.publish-check.outputs.publish == 'true' }}
+    if: >-
+      ${{ !cancelled() && needs.publish-check.result == 'success' &&
+      needs.publish-check.outputs.publish == 'true' }}
     concurrency:
       group: publish
       cancel-in-progress: false
