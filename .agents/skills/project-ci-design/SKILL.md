@@ -13,7 +13,7 @@ metadata:
 
 | Fact            | Where                                                                                  |
 | --------------- | -------------------------------------------------------------------------------------- |
-| Test budget     | 1 min                                                                                  |
+| Test budget     | 1 min, the cap on the median time of the scripts step in `checks`                      |
 | Required checks | `gh api repos/zgeoff/auto-mode/rules/branches/main`, the `required_status_checks` rule |
 
 ## Departures
@@ -32,5 +32,5 @@ None.
   own check.
 - Rely on `checks.yml` to install gitleaks, shfmt and actionlint, so
   [`build-package-install.test.ts`](../../../e2e/build-package-install.test.ts) finds gitleaks. A
-  test that needs any other tool the runner image lacks has no shared setup to turn on: ask for it
-  in `zgeoff/tools`.
+  test that needs any other tool the runner image lacks has no shared setup to turn on: open an
+  issue in `zgeoff/tools` that asks for it.

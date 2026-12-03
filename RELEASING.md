@@ -13,21 +13,27 @@ OIDC npm publish step in `.github/workflows/main.yml`. No npm token lives in CI.
    the release pull request: a version bump per conventional-commit type, `CHANGELOG.md`, and the
    manifest. No lockfile repair is needed: `bun.lock` records dependency versions but not the
    package's own, so the bump leaves it valid.
-4. The same job merges the release pull request once its checks pass, and tags the merge
-   `auto-mode-vX.Y.Z` with a GitHub release.
+4. The same job merges the release pull request once its checks pass, then tags the merge
+   `auto-mode-vX.Y.Z` with a GitHub release, all in the one run. When a person merges the release
+   pull request by hand, the push run of that merge tags it instead.
 5. The merge starts a push run. After its `release` job, the `publish-check` job runs
    `bun run check:publish`, which reads the version in `package.json` at the tested commit and asks
-   npm whether it holds that version and whether it is newer than `latest`.
-6. When npm lacks the version, the `publish` job calls the shared `npm-publish.yml`, which builds,
-   packs and runs `npm publish --provenance` under OIDC. npm provenance records the run's own commit
-   as the source, which is the commit the run tested.
-
-No push run cancels another: they queue in one group, so every merge to `main` is tested. The
-`release` and `publish` jobs queue too, and a failed publish fails the run, so the next passed push
-run publishes the version again. A daily run and a manual dispatch run the checks and nothing else.
+   npm which versions it holds and what `latest` is.
+6. The `publish` job runs when npm lacks that version and the version is newer than `latest`. It
+   calls the shared `npm-publish.yml`, which builds, packs and runs `npm publish --provenance` under
+   OIDC. npm provenance records the run's own commit as the source, which is the commit the run
+   tested.
 
 A version older than npm's `latest` never publishes on its own, because `npm publish` moves
 `latest`. To ship one, publish it by hand under another dist-tag.
+
+## Concurrency
+
+Push runs queue in one group and never cancel a run that is in progress. GitHub keeps one waiting
+run per group, so when a third push arrives, it replaces the waiting run, and the next run tests a
+tree that holds both commits. The `release` and `publish` jobs keep every waiting run. A failed
+publish fails the run, so the next passed push run publishes the version again. A daily run and a
+manual dispatch run the checks and nothing else, each in a group of its own.
 
 ## One-time setup
 
@@ -69,7 +75,7 @@ Then open the package's access page on npmjs.com and add a trusted publisher: Gi
 - **Release pull request open but nothing published.** The App is not configured, its token step
   failed, or the pull request's checks ran past the release job's wait, so it did not merge. Merging
   it by hand from the GitHub UI works: the push run of that merge tags the release, and its
-  `publish` job publishes the version.
+  `publish` job publishes the version when npm lacks it.
 - **`npm publish` returns 404 or 403 on the first CI release.** The trusted publisher is not
   configured, or the first manual publish never happened.
 - **Tagged and released on GitHub but the npm publish failed.** The next push to `main` publishes
