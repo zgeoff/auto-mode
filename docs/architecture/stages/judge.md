@@ -31,7 +31,7 @@ on every review. Each review sends one user turn and then clears the conversatio
 evidence never reaches the next. The process takes one review at a time, and a review's deadline
 counts its wait for the reviews ahead of it. A change of model, framework, API or key starts a new
 process. Each CLI run ends when the prompted call it judges ends, so a judge server keeps the
-process alive between runs. The [overview](../overview.md#topology) covers the topology.
+process alive between runs. For the topology, read the [overview](../overview.md#topology).
 
 The judge reaches only the API its configuration names. The agent's own session can point Claude
 Code at another provider, such as a gateway to a non-Claude model, through `ANTHROPIC_*` variables
