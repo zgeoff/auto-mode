@@ -8,81 +8,33 @@ import { runProgram } from './run-program.ts';
 
 export interface PublishCheckOptions {
   readonly name: string;
-
-  // owner/name, as GITHUB_REPOSITORY holds it.
-  readonly repository: string;
-
-  readonly canPublishHere: boolean;
+  readonly version: string;
   readonly cwd: string;
   readonly env: Readonly<Record<string, string | undefined>>;
   readonly runProgram: RunProgram;
 }
 
-// The check reads every release tag, not the release this run tagged: a release whose publish run
-// failed stays pending, so each later push dispatches it again.
+// The check reads the version of the commit the run tested, never a release tag: the release job
+// tags the release pull request's merge, which may differ from the tested commit, and a version
+// that npm lacks stays pending, so each later push run publishes it again.
 export function runPublishCheck(options: Readonly<PublishCheckOptions>): PublishAction {
-  const run = { cwd: options.cwd, env: options.env };
-  const head = options.runProgram(['git', 'rev-parse', 'HEAD'], run);
-
-  if (head.exitCode !== 0) {
-    throw new Error(`git rev-parse HEAD failed: ${head.stderr.trim()}`);
-  }
-
-  const action = pickPublishAction({
+  return pickPublishAction({
     name: options.name,
-    head: head.stdout.trim(),
-    canPublishHere: options.canPublishHere,
-    registry: options.runProgram(
-      ['npm', 'view', options.name, 'versions', 'dist-tags', '--json'],
-      run,
-    ),
-    tagListing: options.runProgram(
-      ['git', 'ls-remote', '--tags', 'origin', `refs/tags/${options.name}-v*`],
-      run,
-    ),
+    version: options.version,
+    registry: options.runProgram(['npm', 'view', options.name, 'versions', 'dist-tags', '--json'], {
+      cwd: options.cwd,
+      env: options.env,
+    }),
   });
-
-  return action.kind === 'dispatch' ? runPublishDispatch(options, action) : action;
 }
 
-function runPublishDispatch(
-  options: Readonly<PublishCheckOptions>,
-  action: Extract<PublishAction, { kind: 'dispatch' }>,
-): PublishAction {
-  const result = options.runProgram(
-    [
-      'gh',
-      'workflow',
-      'run',
-      'main.yml',
-      '--repo',
-      options.repository,
-      '--ref',
-      action.tag,
-      '-f',
-      'republish=true',
-    ],
-    { cwd: options.cwd, env: options.env },
-  );
-
-  if (result.exitCode !== 0) {
-    return {
-      kind: 'fail',
-      reason: `gh workflow run at ${action.tag} failed: ${result.stderr.trim()}`,
-    };
-  }
-
-  return action;
-}
-
-const manifestSchema = z.object({ name: z.string() });
+const manifestSchema = z.object({ name: z.string(), version: z.string() });
 
 function runCLI(): void {
   const output = process.env['GITHUB_OUTPUT'];
-  const repository = process.env['GITHUB_REPOSITORY'];
 
-  if (output === undefined || repository === undefined) {
-    process.stderr.write('publish check: GITHUB_OUTPUT and GITHUB_REPOSITORY must be set\n');
+  if (output === undefined) {
+    process.stderr.write('publish check: GITHUB_OUTPUT must be set\n');
 
     process.exitCode = 2;
 
@@ -95,8 +47,7 @@ function runCLI(): void {
 
   const action = runPublishCheck({
     name: manifest.name,
-    repository,
-    canPublishHere: process.env['CAN_PUBLISH_HERE'] === 'true',
+    version: manifest.version,
     cwd,
     env: process.env,
     runProgram,

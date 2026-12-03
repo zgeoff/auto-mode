@@ -4,23 +4,15 @@ import type { ProgramResult } from './run-program.ts';
 export interface PublishFacts {
   readonly name: string;
 
-  // The commit the run checked out.
-  readonly head: string;
-
-  // npm provenance records the run's own commit as the package's source, so only a run whose
-  // checks passed on the tagged commit publishes; any other run hands the tag to a run at the tag.
-  readonly canPublishHere: boolean;
+  // The version in package.json of the commit the run tested.
+  readonly version: string;
 
   // `npm view <name> versions dist-tags --json`.
   readonly registry: ProgramResult;
-
-  // `git ls-remote --tags origin refs/tags/<name>-v*`.
-  readonly tagListing: ProgramResult;
 }
 
 export type PublishAction =
-  | { readonly kind: 'publish'; readonly tag: string; readonly reason: string }
-  | { readonly kind: 'dispatch'; readonly tag: string; readonly reason: string }
+  | { readonly kind: 'publish'; readonly reason: string }
   | { readonly kind: 'skip'; readonly reason: string }
   | { readonly kind: 'fail'; readonly reason: string };
 
@@ -29,9 +21,8 @@ const registrySchema = z.object({
   'dist-tags': z.object({ latest: z.string() }),
 });
 
-// npm publish moves latest to the version it publishes, so releases publish oldest first: a tag
-// that is not the oldest pending one waits, and a tag older than latest that never shipped stays
-// for a person to publish under another dist-tag.
+// npm publish moves latest to the version it publishes, so a version older than latest never
+// publishes on its own: a person publishes it under another dist-tag.
 export function pickPublishAction(facts: Readonly<PublishFacts>): PublishAction {
   const registry = registrySchema.safeParse(parseJSON(facts.registry.stdout));
 
@@ -42,43 +33,19 @@ export function pickPublishAction(facts: Readonly<PublishFacts>): PublishAction 
     };
   }
 
-  if (facts.tagListing.exitCode !== 0) {
-    return {
-      kind: 'fail',
-      reason: `git ls-remote for ${facts.name} tags failed: ${formatOutput(facts.tagListing)}`,
-    };
+  const spec = `${facts.name}@${facts.version}`;
+
+  if (registry.data.versions.includes(facts.version)) {
+    return { kind: 'skip', reason: `${spec} is on npm already` };
   }
 
   const latest = registry.data['dist-tags'].latest;
 
-  const published = new Set(registry.data.versions);
-
-  const oldest = collectReleaseTags(facts.name, facts.tagListing.stdout).find(
-    (release) => !published.has(release.version) && Bun.semver.order(release.version, latest) > 0,
-  );
-
-  if (oldest === undefined) {
-    return {
-      kind: 'skip',
-      reason: `no ${facts.name} release tag newer than ${latest} is missing from npm`,
-    };
+  if (Bun.semver.order(facts.version, latest) <= 0) {
+    return { kind: 'skip', reason: `${spec} is older than npm's latest, ${latest}` };
   }
 
-  const spec = `${facts.name}@${oldest.version}`;
-
-  if (facts.canPublishHere && oldest.commit === facts.head) {
-    return {
-      kind: 'publish',
-      tag: oldest.tag,
-      reason: `${spec} is the oldest release missing from npm, and ${oldest.tag} is this run's commit`,
-    };
-  }
-
-  return {
-    kind: 'dispatch',
-    tag: oldest.tag,
-    reason: `${spec} is the oldest release missing from npm, so a run at ${oldest.tag} (${oldest.commit}) publishes it`,
-  };
+  return { kind: 'publish', reason: `${spec} is newer than npm's latest, ${latest}, and missing` };
 }
 
 function parseJSON(text: string): unknown {
@@ -93,34 +60,4 @@ function formatOutput(result: ProgramResult): string {
   const output = [result.stderr.trim(), result.stdout.trim()].filter((text) => text !== '');
 
   return `exit ${result.exitCode}${output.length === 0 ? '' : `: ${output.join('\n')}`}`;
-}
-
-interface ReleaseTag {
-  readonly tag: string;
-  readonly version: string;
-  readonly commit: string;
-}
-
-// release-please tags a node package <name>-v<version>. An annotated tag lists the tag object on
-// its own ref and the commit on the peeled ^{} ref; a lightweight tag, which a GitHub release
-// creates, lists only the commit.
-function collectReleaseTags(name: string, listing: string): ReleaseTag[] {
-  const commits = new Map<string, string>();
-
-  for (const line of listing.split('\n').filter((entry) => entry !== '')) {
-    const [sha = '', ref = ''] = line.split('\t');
-    const peeled = ref.endsWith('^{}');
-    const tag = ref.replace(/^refs\/tags\//u, '').replace(/\^\{\}$/u, '');
-
-    if (peeled || !commits.has(tag)) {
-      commits.set(tag, sha);
-    }
-  }
-
-  const prefix = `${name}-v`;
-
-  return [...commits]
-    .map(([tag, commit]) => ({ tag, version: tag.slice(prefix.length), commit }))
-    .filter((release) => release.tag.startsWith(prefix) && /^\d+\.\d+\.\d+$/u.test(release.version))
-    .toSorted((left, right) => Bun.semver.order(left.version, right.version));
 }
