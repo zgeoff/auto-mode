@@ -77,9 +77,9 @@ if (request !== null) {
 
 ## Configuration
 
-For every field, read the [configuration](./docs/guides/configuration.md) guide. For the judge, the
-provider presets and the credentials, read the
-[judge and model roles](./docs/guides/judge-and-model-roles.md) guide.
+For the judge, the provider presets and the credentials, read the
+[judge and model roles](./docs/guides/judge-and-model-roles.md) guide. For every other field, read
+the [configuration](./docs/guides/configuration.md) guide.
 
 ## Documentation
 
