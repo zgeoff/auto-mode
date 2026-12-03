@@ -12,7 +12,7 @@ export interface PublishFacts {
 }
 
 export type PublishAction =
-  | { readonly kind: 'publish'; readonly latest: boolean; readonly reason: string }
+  | { readonly kind: 'publish'; readonly reason: string }
   | { readonly kind: 'skip'; readonly reason: string }
   | { readonly kind: 'fail'; readonly reason: string };
 
@@ -21,9 +21,8 @@ const registrySchema = z.object({
   'dist-tags': z.object({ latest: z.string() }),
 });
 
-// A version that npm lacks publishes, so a rerun of a failed older release can still ship it. Only
-// a version newer than npm's latest may become latest: npm publish moves latest to what it
-// publishes, so an older version publishes under another dist-tag.
+// npm publish moves latest to the version it publishes, so a version older than latest never
+// publishes on its own: a person publishes it under another dist-tag.
 export function pickPublishAction(facts: Readonly<PublishFacts>): PublishAction {
   const registry = registrySchema.safeParse(parseJSON(facts.registry.stdout));
 
@@ -43,18 +42,10 @@ export function pickPublishAction(facts: Readonly<PublishFacts>): PublishAction 
   const latest = registry.data['dist-tags'].latest;
 
   if (Bun.semver.order(facts.version, latest) <= 0) {
-    return {
-      kind: 'publish',
-      latest: false,
-      reason: `${spec} is missing from npm and older than npm's latest, ${latest}`,
-    };
+    return { kind: 'skip', reason: `${spec} is older than npm's latest, ${latest}` };
   }
 
-  return {
-    kind: 'publish',
-    latest: true,
-    reason: `${spec} is newer than npm's latest, ${latest}, and missing`,
-  };
+  return { kind: 'publish', reason: `${spec} is newer than npm's latest, ${latest}, and missing` };
 }
 
 function parseJSON(text: string): unknown {
