@@ -27,8 +27,10 @@ None.
   Both [`pr.yml`](../../../.github/workflows/pr.yml) and
   [`main.yml`](../../../.github/workflows/main.yml) call the shared `checks.yml`, which runs that
   list, so the script runs on each pull request and each push to `main`.
-- `ci-settings.test.ts` fails when `ci.yml` lists a script that `package.json` lacks, and when the
-  `test` script runs `build`, which `ci.yml` lists as its own check.
-- `checks.yml` installs gitleaks, shfmt and actionlint, so `e2e/build-package-install.test.ts` finds
-  gitleaks. A test that needs any other tool the runner image lacks has no shared setup to turn on:
-  ask for it in `zgeoff/tools`.
+- Expect [`ci-settings.test.ts`](../../../ci-settings.test.ts) to fail when `ci.yml` lists a script
+  that `package.json` lacks, and when the `test` script runs `build`, which `ci.yml` lists as its
+  own check.
+- Rely on `checks.yml` to install gitleaks, shfmt and actionlint, so
+  [`build-package-install.test.ts`](../../../e2e/build-package-install.test.ts) finds gitleaks. A
+  test that needs any other tool the runner image lacks has no shared setup to turn on: ask for it
+  in `zgeoff/tools`.
