@@ -24,8 +24,8 @@ OIDC npm publish step in `.github/workflows/main.yml`. No npm token lives in CI.
    OIDC. npm provenance records the run's own commit as the source, which is the commit the run
    tested.
 
-A version older than npm's `latest` never publishes on its own, because `npm publish` moves
-`latest`. To ship one, publish it by hand under another dist-tag.
+A version older than npm's `latest` never publishes on its own, because `npm publish` would move
+`latest` back to it. To ship one, publish it by hand under another dist-tag.
 
 ## Concurrency
 
@@ -33,8 +33,8 @@ Push runs queue in one group and never cancel a run that is in progress. GitHub 
 run per group, so when a third push arrives, it replaces the waiting run, and the next run tests a
 tree that holds both commits. Inside a run, the `release` and `publish` jobs each have a group of
 their own that keeps every waiting job, so no release job is dropped once its run starts. A failed
-publish fails the run, so the next passed push run publishes the version again. A daily run and a
-manual dispatch run the checks and nothing else, each in a group of its own.
+publish fails the run, and the next push run whose checks pass publishes the version again. A daily
+run and a manual dispatch run the checks and nothing else, each in a group of its own.
 
 ## One-time setup
 
@@ -92,8 +92,8 @@ Then open the package's access page on npmjs.com and add a trusted publisher: Gi
      `gh release create auto-mode-vX.Y.Z --target <merge commit> --title auto-mode-vX.Y.Z --notes-file <notes>`.
   3. Mark the pull request tagged, so release-please stops retrying it:
      `gh pr edit <number> --remove-label 'autorelease: pending' --add-label 'autorelease: tagged'`.
-  4. Publish the version: the next push run to `main` does it, or re-run the failed jobs of the push
-     run that merged the release pull request.
+  4. Re-run the failed jobs of the push run that merged the release pull request, or wait for the
+     next push run to `main` to publish the version.
 
 - **Cutting a specific version.** Put `Release-As: X.Y.Z` in the footer of a commit that lands on
   `main`. With squash merges that means the squash commit body, so pass it explicitly:

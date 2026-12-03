@@ -72,12 +72,12 @@ Put evaluation reports in the private zgeoff/auto-mode-evals repository, never i
 
 ## Commands
 
-- Run these locally: `bun run lint`, which is plain oxlint, `bun run check:docs`, and the tests for
+- Locally, run `bun run lint`, which is plain oxlint, then `bun run check:docs` and the tests for
   the files you touched.
-- Leave the whole-tree checks to CI: `bun run lint:full`, which adds the type-aware pass and the
-  type check, and the other scripts that [`.github/ci.yml`](.github/ci.yml) lists, such as
-  `typecheck`, `deadcode` and the full `test`. They need more memory than the host may have, so
-  never run them locally.
+- Leave the whole-tree checks to CI, and never run them locally, because they need more memory than
+  the host may have. They are `bun run lint:full`, which adds the type-aware pass and the type
+  check, and the other scripts that [`.github/ci.yml`](.github/ci.yml) lists, such as `typecheck`,
+  `deadcode` and the full `test`.
 - lefthook runs the light checks before a commit and a push. Leave the heavier checks to CI, because
   the host may have little memory.
 - Invoke a gate by its root `package.json` script name, never by re-spelling the command.

@@ -115,8 +115,8 @@ invalid output into diagnostics.
 
 ## Check the mod
 
-Run the mod gate with Claude Code 2.1.292 installed. CI does not run it, because the runner has no
-Claude Code:
+CI does not run the mod gate, because the runner has no Claude Code. Run it yourself, with Claude
+Code 2.1.292 installed:
 
 ```bash
 bun --no-env-file scripts/check-claude-mod.ts
