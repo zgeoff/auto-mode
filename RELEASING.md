@@ -31,7 +31,8 @@ A version older than npm's `latest` never publishes on its own, because `npm pub
 
 Push runs queue in one group and never cancel a run that is in progress. GitHub keeps one waiting
 run per group, so when a third push arrives, it replaces the waiting run, and the next run tests a
-tree that holds both commits. The `release` and `publish` jobs keep every waiting run. A failed
+tree that holds both commits. Inside a run, the `release` and `publish` jobs each have a group of
+their own that keeps every waiting job, so no release job is dropped once its run starts. A failed
 publish fails the run, so the next passed push run publishes the version again. A daily run and a
 manual dispatch run the checks and nothing else, each in a group of its own.
 
