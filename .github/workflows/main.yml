@@ -31,12 +31,12 @@ jobs:
     permissions:
       contents: read
       actions: read # reads past runs to find the base
-    uses: zgeoff/tools/.github/workflows/pick-tests.yml@bae3abcb462324dd203c5df8c68b5a65391dc53d # main
+    uses: zgeoff/tools/.github/workflows/pick-tests.yml@2ef947b6471234189f17ad87b34919ccad783562 # main
     with:
       only: ${{ inputs.tests }}
 
   checks:
-    uses: zgeoff/tools/.github/workflows/checks.yml@bae3abcb462324dd203c5df8c68b5a65391dc53d # main
+    uses: zgeoff/tools/.github/workflows/checks.yml@2ef947b6471234189f17ad87b34919ccad783562 # main
 
   # Runs on a push only, after every other job succeeded or was skipped. The shared job opens or
   # updates the release PR, merges it once its checks pass, and tags the merge in the same run.
@@ -54,7 +54,7 @@ jobs:
     permissions:
       contents: write
       pull-requests: write
-    uses: zgeoff/tools/.github/workflows/release-please.yml@bae3abcb462324dd203c5df8c68b5a65391dc53d # main
+    uses: zgeoff/tools/.github/workflows/release-please.yml@2ef947b6471234189f17ad87b34919ccad783562 # main
     with:
       app-id: ${{ vars.RELEASE_APP_ID }}
       merge: true
@@ -114,6 +114,6 @@ jobs:
     permissions:
       contents: read
       id-token: write
-    uses: zgeoff/tools/.github/workflows/npm-publish.yml@bae3abcb462324dd203c5df8c68b5a65391dc53d # main
+    uses: zgeoff/tools/.github/workflows/npm-publish.yml@2ef947b6471234189f17ad87b34919ccad783562 # main
     with:
       paths: '["."]'
