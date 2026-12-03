@@ -24,11 +24,13 @@ None.
 
 ## Running the suite
 
-- Run `bun run test`. It builds `dist/`, runs the unit tests through `rig unit`, the `@zgeoff/rig`
-  test runner, and then runs the `e2e/` tests through `bun run test:e2e`. That script runs
-  `rig e2e`, which builds `dist/` again with the `auto-mode` program's `build` command in
-  [`rig.config.ts`](../../../rig.config.ts). `bun run test:related <files>` builds `dist/` too, then
-  runs the tests beside the files you name through `rig related`.
+- Run `bun run build`, then `bun run test`. A few unit tests, such as
+  [`check-artifact.test.ts`](../../../scripts/check-artifact.test.ts), run `dist/`, and `test` no
+  longer builds it. `test` runs the unit tests through `rig unit`, the `@zgeoff/rig` test runner,
+  and then runs the `e2e/` tests through `bun run test:e2e`. That script runs `rig e2e`, which
+  builds `dist/` again with the `auto-mode` program's `build` command in
+  [`rig.config.ts`](../../../rig.config.ts). `bun run test:related <files>` builds `dist/` first,
+  then runs the tests beside the files you name through `rig related`.
 - Keep `--no-env-file` and `--conditions=auto-mode-eval` in the `BUN_OPTIONS` variable that the
   `test` and `test:related` scripts in [`package.json`](../../../package.json) set. `rig related`
   passes no flags on to `bun test`, and Bun reads `BUN_OPTIONS` in every process that rig starts.

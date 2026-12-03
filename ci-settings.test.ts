@@ -22,8 +22,9 @@ test('it lists in .github/ci.yml only scripts that package.json holds', async ()
 });
 
 // The build runs as its own listed script, so a test script that builds too builds twice.
-test('it keeps the build out of the test script', async () => {
+test('it keeps the build out of the test script and runs it before the tests', async () => {
   const ctx = await setupTest();
 
   expect(ctx.scripts['test']).not.toContain('build');
+  expect(ctx.listed.indexOf('build')).toBeLessThan(ctx.listed.indexOf('test'));
 });
