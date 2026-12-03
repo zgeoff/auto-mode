@@ -16,10 +16,10 @@ None.
 
 ## auto-mode's verbs
 
-Use the verbs `classify` and `record` only for the two jobs below. The verb table in
-[code-style](../code-style/SKILL.md) has no row for either job. The lint rule accepts both verbs, so
-check in review that each function does its verb's job. Both jobs may do I/O, which the table's
-`pick` and `build` rows forbid.
+Use the verbs `classify` and `record` only for the two jobs below. The verb table in the
+`code-style` skill has no row for either job. The lint rule accepts both verbs, so check in review
+that each function does its verb's job. Both jobs may do I/O, which the table's `pick` and `build`
+rows forbid.
 
 - Name a function `classify…` when it decides whether a tool call, or a part of one such as its
   target path, may go ahead, and returns that decision.
