@@ -18,6 +18,7 @@ test('it publishes a version newer than latest that npm lacks', () => {
     pickPublishAction({ name: 'widget', version: '2.4.0', registry: ctx.registry }),
   ).toStrictEqual({
     kind: 'publish',
+    latest: true,
     reason: "widget@2.4.0 is newer than npm's latest, 2.3.0, and missing",
   });
 });
@@ -30,12 +31,16 @@ test('it skips a version that npm holds already', () => {
   ).toStrictEqual({ kind: 'skip', reason: 'widget@2.3.0 is on npm already' });
 });
 
-test('it skips a version older than latest that never reached npm, so latest never moves back', () => {
+test('it publishes a version older than latest that never reached npm, without moving latest', () => {
   const ctx = setupTest();
 
   expect(
     pickPublishAction({ name: 'widget', version: '2.2.0', registry: ctx.registry }),
-  ).toStrictEqual({ kind: 'skip', reason: "widget@2.2.0 is older than npm's latest, 2.3.0" });
+  ).toStrictEqual({
+    kind: 'publish',
+    latest: false,
+    reason: "widget@2.2.0 is missing from npm and older than npm's latest, 2.3.0",
+  });
 });
 
 test('it fails when npm cannot reach the registry', () => {
