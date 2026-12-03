@@ -5,7 +5,7 @@ export default defineRig({
     'auto-mode': {
       package: '.',
       source: 'src/cli.ts',
-      build: 'bun run build',
+      build: 'bun scripts/ensure-build.ts',
       artifact: 'dist/cli.js',
     },
   },

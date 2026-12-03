@@ -56,7 +56,7 @@
     "lint:full": "TSRS_FAST=1 oxlint --type-aware --type-check --report-unused-disable-directives-severity error",
     "prepare": "command -v git > /dev/null 2>&1 && lefthook install --force || true",
     "publint": "publint",
-    "test": "BUN_OPTIONS='--no-env-file --conditions=auto-mode-eval' rig unit && bun run test:e2e",
+    "test": "bun scripts/ensure-build.ts && BUN_OPTIONS='--no-env-file --conditions=auto-mode-eval' rig unit && bun run test:e2e",
     "test:e2e": "BUN_OPTIONS='--no-env-file --conditions=auto-mode-eval' rig e2e",
     "typecheck": "tsrs --fast -p tsconfig.json --noEmit",
     "test:related": "bun run build && BUN_OPTIONS='--no-env-file --conditions=auto-mode-eval' rig related",
