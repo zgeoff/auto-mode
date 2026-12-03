@@ -171,9 +171,9 @@ spawned process. Stand in for `claude` with
 
 ## The Claude Code mod checks
 
-- Run the checks in `mods/auto-mode/hooks/` with `bun run check:claude-mod`, with `claude` on your
-  `PATH`. [`check-claude-mod.ts`](../../../scripts/check-claude-mod.ts) runs them as the shared
-  testing skill's "Claude Code mod checks" reference says.
+- Run the checks in `mods/auto-mode/hooks/` with `bun --no-env-file scripts/check-claude-mod.ts`,
+  with `claude` on your `PATH`. [`check-claude-mod.ts`](../../../scripts/check-claude-mod.ts) runs
+  them as the shared testing skill's "Claude Code mod checks" reference says.
 - Add a declaration to the `claude-code/testing` module in
   [`testing.d.ts`](../../../mods/auto-mode/hooks/testing.d.ts) only after you find it in the Claude
   Code test runner's own declarations, as that reference says.

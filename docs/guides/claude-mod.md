@@ -115,11 +115,11 @@ invalid output into diagnostics.
 
 ## Check the mod
 
-Run the mod gate with Claude Code 2.1.292 installed. CI runs it too, inside `bun run check`, which
-is too heavy to run locally:
+Run the mod gate with Claude Code 2.1.292 installed. CI does not run it, because the runner has no
+Claude Code:
 
 ```bash
-bun run check:claude-mod
+bun --no-env-file scripts/check-claude-mod.ts
 ```
 
 The mod gate stages its native event tests outside Bun's discovery tree, then runs plugin validation
