@@ -1,8 +1,8 @@
 # auto-mode documentation
 
 auto-mode answers the permission prompts Claude Code would show, through a Claude Code mod that runs
-the auto-mode CLI for each prompted call. The [root README](../README.md) covers install and
-everyday use.
+the auto-mode CLI for each prompted call. For install and everyday use, read the
+[root README](../README.md).
 
 ## Architecture
 
@@ -44,8 +44,10 @@ everyday use.
 
 ## Guides
 
-- [Configuration](./guides/configuration.md): every `config.json` field, the provider presets, and
-  how the API key is found.
+- [Configuration](./guides/configuration.md): every `config.json` field except the classifier and
+  judge entries, which have their own guide.
+- [Configure the judge and the model roles](./guides/judge-and-model-roles.md): the classifier and
+  judge entries, the provider presets, how the API key is found, and how the judge reviews a deny.
 - [Declaring a session's scope](./guides/scope-file.md): the scope file format a launcher writes,
   with an example, and how to write it.
 - [Claude permission mod](./guides/claude-mod.md): the request and verdict, the time limits, and a
