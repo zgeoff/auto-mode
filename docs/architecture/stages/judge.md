@@ -40,8 +40,8 @@ environment, with the session's output cap, `CLAUDE_CODE_MAX_OUTPUT_TOKENS`. The
 `claude-code` judge then reaches Claude through the user's own Claude login. A judge on another
 Anthropic-compatible API, such as the `glm` or `spark` preset, gets that API's address and the
 judge's key as its own `ANTHROPIC_*` variables
-([configuration](../../guides/configuration.md#classifiers)). Jev itself can never be the judge,
-because it writes no reasons.
+([configuration](../../guides/judge-and-model-roles.md#classifiers)). Jev itself can never be the
+judge, because it writes no reasons.
 
 When a request trips a safety stop, Claude Code answers it on a fallback model, so the judge reads
 the model that wrote the reply from the turn's last top-level assistant message, and takes the
