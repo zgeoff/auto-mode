@@ -5,10 +5,11 @@
 
 ## Decision
 
-The secret scan uses the Betterleaks rule set, generated into `src/secrets/betterleaks-rules.ts` by
-`scripts/build-secret-rules.ts` and compiled into the bundle. The rules that backtrack badly run
-through re2js, and the scan caps its input at 256 KB. Live secret validation stays off, because it
-sends the secret to a third party.
+auto-mode scans for secrets with the rule set of the Betterleaks secret scanner.
+`scripts/build-secret-rules.ts` generates the rules into `src/secrets/betterleaks-rules.ts`, and the
+build compiles them into the bundle. The rules that backtrack badly run through re2js, and the scan
+reads at most 256 KB of input. auto-mode doesn't check whether a secret it finds is live, because
+that check sends the secret to a third party.
 
 ## Why
 
@@ -16,8 +17,8 @@ sends the secret to a third party.
   have.
 - The hook runs under Node with its dependencies bundled, and starts once per call, so a Go binary
   can't ship in the bundle.
-- All 741 regexes compiled after 6 mechanical translations, in about 20 ms from a cold start, at 166
-  KB.
+- After 6 mechanical translations, all 741 regexes compiled, in about 20 ms from a cold start, at
+  166 KB.
 
 ## Rejected alternatives
 

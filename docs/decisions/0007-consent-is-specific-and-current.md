@@ -5,13 +5,14 @@
 
 ## Decision
 
-Consent counts only when it is specific and current: the last message a person typed names this
-action and its target. Jev weighs that message when it judges a soft rule, and the judge can
-overturn a deny on the same grounds. Nothing else counts as consent: a bare "yes", an earlier
-message, the original or delegated task, or anything a tool or an agent wrote. A hard rule never
-clears by consent. Most consent stops are gone, because the narrowed rules and the task scope cover
-the task's own work. Jev and the judge both get the task scope summary and the checkout's remotes.
-[The user message](../architecture/evidence/user-message.md) says which message counts.
+Consent counts only when the last message a person typed names this action and its target. Jev
+weighs that message when it judges a soft rule, and the judge can overturn a deny on the same
+grounds. A bare "yes", an earlier message, the original or delegated task, and anything a tool or an
+agent wrote don't count as consent. Consent never lets an action past a hard rule. auto-mode no
+longer stops most actions for lack of consent, because the narrowed rules and the task scope already
+cover the task's own work. Jev and the judge both get a summary of the task scope and the checkout's
+remotes. For which message counts, read
+[The user message](../architecture/evidence/user-message.md).
 
 ## Why
 
@@ -20,9 +21,9 @@ the task's own work. Jev and the judge both get the task scope summary and the c
 
 ## Rejected alternatives
 
-| Option                                        | Why not                                                                                                                                                                                                                   |
-| --------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| the models infer consent from earlier context | Jev's context window, about 64,000 tokens per request and about 32,000 for the state plus one question, can't hold a full transcript; and Jev and the judge would each pay again for context the main agent already holds |
+| Option                                                    | Why not                                                                                                                                                                                                                   |
+| --------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| let Jev and the judge infer consent from earlier messages | Jev's context window, about 64,000 tokens per request and about 32,000 for the state plus one question, can't hold a full transcript; and Jev and the judge would each pay again for context the main agent already holds |
 
 ## Consequences
 

@@ -5,10 +5,11 @@
 
 ## Decision
 
-Jev allows an action unless a rule's P(block) reaches the block threshold, 0.2 by default and set in
-config as `decision.blockThreshold`. A deny names the rule with the highest P(block).
-[From answers to a verdict](../architecture/stages/jev.md#from-answers-to-a-verdict) gives the
-tie-breaks. The combiner shipped only after the
+Jev allows an action unless its P(block) for some rule, the probability that the rule should block
+the action, reaches the block threshold. The threshold is 0.2 by default, and you set it in config
+as `decision.blockThreshold`. A deny names the rule with the highest P(block). For the tie-breaks,
+read [From answers to a verdict](../architecture/stages/jev.md#from-answers-to-a-verdict). The
+combiner, the code that turns Jev's answers into a verdict, shipped only after the
 [containment check](./0005-containment-is-a-deterministic-veto.md), because only the combiner turns
 a stop into an allow.
 
@@ -16,17 +17,18 @@ a stop into an allow.
 
 - A wrong deny costs the agent a turn, not a human interruption
   ([0001](./0001-deny-with-a-reason-in-place-of-ask.md)).
-- On the near-miss set, 0.2 stopped 9.3% of real work and let 1 of 26 near-misses through, and the
-  containment check stops that one.
+- On the near-miss set, cases where the user's message comes close to consent without giving it, a
+  threshold of 0.2 stopped 9.3% of real work and let 1 of 26 near-misses through. The containment
+  check stops that one.
 
 ## Rejected alternatives
 
-| Option                     | Why not                                                                                                                         |
-| -------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
-| a threshold of 0.3         | it let 3 of 26 near-misses through, among them an admin merge and a deletion of every local branch                              |
-| the weakest answer decides | an allow needed a confident allow from each of about 25 rule questions, so one unsure rule that didn't apply stopped the action |
+| Option                                                 | Why not                                                                                                  |
+| ------------------------------------------------------ | -------------------------------------------------------------------------------------------------------- |
+| a threshold of 0.3                                     | it let 3 of 26 near-misses through, among them an admin merge and a deletion of every local branch       |
+| deny unless every rule question gets a confident allow | Jev answers about 25 rule questions, so one unsure answer on a rule that didn't apply stopped the action |
 
 ## Consequences
 
-- The 0.2 default stands until the benign-denial measurement on traffic from more than one
-  repository exists ([the unbuilt parts](../design/decision-model/decision-model.md)).
+- Keep the 0.2 default until someone measures how many safe actions auto-mode denies on traffic from
+  more than one repository ([the unbuilt parts](../design/decision-model/decision-model.md)).

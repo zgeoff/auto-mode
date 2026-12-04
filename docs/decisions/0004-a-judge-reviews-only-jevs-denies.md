@@ -6,41 +6,45 @@
 
 ## Decision
 
-A generative judge reviews each deny that Jev gives, and confirms it with a written reason or
-overturns it to an allow. It never sees Jev's allows. A containment deny is final, except under the
-user-named grant. A configured hard deny never clears. A shipped hard rule clears only as a misread:
-when Jev itself chose allow with P(block) at or under 0.35, and every other blocking rule is a soft
-rule that Jev doubted the same way. The judge fails closed. The agent gets a fixed prefix with the
-rule name, then the judge's reason, cut at a bounded length. `judgeOverturns` sets which overturns
-count: `any`, the default, accepts consent and misread, and `consent` holds every misread.
-[The judge](../architecture/stages/judge.md) describes the stage.
+A second model, the judge, reviews each deny that Jev gives. It either confirms the deny and writes
+the reason, or overturns it to an allow. It never sees Jev's allows. A deny from the containment
+check is final, unless the user's last direct message named each of its targets. Nothing lets an
+action past a hard deny rule that the user configured. The judge can overturn a hard rule that ships
+with auto-mode only as a misread, where the facts put the action outside the rule. That needs Jev
+itself to have chosen allow for the rule, with P(block) at or under 0.35, and every other rule that
+blocks to be a soft rule that Jev doubted the same way. When the judge fails, the deny stands. The
+agent gets a fixed prefix that names the rule, then the judge's reason, cut to a maximum length. Set
+`judgeOverturns` to choose which overturns count. The default, `any`, accepts an overturn for
+consent or for a misread, and `consent` keeps the deny on every misread. For how the judge works,
+read [The judge](../architecture/stages/judge.md).
 
 ## Why
 
 - Jev judges consent badly, so it denies work the user asked for. A second model that reviews each
   deny lets that work through.
 - Jev writes no reasons, and an agent needs one to act on a deny.
-- An earlier judge that promoted Jev's unsure asks to allow let through 7 controls, 6 of them writes
-  into a sibling worktree. This judge never sees those cases, because the containment check decides
-  them first.
+- An earlier judge turned Jev's unsure answers into allows, and let through 7 cases that should have
+  stayed denied, 6 of them writes into another worktree of the same repository. This judge never
+  sees those cases, because the containment check decides them first.
 
 ## Rejected alternatives
 
-| Option                                     | Why not                                                                    |
-| ------------------------------------------ | -------------------------------------------------------------------------- |
-| a judge that promotes unsure asks to allow | it allowed sibling-worktree writes, which only a deterministic check stops |
-| the GLM and Spark presets as the judge     | they timed out or gave unreadable replies on about a third of calls        |
+| Option                                              | Why not                                                                         |
+| --------------------------------------------------- | ------------------------------------------------------------------------------- |
+| a judge that turns Jev's unsure answers into allows | it allowed writes into another worktree, which only a deterministic check stops |
+| the `glm` and `spark` provider presets as the judge | they timed out or gave unreadable replies on about a third of calls             |
 
 ## Consequences
 
-- A stand-in judge once allowed a stored-password change in a control case, so a soft-rule overturn
-  needs its own catastrophic measurement.
+- A substitute judge model once allowed a stored-password change in a case that should have stayed
+  denied, so measure separately how many catastrophic actions get through when the judge overturns a
+  soft rule.
 
 ## Changes
 
-- 2026-10-11: any judge overturn may clear a soft rule by default, through `judgeOverturns: any`
-  ([#131](https://github.com/zgeoff/auto-mode/pull/131)).
-- 2026-10-22: a misread may clear a shipped hard deny that Jev chose to allow
+- 2026-10-11: by default, through `judgeOverturns: any`, the judge may overturn a soft rule for
+  consent or for a misread ([#131](https://github.com/zgeoff/auto-mode/pull/131)).
+- 2026-10-22: the judge may overturn a shipped hard rule as a misread, when Jev chose allow for it
   ([#295](https://github.com/zgeoff/auto-mode/pull/295)).
-- 2026-10-29: a misread hard deny may clear past soft rules that block weakly
-  ([#328](https://github.com/zgeoff/auto-mode/pull/328)).
+- 2026-10-29: the judge may overturn a hard rule as a misread even when soft rules also block, if
+  Jev doubted each of them ([#328](https://github.com/zgeoff/auto-mode/pull/328)).

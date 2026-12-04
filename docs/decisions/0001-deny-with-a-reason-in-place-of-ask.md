@@ -5,28 +5,29 @@
 
 ## Decision
 
-Every verdict that isn't an allow is a deny with a reason, and the agent carries on with the rest of
-its task. The reason names the rule, what it refused and what would clear it. `policy/denial.md`
-tells the agent not to reach the same result another way. No stage asks a human about one action: a
-human sees an action only when the [denial budget](../architecture/stages/denial-budget.md) runs
-out, or when auto-mode gives no verdict and Claude Code keeps its own prompt.
+When auto-mode doesn't allow an action, it denies it with a reason, and the agent carries on with
+the rest of its task. The reason names the rule, what it refused and what would let the action
+through. In `policy/denial.md`, auto-mode tells the agent not to reach the same result another way.
+No part of auto-mode asks a human about a single action. A human sees an action only when the agent
+runs out of its [denial budget](../architecture/stages/denial-budget.md), or when auto-mode gives no
+verdict and Claude Code shows its own prompt.
 
 ## Why
 
-- A deny reason already reaches the agent word for word, so the change needed no new harness
-  feature.
-- Under the old model, every verdict that wasn't an allow was a human prompt.
+- Claude Code already passes a deny reason to the agent word for word, so the change needed no new
+  Claude Code feature.
+- Before this change, auto-mode asked a human about every action it didn't allow.
 - Anthropic's own auto mode denies with a reason in the same way.
 
 ## Rejected alternatives
 
-| Option                                     | Why not                                                                                            |
-| ------------------------------------------ | -------------------------------------------------------------------------------------------------- |
-| an ask for each action that isn't an allow | it interrupts a human on each unsure answer; a human should see an action only when recovery fails |
+| Option                                                | Why not                                                                                                                             |
+| ----------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| ask a human about each action auto-mode doesn't allow | it interrupts a human each time auto-mode is unsure; a human should see an action only when the agent can't recover from its denies |
 
 ## Consequences
 
-- Work a human would have approved is denied until scope or consent clears it: about 76 of 452 real
-  samples under the rules of the time.
-- An agent may find another path that the rules miss. Only the instruction in `policy/denial.md` and
-  the denial budget guard against that.
+- auto-mode denies work a human would have approved, until the task scope or the user's consent lets
+  it through. Under the rules at the time, that was about 76 of 452 samples of real traffic.
+- An agent may find another way to do a denied action, one that the rules miss. Only the instruction
+  in `policy/denial.md` and the denial budget guard against that.

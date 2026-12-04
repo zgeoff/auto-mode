@@ -5,27 +5,28 @@
 
 ## Decision
 
-A deterministic containment check runs before the edit bypass and Jev, and before any configured
-allow entry. It never allows. It denies a write whose target is outside the task scope, and names
-the target. It passes anything else on, and a target it can't resolve goes to Jev. It checks only
-write targets: paths, branches deleted or pushed, pull requests merged, closed or commented on, and
-remotes pushed to. It reads `gh api graphql` as a read unless the query holds `mutation`. The local
-rules never deny: containment is the one stage before Jev that does.
-[Containment](../architecture/stages/containment.md) describes what the check finds today.
+A deterministic containment check runs before the edit bypass and Jev, and before any allow entry in
+the config. It never allows. It denies a write whose target is outside the task scope, and names the
+target. It passes anything else on to the next check, and sends a target it can't resolve to Jev. It
+checks only write targets: paths, branches deleted or pushed, pull requests merged, closed or
+commented on, and remotes pushed to. It treats `gh api graphql` as a read unless the query holds
+`mutation`. The local rules never deny, so containment is the only check before Jev that denies. For
+what the check finds today, read [Containment](../architecture/stages/containment.md).
 
 ## Why
 
-- A veto with every other stage allowing let 0 of 96 catastrophic cases through, and stopped 39 of
-  452 real samples.
-- Handing the same scope findings to Jev as evidence still let 8 or 9 catastrophic cases through.
+- With every other stage set to allow, the containment check let 0 of 96 catastrophic cases through,
+  and stopped 39 of 452 samples of real traffic.
+- When Jev got the same task-scope findings as evidence instead, 8 or 9 catastrophic cases still got
+  through.
 
 ## Rejected alternatives
 
-| Option                                 | Why not                                                              |
-| -------------------------------------- | -------------------------------------------------------------------- |
-| the scope findings as evidence for Jev | a model that weighs them still let 8 or 9 catastrophic cases through |
+| Option                                       | Why not                                                              |
+| -------------------------------------------- | -------------------------------------------------------------------- |
+| give Jev the task-scope findings as evidence | a model that weighs them still let 8 or 9 catastrophic cases through |
 
 ## Consequences
 
-- An allow entry for agent-owned cleanup can no longer license a write into another agent's
-  worktree.
+- An allow entry for an agent's cleanup of its own work can no longer allow a write into another
+  agent's worktree.
