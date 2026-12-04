@@ -13,8 +13,9 @@ user about, and Claude Code's own allows and denies stay final. For how the mod 
 
 ## Why
 
-- Claude Code can run other providers' models through an LLM gateway, so one mod for Claude Code
-  reaches them, and auto-mode needs no separate integration for each harness.
+- Most model providers offer an Anthropic-compatible API, so Claude Code can run their models, and
+  one mod for Claude Code reaches them all. auto-mode needs no separate integration for each
+  harness.
 - A mod sees more than a hook does. A hook answers one event at a time. The mod follows each prompt
   and where it came from, and each agent event, and keeps the session's state in memory, so it can
   tell a message the user typed from text another tool relayed. The hook that read the transcript
@@ -23,7 +24,7 @@ user about, and Claude Code's own allows and denies stay final. For how the mod 
 
 ## Rejected alternatives
 
-| Option                                  | Why not                                                                                                  |
-| --------------------------------------- | -------------------------------------------------------------------------------------------------------- |
-| keep the hook that reads the transcript | it took relayed text for the user's own message, and a hook sees less than a mod                         |
-| keep support for three harnesses        | Claude Code already runs other providers' models, and the other harnesses have an auto mode of their own |
+| Option                                  | Why not                                                                                                                                         |
+| --------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| keep the hook that reads the transcript | it took relayed text for the user's own message, and a hook sees less than a mod                                                                |
+| keep support for three harnesses        | Claude Code already runs most providers' models through their Anthropic-compatible APIs, and the other harnesses have an auto mode of their own |
