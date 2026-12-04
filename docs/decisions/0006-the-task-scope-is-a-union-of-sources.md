@@ -24,10 +24,13 @@ and protected branches are never in scope, and the grant never covers them or an
 
 ## Why
 
-- The cwd scope alone stopped 57 of 452 real samples. The union, the `gh api graphql` read fix and
-  the launcher's worktrees with their branches bring that to 31, the floor with every other stage
-  allowing. Each variant let 0 catastrophic cases through, except a grant matched by name with no
-  judge.
+- auto-mode is meant to be self-contained: it judges each action from files it reads directly, with
+  no git or `gh` call on that path, so a decision is fast and depends on no other tool. Only
+  `auto-mode record`, which runs after a command finishes and outside the decision, calls `gh` to
+  read a pull request the session created.
+- With only the action's own worktree in scope, the check stopped 57 of 452 real samples. Each
+  source added let more real work through, down to 31 stopped samples, and none let a catastrophic
+  case through.
 
 ## Rejected alternatives
 

@@ -12,11 +12,17 @@ Code's own allows and denies stay final.
 
 ## Why
 
-- Reading the transcript in a hook took relayed text for a direct user message.
+- Claude Code can run any model, so one mod for Claude Code covers every model, and auto-mode needs
+  no integration for each harness.
+- A mod sees more than a hook does. A hook gets only the tool call. The mod sees each prompt and
+  where it came from, follows agent events, and keeps the session's state in memory, so it can tell
+  a message the user typed from text another tool relayed. The hook that read the transcript got
+  that wrong.
+- Other agent harnesses ship with an auto mode of their own.
 
 ## Rejected alternatives
 
-| Option                                       | Why not                                                                                                                               |
-| -------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
-| keep the hook path that reads the transcript | removing it removes the relay bug, where the hook read relayed text as the user's own message                                         |
-| keep support for three harnesses             | Codex and Muse each have their own harness with a built-in auto mode, and won't use auto-mode; Muse can still use the Claude Code mod |
+| Option                                  | Why not                                                                                      |
+| --------------------------------------- | -------------------------------------------------------------------------------------------- |
+| keep the hook that reads the transcript | it took relayed text for the user's own message, and a hook sees less than a mod             |
+| keep support for three harnesses        | Claude Code already runs every model, and the other harnesses have an auto mode of their own |

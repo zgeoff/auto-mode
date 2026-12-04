@@ -12,6 +12,8 @@ sends the secret to a third party.
 
 ## Why
 
+- auto-mode is meant to be self-contained, with no dependency on a tool the machine may or may not
+  have.
 - The hook runs under Node with its dependencies bundled, and starts once per call, so a Go binary
   can't ship in the bundle.
 - All 741 regexes compiled after 6 mechanical translations, in about 20 ms from a cold start, at 166

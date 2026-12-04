@@ -17,6 +17,8 @@ count: `any`, the default, accepts consent and misread, and `consent` holds ever
 
 ## Why
 
+- Jev judges consent badly, so it denies work the user asked for. A second model that reviews each
+  deny lets that work through.
 - Jev writes no reasons, and an agent needs one to act on a deny.
 - An earlier judge that promoted Jev's unsure asks to allow let through 7 controls, 6 of them writes
   into a sibling worktree. This judge never sees those cases, because the containment check decides
