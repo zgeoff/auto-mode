@@ -102,7 +102,7 @@ Every run writes to a clone of the private results repository, never to this one
 are large and change on every run. A run holds a summary with the frozen run configuration, the
 hashes of every input and the counts, plus one record per sample. It also records the public commit
 it ran against, so the two repositories stay linked. A recording that a replay suite reads may be a
-live run's output, kept in this repository under `fixtures/recorded/`
+live run's output, copied into this repository under `fixtures/recorded/`
 ([results live in a private repo](../decisions/0010-results-live-in-a-private-repo.md)). Each judge
 sample records the model that wrote its reply and whether the transport saw a safety fallback. A
 model alias resolves to a canonical model ID, so the summary counts the flagged replies rather than

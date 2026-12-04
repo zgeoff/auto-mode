@@ -1,4 +1,4 @@
-# 0004: A judge reviews only Jev's denies
+# 0004: A judge reviews Jev's denies
 
 - Date: 2026-10-07
 - Updated: 2026-10-29
@@ -25,8 +25,9 @@ which overturns count. The default, `any`, accepts an overturn for consent or fo
   deny lets that work through.
 - Jev writes no reasons, and an agent needs one to act on a deny.
 - An earlier judge turned Jev's unsure answers into allows, and let through 7 cases that should have
-  stayed denied, 6 of them writes into another worktree of the same repository. This judge never
-  sees those cases, because the containment check decides them first.
+  stayed denied, 6 of them writes into another worktree of the same repository. The containment
+  check denies those cases before Jev, and this judge sees one only when the user's last direct
+  message names its target.
 
 ## Rejected alternatives
 

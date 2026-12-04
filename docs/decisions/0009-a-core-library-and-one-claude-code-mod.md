@@ -8,7 +8,8 @@
 auto-mode is a core library that other software can call, plus one Claude Code mod. Claude Code is
 the only harness it works with. auto-mode reads no transcript, because the mod gives it the session
 key and the last direct user message. The mod judges only a tool call that Claude Code would ask the
-user about, and Claude Code's own allows and denies stay final.
+user about, and Claude Code's own allows and denies stay final. For how the mod works, read
+[The mod](../architecture/mod.md).
 
 ## Why
 

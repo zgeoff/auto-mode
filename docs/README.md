@@ -76,7 +76,7 @@ Each record holds one choice, its reasons and the options it beat.
 - [Deny with a reason in place of ask](./decisions/0001-deny-with-a-reason-in-place-of-ask.md)
 - [Block rules cover only catastrophic harm](./decisions/0002-block-rules-cover-only-catastrophic-harm.md)
 - [Allow by default below a block threshold](./decisions/0003-allow-by-default-below-a-block-threshold.md)
-- [A judge reviews only Jev's denies](./decisions/0004-a-judge-reviews-only-jevs-denies.md)
+- [A judge reviews Jev's denies](./decisions/0004-a-judge-reviews-jevs-denies.md)
 - [Containment is a deterministic veto](./decisions/0005-containment-is-a-deterministic-veto.md)
 - [The task scope is a union of sources](./decisions/0006-the-task-scope-is-a-union-of-sources.md)
 - [Consent is specific and current](./decisions/0007-consent-is-specific-and-current.md)

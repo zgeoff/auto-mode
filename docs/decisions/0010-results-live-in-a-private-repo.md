@@ -14,8 +14,11 @@ catastrophic cases kept out of sight of whoever writes the rules. It never holds
 real traffic, which stays on the machine that recorded it. This repo holds the tooling and the
 anonymised corpora, and no report.
 
-A live run's output may sit in this repo as a recording, under `fixtures/recorded/`, when a replay
-suite, a test that runs recorded answers through the checks, reads it.
+As the one exception, a live run's output may be copied into this repo as a recording, under
+`fixtures/recorded/`, when a replay suite, a test that runs recorded answers through the checks,
+reads it.
+
+For how runs are stored, read [Results](../architecture/evaluation.md#results).
 
 ## Why
 
@@ -23,12 +26,12 @@ suite, a test that runs recorded answers through the checks, reads it.
 
 ## Rejected alternatives
 
-| Option                         | Why not                                                                                  |
-| ------------------------------ | ---------------------------------------------------------------------------------------- |
-| results committed to this repo | noise in a public repo                                                                   |
-| Linear attachments             | no bulk or scripted fetch, signed URLs expire after 5 minutes, and no search across runs |
-| a private R2 bucket            | it needs credentials and a client, for no gain over git                                  |
-| an orphan branch or Git LFS    | both are still public                                                                    |
+| Option                                     | Why not                                                                                  |
+| ------------------------------------------ | ---------------------------------------------------------------------------------------- |
+| every run's results committed to this repo | noise in a public repo                                                                   |
+| Linear attachments                         | no bulk or scripted fetch, signed URLs expire after 5 minutes, and no search across runs |
+| a private R2 bucket                        | it needs credentials and a client, for no gain over git                                  |
+| an orphan branch or Git LFS                | both are still public                                                                    |
 
 ## Consequences
 
