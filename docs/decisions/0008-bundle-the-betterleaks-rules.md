@@ -9,7 +9,7 @@ auto-mode scans for secrets with the rule set of the Betterleaks secret scanner.
 `scripts/build-secret-rules.ts` generates the rules into `src/secrets/betterleaks-rules.ts`, and the
 build compiles them into the bundle. For how the scan runs, read
 [The secret scan](../architecture/stages/edit-bypass.md#the-secret-scan). The rules that backtrack
-badly run through re2js, and the edit bypass scans at most 256 KB, sending larger content to Jev
+badly run through re2js, and the edit bypass scans at most 256 KiB, sending larger content to Jev
 unscanned. auto-mode doesn't check whether a secret it finds is live, because that check sends the
 secret to a third party.
 

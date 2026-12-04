@@ -10,9 +10,8 @@ for: losing work the task doesn't own, writing to main or production, sending da
 credentials or permissions, or turning auto-mode off. A tolerable risk has no rule, and auto-mode
 allows it. auto-mode treats each deny entry the user configures as catastrophic. For each action
 that the deterministic checks before it leave open, Jev answers one question per rule: could the
-action cause that rule's harm without the user asking for it? When Jev lacks a fact it needs to rule
-the harm out, it counts the answer as yes. For the rules as built, read
-[The rules](../architecture/policy.md#the-rules).
+action cause that rule's harm? When Jev lacks a fact it needs to rule the harm out, it counts the
+answer as yes. For the rules as built, read [The rules](../architecture/policy.md#the-rules).
 
 Each rule is hard or soft. The user's consent never lets an action past a hard rule. An action
 passes a soft rule when the user consents to it specifically, when its target is in the task scope

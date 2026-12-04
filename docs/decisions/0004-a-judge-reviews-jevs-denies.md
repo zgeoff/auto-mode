@@ -16,7 +16,7 @@ to have chosen allow for the rule, with P(block) at or under 0.35, and every oth
 to be a shipped soft rule that Jev doubted the same way. When a soft deny entry from the config also
 blocks, the judge can't overturn the hard rule as a misread. When the judge fails, the deny stands.
 The agent gets a fixed prefix that names the rule, then the judge's reason, cut to a maximum length.
-A deny that the judge fails on, or whose overturn the config holds, keeps a template reason or the
+A deny that the judge fails on, or whose overturn auto-mode holds, keeps a template reason or the
 containment check's own reason. Set `decision.judgeOverturns` to choose which overturns count. The
 default, `any`, accepts an overturn for consent or for a misread, and `consent` keeps the deny on
 every misread. For how the judge works, read [The judge](../architecture/stages/judge.md).

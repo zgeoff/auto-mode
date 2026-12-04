@@ -6,21 +6,22 @@
 
 ## Decision
 
-The task scope covers every target that any of these sources names:
+The task scope covers the targets these sources name:
 
 - the action's worktree, and its branch unless that is the default branch;
-- the worktrees and branches the session created, and the pull requests in the same repository whose
-  head branch is in scope;
+- the worktrees and branches the session created, and the pull requests it opened;
 - the checkout's remotes;
 - the path globs in config, off by default, and the scratch paths;
 - the launcher scope file, which the program that started the session writes and names in
   `AUTO_MODE_SCOPE_FILE`, and which auto-mode never writes;
 
-A target that the user named in their last direct message isn't in scope, but it sends a containment
-deny to the judge, which confirms that the message asks for this action on this target. auto-mode
-reads the scope from files only, and never runs git or `gh` to find it. The default branch and
-protected branches are never in scope, and a user-named grant never covers them or an `--admin`
-merge. For each source, read [Task scope](../architecture/evidence/task-scope.md).
+A pull request from any source counts only when its head branch is in scope and its repository
+matches a remote of the checkout. A target that the user named in their last direct message isn't in
+scope, but it sends a containment deny to the judge, which confirms that the message asks for this
+action on this target. auto-mode reads the scope from files only, and never runs git or `gh` to find
+it. The default branch and protected branches are never in scope, and a user-named grant never
+covers them or an `--admin` merge. For each source, read
+[Task scope](../architecture/evidence/task-scope.md).
 
 ## Why
 
