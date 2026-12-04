@@ -69,6 +69,21 @@ the auto-mode CLI for each prompted call. For install and everyday use, read the
 - [Decision model](./design/decision-model/decision-model.md): the parts of the approved decision
   model that the code does not implement.
 
+## Decisions
+
+Each record holds one choice, its reasons and the options it beat.
+
+- [Deny with a reason in place of ask](./decisions/0001-deny-with-a-reason-in-place-of-ask.md)
+- [Block rules cover only catastrophic harm](./decisions/0002-block-rules-cover-only-catastrophic-harm.md)
+- [Allow by default below a block threshold](./decisions/0003-allow-by-default-below-a-block-threshold.md)
+- [A judge reviews only Jev's denies](./decisions/0004-a-judge-reviews-only-jevs-denies.md)
+- [Containment is a deterministic veto](./decisions/0005-containment-is-a-deterministic-veto.md)
+- [The task scope is a union of sources](./decisions/0006-the-task-scope-is-a-union-of-sources.md)
+- [Consent is specific and current](./decisions/0007-consent-is-specific-and-current.md)
+- [Bundle the Betterleaks rules](./decisions/0008-bundle-the-betterleaks-rules.md)
+- [A core library and one Claude Code mod](./decisions/0009-a-core-library-and-one-claude-code-mod.md)
+- [Results live in a private repo](./decisions/0010-results-live-in-a-private-repo.md)
+
 ## The policy itself
 
 - [`policy/rules.md`](../policy/rules.md): what is blocked.

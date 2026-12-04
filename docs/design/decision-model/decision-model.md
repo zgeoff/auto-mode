@@ -4,10 +4,8 @@ The decision model is the approved design for what each stage of auto-mode decid
 tool call: the local rules, the containment check, Jev and the judge. Most of it is built: for the
 built stages, read [the architecture overview](../../architecture/overview.md). This design covers
 only the part the code does not implement, for whoever builds it or sets a default from its results.
-For the reasons, the evidence and the rejected alternatives, read the decision records: the
-[decision model record](https://linear.app/zgeoff/document/geo-100-decision-record-auto-mode-decision-model-4c00fccbe287)
-and the
-[evaluation toolset record](https://linear.app/zgeoff/document/geo-88-decision-record-auto-mode-evaluation-toolset-eb866dbc021e).
+For the reasons and the rejected alternatives, read the
+[decision records](../../README.md#decisions).
 
 ## Benign denials on real traffic from more than one repository
 
