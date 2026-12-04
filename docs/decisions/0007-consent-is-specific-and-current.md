@@ -16,7 +16,8 @@ remotes. For which message counts, read
 
 ## Why
 
-- Consent that nothing claimed was the largest remaining stop.
+- The largest remaining stop was work the user had asked for, where auto-mode didn't credit the
+  user's consent.
 - The old rule allowed only 16 of 77 samples that a user had authorised exactly.
 
 ## Rejected alternatives

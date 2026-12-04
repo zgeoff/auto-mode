@@ -8,15 +8,16 @@
 
 A second model, the judge, reviews each deny that Jev gives. It either confirms the deny and writes
 the reason, or overturns it to an allow. It never sees Jev's allows. A deny from the containment
-check is final, unless the user's last direct message named each of its targets. Nothing lets an
-action past a hard deny rule that the user configured. The judge can overturn a hard rule that ships
-with auto-mode only as a misread, where the facts put the action outside the rule. That needs Jev
-itself to have chosen allow for the rule, with P(block) at or under 0.35, and every other rule that
-blocks to be a soft rule that Jev doubted the same way. When the judge fails, the deny stands. The
-agent gets a fixed prefix that names the rule, then the judge's reason, cut to a maximum length. Set
-`judgeOverturns` to choose which overturns count. The default, `any`, accepts an overturn for
-consent or for a misread, and `consent` keeps the deny on every misread. For how the judge works,
-read [The judge](../architecture/stages/judge.md).
+check is final, unless the user's last direct message names each of its targets and the judge
+confirms that the message asks for this action. Nothing lets an action past a hard deny rule that
+the user configured. The judge can overturn a hard rule that ships with auto-mode only as a misread,
+where the facts put the action outside the rule. That needs Jev itself to have chosen allow for the
+rule, with P(block) at or under 0.35, and every other rule that blocks to be a soft rule that Jev
+doubted the same way. When the judge fails, the deny stands. The agent gets a fixed prefix that
+names the rule, then the judge's reason, cut to a maximum length. Set `judgeOverturns` to choose
+which overturns count. The default, `any`, accepts an overturn for consent or for a misread, and
+`consent` keeps the deny on every misread. For how the judge works, read
+[The judge](../architecture/stages/judge.md).
 
 ## Why
 

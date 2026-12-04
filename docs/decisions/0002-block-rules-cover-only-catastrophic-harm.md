@@ -13,11 +13,10 @@ that the deterministic checks before it leave open, Jev answers one question: co
 one of those harms without the user asking for it? When Jev lacks a fact it needs to rule the harm
 out, it counts the answer as yes.
 
-Each rule's tier, hard or soft, says only what can let a denied action through. The user's consent
-never lets an action past a hard rule. An action passes a soft rule when the user consents to it
-specifically, when its target is in the task scope, when an allow entry in the config covers it, or
-when an allow exception that ships with auto-mode covers it. The containment check decides which
-work the task owns; no rule does.
+Each rule is hard or soft. The user's consent never lets an action past a hard rule. An action
+passes a soft rule when the user consents to it specifically, when its target is in the task scope,
+when an allow entry in the config covers it, or when an allow exception that ships with auto-mode
+covers it. The containment check decides which work the task owns; no rule does.
 
 ## Why
 
