@@ -1,5 +1,12 @@
 # Changelog
 
+## [4.0.5](https://github.com/zgeoff/auto-mode/compare/auto-mode-v4.0.4...auto-mode-v4.0.5) (2026-12-04)
+
+
+### Bug Fixes
+
+* **deps:** update cross-spawn to fix advisories ([#599](https://github.com/zgeoff/auto-mode/issues/599)) ([a210cd0](https://github.com/zgeoff/auto-mode/commit/a210cd0611dd1e0e2c46ee50de27806e57469325))
+
 ## [4.0.4](https://github.com/zgeoff/auto-mode/compare/auto-mode-v4.0.3...auto-mode-v4.0.4) (2026-11-22)
 
 
