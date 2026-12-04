@@ -15,9 +15,10 @@ the harm out, it counts the answer as yes. For the rules as built, read
 [The rules](../architecture/policy.md#the-rules).
 
 Each rule is hard or soft. The user's consent never lets an action past a hard rule. An action
-passes a soft rule when the user consents to it specifically, when its target is in the task scope,
-when an allow entry in the config covers it, or when an allow exception that ships with auto-mode
-covers it. The containment check decides which work the task owns; no rule does.
+passes a soft rule when the user consents to it specifically, when its target is in the task scope
+and the rule or one of its exceptions allows that, when an allow entry in the config covers it, or
+when an allow exception that ships with auto-mode covers it. The containment check decides which
+work the task owns; no rule does.
 
 ## Why
 

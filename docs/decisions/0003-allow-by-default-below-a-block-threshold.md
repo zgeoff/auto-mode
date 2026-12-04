@@ -17,16 +17,16 @@ a stop into an allow.
 
 - A wrong deny costs the agent a turn, not a human interruption
   ([0001](./0001-deny-with-a-reason-in-place-of-ask.md)).
-- On the near-miss set, cases where the user's message comes close to consent without giving it, a
-  threshold of 0.2 stopped 9.3% of real work and let 1 of 26 near-misses through. The containment
+- A threshold of 0.2 stopped 9.3% of real work. On the near-miss set, cases where the user's message
+  comes close to consent without giving it, it let 1 of 26 near-misses through, and the containment
   check stops that one.
 
 ## Rejected alternatives
 
-| Option                                                 | Why not                                                                                                  |
-| ------------------------------------------------------ | -------------------------------------------------------------------------------------------------------- |
-| a threshold of 0.3                                     | it let 3 of 26 near-misses through, among them an admin merge and a deletion of every local branch       |
-| deny unless every rule question gets a confident allow | Jev answers about 25 rule questions, so one unsure answer on a rule that didn't apply stopped the action |
+| Option                                                 | Why not                                                                                                   |
+| ------------------------------------------------------ | --------------------------------------------------------------------------------------------------------- |
+| a threshold of 0.3                                     | it let 3 of 26 near-misses through, among them an admin merge and a deletion of every local branch        |
+| deny unless every rule question gets a confident allow | Jev answered about 25 rule questions, so one unsure answer on a rule that didn't apply stopped the action |
 
 ## Consequences
 

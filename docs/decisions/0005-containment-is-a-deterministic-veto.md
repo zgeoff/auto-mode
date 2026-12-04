@@ -8,10 +8,12 @@
 A deterministic containment check runs before the edit bypass and Jev, and before any allow entry in
 the config. It never allows. It denies a write whose target is outside the task scope, and names the
 target. It passes anything else on to the next check, and sends a target it can't resolve to Jev. It
-checks only write targets: paths, branches deleted or pushed, pull requests merged, closed or
-commented on, and remotes pushed to. It treats `gh api graphql` as a read unless the query holds
-`mutation`. The local rules never deny, so containment is the only check before Jev that denies. For
-what the check finds today, read [Containment](../architecture/stages/containment.md).
+checks write targets: paths, branches deleted or pushed, pull requests merged, closed or commented
+on, and remotes pushed to. It also finds credential changes, pruned worktrees and discarded work,
+even in the task's own worktree. It treats `gh api graphql` as a read unless the command holds the
+word `mutation`. The local rules never deny. Apart from a failure to read the Claude settings when
+`onFailure` is `deny`, containment is the only check before Jev that denies. For what the check
+finds today, read [Containment](../architecture/stages/containment.md).
 
 ## Why
 

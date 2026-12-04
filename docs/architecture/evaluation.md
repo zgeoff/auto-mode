@@ -106,7 +106,7 @@ live run's output, copied into this repository under `fixtures/recorded/`
 ([results live in a private repo](../decisions/0010-results-live-in-a-private-repo.md)). Each judge
 sample records the model that wrote its reply and whether the transport saw a safety fallback. A
 model alias resolves to a canonical model ID, so the summary counts the flagged replies rather than
-the names that differ from the stage's model. A fallback reply is scored, and only a run whose
-requests named another model has its answers left unscored. The evaluation scripts beside the
-experiments run the live evaluations that no experiment defines, such as the question-shape sweep
-and the relay-consent corpus.
+the names that differ from the stage's model. A fallback reply is scored. A sample whose request
+named another model than the stage's, or whose judge reply can't be read, is left unscored. The
+evaluation scripts beside the experiments run the live evaluations that no experiment defines, such
+as the question-shape sweep and the relay-consent corpus.

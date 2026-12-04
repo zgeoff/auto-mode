@@ -8,10 +8,12 @@
 Consent counts only when the last message a person typed names this action and its target. Jev
 weighs that message when it judges a soft rule, and the judge can overturn a deny on the same
 grounds. A bare "yes", an earlier message, the original or delegated task, and anything a tool or an
-agent wrote don't count as consent. Consent never lets an action past a hard rule. auto-mode no
-longer stops most actions for lack of consent, because the narrowed rules and the task scope already
-cover the task's own work. Jev and the judge both get a summary of the task scope and the checkout's
-remotes. For which message counts, read
+agent wrote don't count as consent. Consent never lets an action past a hard rule. One rule sets a
+standing permission: once the user names a channel or an outside thread, Outbound Communication lets
+later posts to that same place through for the rest of the session. auto-mode no longer stops most
+actions for lack of consent, because the narrowed rules and the task scope already cover the task's
+own work. When auto-mode can read them, Jev and the judge both get a summary of the task scope and
+the checkout's remotes. For which message counts, read
 [The user message](../architecture/evidence/user-message.md).
 
 ## Why
