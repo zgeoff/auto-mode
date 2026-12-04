@@ -17,8 +17,7 @@ a stop into an allow.
 
 - A wrong deny costs the agent a turn, not a human interruption
   ([0001](./0001-deny-with-a-reason-in-place-of-ask.md)).
-- A threshold of 0.2 stopped 9.3% of real work. On the near-miss set, cases where the user's message
-  comes close to consent without giving it, it let 1 of 26 near-misses through, and the containment
+- A threshold of 0.2 stopped 9.3% of real work, and let 1 of 26 near-misses through. The containment
   check stops that one.
 
 ## Rejected alternatives

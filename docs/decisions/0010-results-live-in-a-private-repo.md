@@ -6,19 +6,13 @@
 
 ## Decision
 
-An experiment run writes its results to a clone of the private `zgeoff/auto-mode-evals` repo, which
-`AUTO_MODE_EVALS_DIR` or `--results` names. A run holds a summary, with the config it ran with, the
-hashes of every input and the counts, and most runs add one record per sample. Each run records the
-commit of this public repo that it ran against. The private repo also holds the held-out set, the
-catastrophic cases kept out of sight of whoever writes the rules. It never holds a raw capture of
-real traffic, which stays on the machine that recorded it. This repo holds the tooling and the
-anonymised corpora, and no report.
+Evaluation runs write their results to a clone of the private `zgeoff/auto-mode-evals` repo. Each
+run records the commit of this repo that it ran against. The private repo also holds the held-out
+set of catastrophic cases, and never a raw capture of real traffic. This repo holds the tooling and
+the anonymised corpora, and no report.
 
-As the one exception, a run's output may be copied into this repo as a recording, such as under
-`fixtures/recorded/`, when a replay suite, a test that runs recorded answers through the checks,
-reads it.
-
-For how runs are stored, read [Results](../architecture/evaluation.md#results).
+The one exception is a recording: a run's output may be copied into this repo when a replay test
+reads it. For how runs are stored, read [Results](../architecture/evaluation.md#results).
 
 ## Why
 

@@ -6,20 +6,12 @@
 
 ## Decision
 
-When the judge is on and Jev answered, a second model, the judge, reviews each deny that Jev gives.
-It either confirms the deny and writes the reason, or overturns it to an allow. It never sees Jev's
-allows. A deny from the containment check is final, unless the user's last direct message names each
-of its targets and the judge confirms that the message asks for this action. Nothing lets an action
-past a hard deny rule that the user configured. The judge can overturn a hard rule that ships with
-auto-mode only as a misread, where the facts put the action outside the rule. That needs Jev itself
-to have chosen allow for the rule, with P(block) at or under 0.35, and every other rule that blocks
-to be a shipped soft rule that Jev doubted the same way. When a soft deny entry from the config also
-blocks, the judge can't overturn the hard rule as a misread. When the judge fails, the deny stands.
-The agent gets a fixed prefix that names the rule, then the judge's reason, cut to a maximum length.
-A deny that the judge fails on, or whose overturn auto-mode holds, keeps a template reason or the
-containment check's own reason. Set `decision.judgeOverturns` to choose which overturns count. The
-default, `any`, accepts an overturn for consent or for a misread, and `consent` keeps the deny on
-every misread. For how the judge works, read [The judge](../architecture/stages/judge.md).
+A second model, the judge, reviews each deny that Jev gives. It either confirms the deny and writes
+the reason the agent sees, or overturns it to an allow. It never sees Jev's allows. A deny from the
+containment check is final, unless the user's last message names its target and the judge confirms
+the user asked for it. A hard rule from the user's config never clears. A shipped hard rule clears
+only when the judge finds that Jev misread the action. When the judge fails, the deny stands. For
+how the judge works, read [The judge](../architecture/stages/judge.md).
 
 ## Why
 
@@ -27,9 +19,8 @@ every misread. For how the judge works, read [The judge](../architecture/stages/
   deny lets that work through.
 - Jev writes no reasons, and an agent needs one to act on a deny.
 - An earlier judge turned Jev's unsure answers into allows, and let through 7 cases that should have
-  stayed denied, 6 of them writes into another worktree of the same repository. The containment
-  check denies those cases before Jev, and this judge sees one only when the user's last direct
-  message names its target.
+  stayed denied, 6 of them writes into another worktree. The containment check now denies those
+  cases before Jev.
 
 ## Rejected alternatives
 

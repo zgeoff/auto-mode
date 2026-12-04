@@ -5,19 +5,14 @@
 
 ## Decision
 
-auto-mode has a block rule in `policy/rules.md` only for catastrophic harm that the user didn't ask
-for: losing work the task doesn't own, writing to main or production, sending data outside, changing
-credentials or permissions, or turning auto-mode off. A tolerable risk has no rule, and auto-mode
-allows it. auto-mode treats each deny entry the user configures as catastrophic. For each action
-that the deterministic checks before it leave open, Jev answers one question per rule: could the
-action cause that rule's harm? When Jev lacks a fact it needs to rule the harm out, it counts the
-answer as yes. For the rules as built, read [The rules](../architecture/policy.md#the-rules).
+auto-mode has a block rule only for catastrophic harm that the user didn't ask for: losing work the
+task doesn't own, writing to main or production, sending data outside, changing credentials or
+permissions, or turning auto-mode off. A tolerable risk has no rule, and auto-mode allows it. Each
+deny entry the user configures counts as catastrophic.
 
-Each rule is hard or soft. The user's consent never lets an action past a hard rule. An action
-passes a soft rule when the user consents to it specifically, when its target is in the task scope
-and the rule or one of its exceptions allows that, when an allow entry in the config covers it, or
-when an allow exception that ships with auto-mode covers it. The containment check decides which
-work the task owns; no rule does.
+Each rule is hard or soft. Consent never lets an action past a hard rule. Consent, the task scope or
+an allow entry can let an action past a soft rule. The containment check decides which work the task
+owns. For the rules as built, read [The rules](../architecture/policy.md#the-rules).
 
 ## Why
 

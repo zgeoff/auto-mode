@@ -6,29 +6,23 @@
 
 ## Decision
 
-The task scope covers the targets these sources name:
+The task scope is everything these sources name:
 
 - the action's worktree, and its branch unless that is the default branch;
-- the worktrees and branches the session created, and the pull requests it opened;
+- the worktrees, branches and pull requests the session created;
 - the checkout's remotes;
-- the path globs in config, off by default, and the scratch paths;
-- the launcher scope file, which the program that started the session writes and names in
-  `AUTO_MODE_SCOPE_FILE`, and which auto-mode never writes;
+- the path globs in config, which are off by default;
+- the scope file that the program that started the session writes, and auto-mode never writes.
 
-A pull request from any source counts only when its head branch is in scope and its repository
-matches a remote of the checkout. A target that the user named in their last direct message isn't in
-scope, but it sends a containment deny to the judge, which confirms that the message asks for this
-action on this target. auto-mode reads the scope from files only, and never runs git or `gh` to find
-it. The default branch and protected branches are never in scope, and a user-named grant never
-covers them or an `--admin` merge. For each source, read
+auto-mode reads the scope from files only, and never runs git or `gh` to find it. The default branch
+and protected branches are never in scope. A target the user names in their last message isn't in
+scope either, but the judge can confirm that the user asked for the action. For each source, read
 [Task scope](../architecture/evidence/task-scope.md).
 
 ## Why
 
-- auto-mode is meant to be self-contained. It judges each action from files it reads directly, with
-  no git or `gh` call while it decides, so a decision is fast and depends on no other tool. Only
-  `auto-mode record`, which runs after a command finishes and outside the decision, calls `gh` to
-  read a pull request the session created.
+- auto-mode is meant to be self-contained. It judges each action from files it reads directly, so a
+  decision is fast and depends on no other tool.
 - The first design, with the session's first working directory as its home, stopped 57 of 452
   samples of real traffic. Each source added let more real work through, down to 31 stopped samples,
   and none let a catastrophic case through.
