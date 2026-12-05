@@ -31,28 +31,18 @@ up the mod and try it in a session you can undo, read
 
 ## Features
 
-- **Local rules** allow read-only calls and build-output cleanup without a model call
-  ([local rules](./docs/architecture/stages/local-rules.md)).
-- **Containment** denies a write outside the task's own worktrees, branches and pull requests
-  ([containment](./docs/architecture/stages/containment.md)).
-- **The edit bypass** allows an in-scope file edit once a secret scan finds nothing
-  ([the edit bypass](./docs/architecture/stages/edit-bypass.md)).
-- **The reply channel** allows a message to a recipient the session's launcher declared as its own
-  ([the reply channel](./docs/architecture/stages/reply-channel.md)).
-- **Jev** judges the remaining calls against the shipped rules and your own
-  ([Jev](./docs/architecture/stages/jev.md)).
-- **The judge**, on by default, reviews every Jev deny, and overturns it when your last message
-  asked the main agent for exactly this action, or when no rule covers the action
-  ([the judge](./docs/architecture/stages/judge.md)).
-- **The denial budget** hands a call back to you when an agent keeps getting denied
-  ([the denial budget](./docs/architecture/stages/denial-budget.md)).
-- **Your own rules** from your Claude settings join the policy as block rules
-  ([settings and repository facts](./docs/architecture/evidence/settings-and-repository.md)).
-- **Action diagnostics** record how each call was decided, without the command or the prompt
-  ([action diagnostics](./docs/guides/diagnostics.md)).
-
-To learn how the rules clear and how to change them, read
-[Writing a policy](./docs/guides/policy.md).
+- **[Free passes](./docs/architecture/stages/local-rules.md):** read-only calls and build-output
+  cleanup clear with no model call.
+- **[Inside the lines](./docs/architecture/stages/containment.md):** a write outside the task's own
+  worktrees, branches and pull requests is denied before any model sees it.
+- **[Jev, then a second look](./docs/architecture/stages/judge.md):** the judge reviews every Jev
+  deny, and overturns it when your last message asked for exactly this, or when no rule covers it.
+- **[Three strikes](./docs/architecture/stages/denial-budget.md):** an agent that keeps getting
+  denied comes back to you.
+- **[Your rules too](./docs/guides/policy.md):** the policy is plain text you can replace, and the
+  rules in your Claude settings join it.
+- **[A scope from the launcher](./docs/guides/scope-file.md):** a program that starts agents can
+  declare each session's worktrees, branches and reply channels in a file.
 
 ## Library
 
@@ -75,15 +65,10 @@ if (request !== null) {
 }
 ```
 
-## Configuration
-
-For the judge, the provider presets and the credentials, read the
-[judge and model roles](./docs/guides/judge-and-model-roles.md) guide. For every other field, read
-the [configuration](./docs/guides/configuration.md) guide.
-
 ## Documentation
 
-For the architecture and the user guides, read [docs/](./docs/README.md).
+Read [docs/](./docs/README.md) for the architecture and the guides, and the
+[configuration guide](./docs/guides/configuration.md) for every field.
 
 ## Licence
 
