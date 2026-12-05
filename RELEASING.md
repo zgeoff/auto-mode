@@ -7,25 +7,18 @@ OIDC npm publish step in `.github/workflows/main.yml`. No npm token lives in CI.
 ## Flow
 
 1. A `feat:` or `fix:` pull request merges to `main`.
-2. The push run of `main.yml` runs `pick-tests` and `checks`. The `release` job starts only on a
-   push, after both passed.
+2. The push run of `main.yml` runs `pick-tests` and `checks`, then the `pack` job builds and packs
+   the package with no credential. The `release` job starts only on a push, after all three passed.
 3. The `release` job calls the shared release-please workflow in zgeoff/tools. It opens or updates
    the release pull request: a version bump per conventional-commit type, `CHANGELOG.md`, and the
    manifest. No lockfile repair is needed: `bun.lock` records dependency versions but not the
    package's own, so the bump leaves it valid.
-4. The same job merges the release pull request once its checks pass, then tags the merge
-   `auto-mode-vX.Y.Z` with a GitHub release, all in the one run. When a person merges the release
-   pull request by hand, the push run of that merge tags it instead.
-5. The merge starts a push run. After its `release` job, the `publish-check` job runs
-   `bun run check:publish`, which reads the version in `package.json` at the tested commit and asks
-   npm which versions it holds and what `latest` is.
-6. The `publish` job runs when npm lacks that version and the version is newer than `latest`. It
-   calls the shared `npm-publish.yml`, which builds, packs and runs `npm publish --provenance` under
-   OIDC. npm provenance records the run's own commit as the source, which is the commit the run
-   tested.
-
-A version older than npm's `latest` never publishes on its own, because `npm publish` would move
-`latest` back to it. To ship one, publish it by hand under another dist-tag.
+4. Merge the release pull request once its checks pass. The first passed push run of that merge tags
+   it `auto-mode-vX.Y.Z` with a GitHub release.
+5. After each `release` job, the `publish` job calls the shared `npm-publish.yml`. It checks the
+   SHA-256 of the tarball that `pack` made, skips a version npm already holds, and runs
+   `npm publish --provenance` under OIDC. npm provenance records the run's own commit as the source,
+   which is the commit the run tested.
 
 ## Concurrency
 
@@ -42,12 +35,11 @@ run and a manual dispatch run the checks and nothing else, each in a group of it
 
 `GITHUB_TOKEN` events do not trigger workflows, so a release pull request it creates gets no CI, and
 merging it would never start the push run that publishes. The workflow uses a GitHub App token
-instead. Without the App, release pull requests are still created but you merge them by hand.
+instead.
 
 1. GitHub → Settings → Developer settings → GitHub Apps → New GitHub App, or reuse `zgeoff-release`.
    Any homepage URL. Uncheck "Active" under Webhook.
-2. Repository permissions: Contents read and write, Pull requests read and write, Checks read. The
-   shared release job reads the release pull request's checks before it merges. Save, then install
+2. Repository permissions: Contents read and write, Pull requests read and write. Save, then install
    the App on `zgeoff/auto-mode`.
 3. Generate a private key, which downloads a `.pem`. In the repository settings add:
    - Actions variable `RELEASE_APP_ID` — the App's client ID
@@ -73,10 +65,9 @@ Then open the package's access page on npmjs.com and add a trusted publisher: Gi
 
 ## Troubleshooting
 
-- **Release pull request open but nothing published.** The App is not configured, its token step
-  failed, or the pull request's checks ran past the release job's wait, so it did not merge. Merging
-  it by hand from the GitHub UI works: the push run of that merge tags the release, and its
-  `publish` job publishes the version when npm lacks it.
+- **Release pull request open but nothing published.** Nobody has merged it yet. Merge it from the
+  GitHub UI: the push run of that merge tags the release, and its `publish` job publishes the
+  version when npm lacks it.
 - **`npm publish` returns 404 or 403 on the first CI release.** The trusted publisher is not
   configured, or the first manual publish never happened.
 - **Tagged and released on GitHub but the npm publish failed.** The next push to `main` publishes
