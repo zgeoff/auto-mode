@@ -1,6 +1,6 @@
 {
   "name": "auto-mode",
-  "version": "4.0.4",
+  "version": "4.0.6",
   "description": "A permission classifier library and Claude Code mod, so agents that are not Claude can run unattended",
   "keywords": [
     "agent",
@@ -37,7 +37,7 @@
     "./secret-rules.json": "./dist/secret-rules.json"
   },
   "scripts": {
-    "audit": "bun audit --ignore=GHSA-c859-jr93-m5j4 --ignore=GHSA-g3hv-75wg-m249 --ignore=GHSA-ghv9-86vm-4v8m",
+    "audit": "bun audit --ignore=GHSA-c859-jr93-m5j4 --ignore=GHSA-g3hv-75wg-m249",
     "bench": "rig bench",
     "build": "tsdown",
     "deadcode": "bash scripts/run-knip.sh",
@@ -75,7 +75,7 @@
     "@types/node": "26.6.6",
     "@zgeoff/agent-hooks": "0.3.10",
     "@zgeoff/bun-test-extended": "0.2.4",
-    "@zgeoff/chex": "0.8.8",
+    "@zgeoff/chex": "0.8.9",
     "@zgeoff/diet": "0.3.9",
     "@zgeoff/format-codemod": "0.4.0",
     "@zgeoff/oxlint-config": "0.11.4",

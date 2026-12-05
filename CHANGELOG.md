@@ -1,5 +1,19 @@
 # Changelog
 
+## [4.0.6](https://github.com/zgeoff/auto-mode/compare/auto-mode-v4.0.5...auto-mode-v4.0.6) (2026-12-04)
+
+
+### Bug Fixes
+
+* **deps:** update cross-spawn and chex to clear the audit ([#602](https://github.com/zgeoff/auto-mode/issues/602)) ([fc510be](https://github.com/zgeoff/auto-mode/commit/fc510be157879fa0baea627e65d96677de87aba6))
+
+## [4.0.5](https://github.com/zgeoff/auto-mode/compare/auto-mode-v4.0.4...auto-mode-v4.0.5) (2026-12-04)
+
+
+### Bug Fixes
+
+* **deps:** update cross-spawn to fix advisories ([#599](https://github.com/zgeoff/auto-mode/issues/599)) ([a210cd0](https://github.com/zgeoff/auto-mode/commit/a210cd0611dd1e0e2c46ee50de27806e57469325))
+
 ## [4.0.4](https://github.com/zgeoff/auto-mode/compare/auto-mode-v4.0.3...auto-mode-v4.0.4) (2026-11-22)
 
 
