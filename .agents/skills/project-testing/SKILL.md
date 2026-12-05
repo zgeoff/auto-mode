@@ -24,11 +24,17 @@ None.
 
 ## Running the suite
 
-- Run `bun run test`. It builds `dist/`, runs the unit tests through `rig unit`, the `@zgeoff/rig`
-  test runner, and then runs the `e2e/` tests through `bun run test:e2e`. That script runs
-  `rig e2e`, which builds `dist/` again with the `auto-mode` program's `build` command in
-  [`rig.config.ts`](../../../rig.config.ts). `bun run test:related <files>` builds `dist/` too, then
-  runs the tests beside the files you name through `rig related`.
+- Run `bun run test`. A few unit tests, such as [`cli.test.ts`](../../../src/cli.test.ts), run
+  `dist/`, so `test` first runs [`ensure-build.ts`](../../../scripts/ensure-build.ts), which builds
+  `dist/` only when `dist/cli.js` is missing. `test` then runs the unit tests through `rig unit`,
+  the `@zgeoff/rig` test runner, and the `e2e/` tests through `bun run test:e2e`. That script runs
+  `rig e2e`, whose `build` command for the `auto-mode` program in
+  [`rig.config.ts`](../../../rig.config.ts) is the same `ensure-build.ts`. CI builds once, as its
+  own check in [`.github/ci.yml`](../../../.github/ci.yml), ahead of `test`.
+- Run `bun run build` after you change `src/`, because `ensure-build.ts` never rebuilds an existing
+  `dist/`.
+- Run `bun run test:related <files>` to run the tests beside the files you name through
+  `rig related`. It always runs `bun run build` first.
 - Keep `--no-env-file` and `--conditions=auto-mode-eval` in the `BUN_OPTIONS` variable that the
   `test` and `test:related` scripts in [`package.json`](../../../package.json) set. `rig related`
   passes no flags on to `bun test`, and Bun reads `BUN_OPTIONS` in every process that rig starts.
@@ -42,6 +48,8 @@ None.
   [`test-setup.ts`](../../../src/test-utils/test-setup.ts), deletes the `GIT_*` variables a git hook
   exports and the `AUTO_MODE_SCOPE_FILE` that a session launcher exports, but only from
   `process.env`. A Bun child still gets the environment Bun started with.
+- Give the child that finds the node binary the full environment. It is the one exception, for the
+  reason in [The CLI](#the-cli).
 
 ## The host environment
 
@@ -81,9 +89,9 @@ scratch paths are the folders every task may write. Every function below them ta
   copies or packs `dist/`.
 - Get the node binary from [`readNodePath`](../../../src/test-utils/read-node-path.ts), which runs
   `node -p process.execPath` with the test's own `process.env` and returns the path it prints. It is
-  the one child that gets the full environment, because it runs no code under test. Never spawn the
-  `node` on `PATH` for the CLI: a version manager's `node` shim needs your real `HOME`, which that
-  child doesn't get.
+  the one child that gets the full environment, because it runs no code under test and a version
+  manager's `node` shim needs your real `HOME` to answer. Never spawn the `node` on `PATH` for the
+  CLI, because the CLI's child doesn't get your real `HOME`.
 - To send a stop signal to a spawned CLI, copy [`cli.test.ts`](../../../src/cli.test.ts). Set the
   API key command in the CLI's config to
   [`run-stub-key-helper.ts`](../../../src/test-utils/run-stub-key-helper.ts). The CLI then blocks on
@@ -171,9 +179,9 @@ spawned process. Stand in for `claude` with
 
 ## The Claude Code mod checks
 
-- Run the checks in `mods/auto-mode/hooks/` with `bun run check:claude-mod`, with `claude` on your
-  `PATH`. [`check-claude-mod.ts`](../../../scripts/check-claude-mod.ts) runs them as the shared
-  testing skill's "Claude Code mod checks" reference says.
+- Run the checks in `mods/auto-mode/hooks/` with `bun --no-env-file scripts/check-claude-mod.ts`,
+  with `claude` on your `PATH`. [`check-claude-mod.ts`](../../../scripts/check-claude-mod.ts) runs
+  them as the shared testing skill's "Claude Code mod checks" reference says.
 - Add a declaration to the `claude-code/testing` module in
   [`testing.d.ts`](../../../mods/auto-mode/hooks/testing.d.ts) only after you find it in the Claude
   Code test runner's own declarations, as that reference says.

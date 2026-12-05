@@ -7,38 +7,36 @@ OIDC npm publish step in `.github/workflows/main.yml`. No npm token lives in CI.
 ## Flow
 
 1. A `feat:` or `fix:` pull request merges to `main`.
-2. The `release` job of `main.yml` calls the shared release-please workflow in zgeoff/tools. It
-   opens or updates the release pull request: a version bump per conventional-commit type,
-   `CHANGELOG.md`, and the manifest. No lockfile repair is needed: `bun.lock` records dependency
-   versions but not the package's own, so the bump leaves it valid.
-3. The same job merges the release pull request once its checks pass, and tags the merge
-   `auto-mode-vX.Y.Z` with a GitHub release.
-4. The `release-dispatch` job lists the `auto-mode-v*` tags and picks the oldest one whose version
-   is newer than npm's `latest` and missing from npm. It dispatches `main.yml` at that tag with
-   `republish=true`. Every push run does this, so each later push dispatches again a release whose
-   publish run failed.
-5. In the dispatched run, the `release-publish` job waits for that run's checks, then runs
+2. The push run of `main.yml` runs `pick-tests` and `checks`, then the `pack` job builds and packs
+   the package with no credential. The `release` job starts only on a push, after all three passed.
+3. The `release` job calls the shared release-please workflow in zgeoff/tools. It opens or updates
+   the release pull request: a version bump per conventional-commit type, `CHANGELOG.md`, and the
+   manifest. No lockfile repair is needed: `bun.lock` records dependency versions but not the
+   package's own, so the bump leaves it valid.
+4. Merge the release pull request once its checks pass. The first passed push run of that merge tags
+   it `auto-mode-vX.Y.Z` with a GitHub release.
+5. After each `release` job, the `publish` job calls the shared `npm-publish.yml`. It checks the
+   SHA-256 of the tarball that `pack` made, skips a version npm already holds, and runs
    `npm publish --provenance` under OIDC. npm provenance records the run's own commit as the source,
-   so only a run at the tagged commit publishes.
-6. After the publish, the same job dispatches a run at the next pending tag, if one exists.
+   which is the commit the run tested.
 
-Releases publish oldest first, because `npm publish` moves `latest` to the version it publishes. A
-run at a newer pending tag publishes nothing and dispatches a run at the oldest one instead.
+## Concurrency
 
-No run cancels another. The checks group by commit, so every push to `main` is tested, and a run at
-a tag waits for the push run's checks of the same commit. The release, dispatch and publish jobs
-queue.
-
-A tag older than npm's `latest` never publishes on its own. To ship one, publish it by hand under
-another dist-tag.
+Push runs queue in one group and never cancel a run that is in progress. GitHub keeps one waiting
+run per group, so when a third push arrives, it replaces the waiting run, and the next run tests a
+tree that holds both commits. Inside a run, the `release` and `publish` jobs each have a group of
+their own that keeps every waiting job, so no release job is dropped once its run starts. A failed
+publish fails the run, and the next push run whose checks pass publishes the version again. A daily
+run and a manual dispatch run the checks and nothing else, each in a group of its own.
 
 ## One-time setup
 
 ### GitHub App, for the automated chain
 
 `GITHUB_TOKEN` events do not trigger workflows, so a release pull request it creates gets no CI, and
-merging it would never start the publish run. The workflow uses a GitHub App token instead. Without
-the App, release pull requests are still created but you merge them by hand.
+merging it would never start the push run that publishes. The workflow uses a GitHub App token
+instead. Without the App, release-please still opens release pull requests, and you merge them by
+hand.
 
 1. GitHub → Settings → Developer settings → GitHub Apps → New GitHub App, or reuse `zgeoff-release`.
    Any homepage URL. Uncheck "Active" under Webhook.
@@ -58,32 +56,27 @@ version:
 
 ```sh
 bun install --frozen-lockfile
-bun run check
+bun run build
+bun run publint
 bun pm pack
 npm publish ./*.tgz --access public
 ```
 
 Then open the package's access page on npmjs.com and add a trusted publisher: GitHub Actions, user
-`zgeoff`, repository `auto-mode`, workflow `main.yml`, and no environment.
+`zgeoff`, repository `auto-mode`, workflow `main.yml`, and the environment `release`.
 
 ## Troubleshooting
 
 - **Release pull request open but nothing published.** The App is not configured, its token step
-  failed, or the pull request's checks ran past the release job's wait, so it did not merge. Merging
-  it by hand from the GitHub UI works: the run of that merge's push tags the release and dispatches
-  the publish.
+  failed, or the pull request's checks ran past the release job's wait, so it did not merge. Merge
+  it from the GitHub UI: the push run of that merge tags the release, and its `publish` job
+  publishes the version when npm lacks it.
 - **`npm publish` returns 404 or 403 on the first CI release.** The trusted publisher is not
   configured, or the first manual publish never happened.
-- **Tagged and released on GitHub but the npm publish failed.** The next push to `main` dispatches
-  the publish again. To publish without waiting, dispatch it yourself:
-
-  ```sh
-  gh workflow run main.yml --ref auto-mode-vX.Y.Z -f republish=true
-  ```
-
-  A dispatch at `main` instead of the tag dispatches again at each pending tag. A version the
-  registry holds is skipped.
-
+- **Tagged and released on GitHub but the npm publish failed.** The next push to `main` publishes
+  the version again, since `package.json` still holds a version that npm lacks. To publish without
+  waiting, re-run the failed jobs of the push run that failed. A dispatch publishes nothing, because
+  the `release` and `publish` jobs run on a push only.
 - **A merged release pull request stays untagged.** The release job fails with
   `its merge commit <sha> is no longer main's head`: the release App cannot tag a merge commit once
   `main` holds a later workflow change, and a person's token, which holds the workflow scope, has
@@ -93,7 +86,8 @@ Then open the package's access page on npmjs.com and add a trusted publisher: Gi
      `gh release create auto-mode-vX.Y.Z --target <merge commit> --title auto-mode-vX.Y.Z --notes-file <notes>`.
   3. Mark the pull request tagged, so release-please stops retrying it:
      `gh pr edit <number> --remove-label 'autorelease: pending' --add-label 'autorelease: tagged'`.
-  4. Publish from the tag: `gh workflow run main.yml --ref auto-mode-vX.Y.Z -f republish=true`.
+  4. Re-run the failed jobs of the push run that merged the release pull request, or wait for the
+     next push run to `main` to publish the version.
 
 - **Cutting a specific version.** Put `Release-As: X.Y.Z` in the footer of a commit that lands on
   `main`. With squash merges that means the squash commit body, so pass it explicitly:

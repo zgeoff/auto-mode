@@ -1,0 +1,14 @@
+# The repo's CI settings: the package scripts every PR and every main run must pass.
+# build comes before test, which no longer builds: a few unit tests run dist/.
+scripts:
+  - deadcode
+  - format:check
+  - lint:full
+  - typecheck
+  - build
+  - test
+  - publint
+node-version: 24
+slow-tests:
+  # packs what ships, so it never skips
+  pack: always

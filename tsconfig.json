@@ -12,6 +12,7 @@
     "mods/auto-mode/contract/**/*.ts",
     "scripts/**/*.ts",
     "rig.config.ts",
+    "ci-settings.test.ts",
     "release-please-config.test.ts",
     "*.config.ts",
     "*.config.js"

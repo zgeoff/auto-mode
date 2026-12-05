@@ -1,48 +1,82 @@
-name: main
+# Runs on each merge to main, each day and on dispatch: the shared checks of the commit, after
+# pick-tests, then packs the package. On a push, the release job then ships the commit the run
+# tested: release-please opens or updates the release PR and tags a merged one, and the publish job
+# sends the version that npm lacks, from the tarball the pack job made.
+name: Main # repo sync and audit-fix find the workflow by this name
 
 on:
   push:
     branches: [main]
+  schedule:
+    - cron: '23 4 * * *'
   workflow_dispatch:
     inputs:
-      # The publish path: a push run dispatches main.yml with this input at
-      # the release tag, and a person dispatches it to recover a release that
-      # tagged but did not publish. A version already on the registry is
-      # skipped, so this is safe to re-run.
-      republish:
-        description: 'Publish the version at this ref when npm lacks it'
-        type: boolean
-        default: false
+      tests:
+        description: Space-separated slow-test job names; empty runs none
+        type: string
+        default: ''
+
+# Pushes queue in one group and never cancel, so every merge reaches its checks. The schedule and
+# each dispatch get a group of their own, so neither replaces a waiting push run.
+concurrency:
+  group:
+    ${{ github.event_name == 'push' && 'main-run-push' || format('main-run-{0}', github.run_id) }}
+  cancel-in-progress: false
 
 permissions:
   contents: read
 
 jobs:
-  # Keyed by commit and never cancelled, so every push to main is tested. A
-  # publish run dispatched at a release tag shares the tagged commit's sha, so
-  # its checks wait for that commit's push run rather than cancel it.
-  checks:
-    concurrency:
-      group: checks-${{ github.sha }}
-      cancel-in-progress: false
+  pick-tests:
     permissions:
       contents: read
-    uses: zgeoff/tools/.github/workflows/bun-checks.yml@ceb808b7fc94b932d5a245de48cbb32b11c4786f # main
+      actions: read # reads past runs to find the base
+    uses: zgeoff/tools/.github/workflows/pick-tests.yml@f6f164aca2134034f59951a0dbf8302836d8bb6d # main
     with:
-      scripts: ${{ vars.BUN_CHECK_SCRIPTS }}
-      node-version: ${{ vars.NODE_VERSION }}
-      timeout-minutes: ${{ fromJSON(vars.BUN_CHECK_TIMEOUT_MINUTES || '20') }}
-      # the pull request that landed the commits already scanned them
-      gitleaks: false
-      setup-gitleaks: true
+      only: ${{ inputs.tests }}
 
-  # The shared job opens or updates the release PR, merges it once its checks
-  # pass, and tags the merge in the same run. It waits for no checks job, so
-  # the tag lands while the merge commit is still main's head. With no App
-  # configured, release PRs are left open to merge by hand, and the run of
-  # that merge's push tags the release. See RELEASING.md.
+  checks:
+    uses: zgeoff/tools/.github/workflows/checks.yml@f6f164aca2134034f59951a0dbf8302836d8bb6d # main
+
+  # Packs auto-mode with no credential, so its build never shares a runner with one. The publish
+  # job sends this tarball, after it checks the digest.
+  pack:
+    needs: [pick-tests, checks]
+    if: ${{ fromJSON(needs.pick-tests.outputs.runs)['pack'] }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      LEFTHOOK: '0'
+      TARBALLS: ${{ github.workspace }}/npm-tarballs
+    outputs:
+      packed: ${{ steps.pack.outputs.packed }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version-file: .bun-version
+      - run: bun install --frozen-lockfile
+      - name: Pack the package
+        id: pack
+        run: bash scripts/pack-npm-tarballs.sh
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: npm-tarballs
+          path: ${{ env.TARBALLS }}
+          if-no-files-found: error
+          retention-days: 7
+
+  # Runs on a push only, after every other job succeeded or was skipped, so it ships the commit
+  # that the run tested. The shared job opens or updates the release PR and merges it once its
+  # checks pass; the first passed run of that merge tags the release. Its queue keeps every waiting
+  # run; the default replaces a waiting run, which would skip its release.
   release:
-    if: github.event_name == 'push'
+    needs: [pick-tests, checks, pack]
+    if: >-
+      ${{ !cancelled() && github.event_name == 'push' && !contains(needs.*.result, 'failure') &&
+      !contains(needs.*.result, 'cancelled') }}
     concurrency:
       group: release
       cancel-in-progress: false
@@ -50,125 +84,36 @@ jobs:
     permissions:
       contents: write
       pull-requests: write
-    uses: zgeoff/tools/.github/workflows/release-please.yml@ceb808b7fc94b932d5a245de48cbb32b11c4786f # main
+    uses: zgeoff/tools/.github/workflows/release-please.yml@f6f164aca2134034f59951a0dbf8302836d8bb6d # main
     with:
       app-id: ${{ vars.RELEASE_APP_ID }}
       merge: true
-      # release-please names the release PR's branch after the package's
-      # component, so the merge step looks for that branch.
+      # release-please names the release PR's branch after the package's component, so the merge
+      # step looks for that branch.
       release-branch: release-please--branches--main--components--auto-mode
-      # bun.lock records dependency versions but not the package's own
-      # version, so a release-please bump leaves it valid.
+      # bun.lock records dependency versions but not the package's own version, so a
+      # release-please bump leaves it valid.
       sync-command: ''
     secrets:
       app-private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
 
-  # npm provenance records the run's own commit as the package's source, and
-  # the release tag lands on a commit after this run's, so a push run never
-  # publishes: it dispatches a publish run at the oldest release tag newer
-  # than npm's latest. It needs no checks job, and it waits for the release job
-  # so that the tag the release job makes is there to read.
-  release-dispatch:
-    needs: release
-    if: ${{ !cancelled() && github.event_name == 'push' }}
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
+  # Sends the version that npm lacks, from the tarball that this run packed, through npm trusted
+  # publishing (OIDC), so no npm token exists anywhere in this repository. A version npm holds
+  # already is skipped. A failed publish fails the run, and the next passed push run tries again.
+  # queue: max keeps every waiting run; the default replaces a waiting run.
+  publish:
+    needs: [pick-tests, checks, pack, release]
+    if: >-
+      ${{ !cancelled() && github.event_name == 'push' && needs.release.result == 'success' &&
+      !contains(needs.*.result, 'failure') && !contains(needs.*.result, 'cancelled') }}
     concurrency:
-      group: release-dispatch
+      group: publish
       cancel-in-progress: false
       queue: max
     permissions:
       contents: read
-      # Dispatches main.yml at the release tag.
-      actions: write
-    steps:
-      - name: Check out the run's commit
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-
-      - name: Set up bun
-        uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
-        with:
-          bun-version-file: .bun-version
-
-      - name: Set up node
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
-        with:
-          node-version: 26
-
-      - name: Install dependencies
-        run: bun install --frozen-lockfile
-
-      - name: Dispatch a publish run at the oldest unpublished tag
-        env:
-          GH_TOKEN: ${{ github.token }}
-          CAN_PUBLISH_HERE: 'false'
-        run: bun run check:publish
-
-  release-publish:
-    needs: checks
-    if: inputs.republish
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    # queue: max keeps every waiting run; the default replaces a waiting run,
-    # which would cancel a pending publish run.
-    concurrency:
-      group: release-publish
-      cancel-in-progress: false
-      queue: max
-    permissions:
-      contents: read
-      # Trusted publishing. No npm token exists anywhere in this repository.
       id-token: write
-      # A dispatch at a ref other than the tag dispatches again at the tag.
-      actions: write
-    steps:
-      - name: Check out the run's commit
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-
-      - name: Set up bun
-        uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
-        with:
-          bun-version-file: .bun-version
-
-      # npm does the publishing, not bun: trusted publishing (OIDC) needs
-      # npm >= 11.5.1 — node 24 bundles at least 11.16 — and bun publish has no
-      # OIDC support (oven-sh/bun#15601). Never upgrade the bundled npm in
-      # place: a cross-major overlay prunes transitive dependencies that
-      # libnpmpublish needs at publish time (sigstore).
-      - name: Set up node
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
-        with:
-          node-version: 26
-
-      - name: Install dependencies
-        run: bun install --frozen-lockfile
-
-      - name: Check the registry for the version
-        id: publish-check
-        env:
-          GH_TOKEN: ${{ github.token }}
-          CAN_PUBLISH_HERE: 'true'
-        run: bun run check:publish
-
-      - name: Build
-        if: steps.publish-check.outputs.publish == 'true'
-        run: bun run build
-
-      # bun pm pack resolves any bun-specific manifest fields at pack time;
-      # npm publishes the tarball it produced.
-      - name: Pack
-        if: steps.publish-check.outputs.publish == 'true'
-        run: bun pm pack
-
-      - name: Publish
-        if: steps.publish-check.outputs.publish == 'true'
-        run: npm publish ./*.tgz --provenance --access public
-
-      # Releases publish oldest first, so a newer pending tag waits for this
-      # one; once it is on npm, the next pending tag gets its run.
-      - name: Dispatch a publish run at the next unpublished tag
-        if: steps.publish-check.outputs.publish == 'true'
-        env:
-          GH_TOKEN: ${{ github.token }}
-          CAN_PUBLISH_HERE: 'false'
-        run: bun run check:publish
+    uses: zgeoff/tools/.github/workflows/npm-publish.yml@f6f164aca2134034f59951a0dbf8302836d8bb6d # main
+    with:
+      artifact: npm-tarballs
+      packed: ${{ needs.pack.outputs.packed }}
