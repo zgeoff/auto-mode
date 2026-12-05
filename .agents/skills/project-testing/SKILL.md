@@ -24,14 +24,13 @@ None.
 
 ## Running the suite
 
-- Run `bun run test`. A few unit tests, such as
-  [`check-artifact.test.ts`](../../../scripts/check-artifact.test.ts), run `dist/`, so `test` first
-  runs [`ensure-build.ts`](../../../scripts/ensure-build.ts), which builds `dist/` only when
-  `dist/cli.js` is missing. `test` then runs the unit tests through `rig unit`, the `@zgeoff/rig`
-  test runner, and the `e2e/` tests through `bun run test:e2e`. That script runs `rig e2e`, whose
-  `build` command for the `auto-mode` program in [`rig.config.ts`](../../../rig.config.ts) is the
-  same `ensure-build.ts`. CI builds once, as its own check in
-  [`.github/ci.yml`](../../../.github/ci.yml), ahead of `test`.
+- Run `bun run test`. A few unit tests, such as [`cli.test.ts`](../../../src/cli.test.ts), run
+  `dist/`, so `test` first runs [`ensure-build.ts`](../../../scripts/ensure-build.ts), which builds
+  `dist/` only when `dist/cli.js` is missing. `test` then runs the unit tests through `rig unit`,
+  the `@zgeoff/rig` test runner, and the `e2e/` tests through `bun run test:e2e`. That script runs
+  `rig e2e`, whose `build` command for the `auto-mode` program in
+  [`rig.config.ts`](../../../rig.config.ts) is the same `ensure-build.ts`. CI builds once, as its
+  own check in [`.github/ci.yml`](../../../.github/ci.yml), ahead of `test`.
 - Run `bun run build` after you change `src/`, because `ensure-build.ts` never rebuilds an existing
   `dist/`.
 - Run `bun run test:related <files>` to run the tests beside the files you name through

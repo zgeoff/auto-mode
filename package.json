@@ -60,8 +60,6 @@
     "test:e2e": "BUN_OPTIONS='--no-env-file --conditions=auto-mode-eval' rig e2e",
     "typecheck": "tsrs --fast -p tsconfig.json --noEmit",
     "test:related": "bun run build && BUN_OPTIONS='--no-env-file --conditions=auto-mode-eval' rig related",
-    "check:publish": "bun scripts/run-publish-check.ts",
-    "setup:ci-tools": "bun scripts/run-ci-tools-install.ts",
     "check:docs": "chex prose length links readmes skill"
   },
   "devDependencies": {
