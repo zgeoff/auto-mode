@@ -9,3 +9,6 @@ scripts:
   - test
   - publint
 node-version: 24
+slow-tests:
+  # packs what ships, so it never skips
+  pack: always
