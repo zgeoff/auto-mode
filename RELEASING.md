@@ -35,11 +35,13 @@ run and a manual dispatch run the checks and nothing else, each in a group of it
 
 `GITHUB_TOKEN` events do not trigger workflows, so a release pull request it creates gets no CI, and
 merging it would never start the push run that publishes. The workflow uses a GitHub App token
-instead.
+instead. Without the App, release-please still opens release pull requests, and you merge them by
+hand.
 
 1. GitHub → Settings → Developer settings → GitHub Apps → New GitHub App, or reuse `zgeoff-release`.
    Any homepage URL. Uncheck "Active" under Webhook.
-2. Repository permissions: Contents read and write, Pull requests read and write. Save, then install
+2. Repository permissions: Contents read and write, Pull requests read and write, Checks read. The
+   shared release job reads the release pull request's checks before it merges. Save, then install
    the App on `zgeoff/auto-mode`.
 3. Generate a private key, which downloads a `.pem`. In the repository settings add:
    - Actions variable `RELEASE_APP_ID` — the App's client ID
@@ -65,9 +67,10 @@ Then open the package's access page on npmjs.com and add a trusted publisher: Gi
 
 ## Troubleshooting
 
-- **Release pull request open but nothing published.** Nobody has merged it yet. Merge it from the
-  GitHub UI: the push run of that merge tags the release, and its `publish` job publishes the
-  version when npm lacks it.
+- **Release pull request open but nothing published.** The App is not configured, its token step
+  failed, or the pull request's checks ran past the release job's wait, so it did not merge. Merge
+  it from the GitHub UI: the push run of that merge tags the release, and its `publish` job
+  publishes the version when npm lacks it.
 - **`npm publish` returns 404 or 403 on the first CI release.** The trusted publisher is not
   configured, or the first manual publish never happened.
 - **Tagged and released on GitHub but the npm publish failed.** The next push to `main` publishes
