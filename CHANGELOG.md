@@ -1,5 +1,12 @@
 # Changelog
 
+## [4.0.7](https://github.com/zgeoff/auto-mode/compare/auto-mode-v4.0.6...auto-mode-v4.0.7) (2026-12-07)
+
+
+### Bug Fixes
+
+* **measure:** parse a run recording once for all its stages and corpora ([#618](https://github.com/zgeoff/auto-mode/issues/618)) ([8d9f632](https://github.com/zgeoff/auto-mode/commit/8d9f632e066cae22b82bdfa1d82d68400f1b2855))
+
 ## [4.0.6](https://github.com/zgeoff/auto-mode/compare/auto-mode-v4.0.5...auto-mode-v4.0.6) (2026-12-04)
 
 
