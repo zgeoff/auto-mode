@@ -41,8 +41,8 @@ hand.
 1. GitHub → Settings → Developer settings → GitHub Apps → New GitHub App, or reuse `zgeoff-release`.
    Any homepage URL. Uncheck "Active" under Webhook.
 2. Repository permissions: Contents read and write, Pull requests read and write, Checks read. The
-   shared release job reads the release pull request's checks before it merges. Save, then install
-   the App on `zgeoff/auto-mode`.
+   shared release job reads the release pull request's checks only when it merges the pull request,
+   which this repo leaves to a person. Save, then install the App on `zgeoff/auto-mode`.
 3. Generate a private key, which downloads a `.pem`. In the repository settings add:
    - Actions variable `RELEASE_APP_ID` — the App's client ID
    - Actions secret `RELEASE_APP_PRIVATE_KEY` — the `.pem` contents
@@ -67,10 +67,10 @@ Then open the package's access page on npmjs.com and add a trusted publisher: Gi
 
 ## Troubleshooting
 
-- **Release pull request open but nothing published.** The App is not configured, its token step
-  failed, or the pull request's checks ran past the release job's wait, so it did not merge. Merge
-  it from the GitHub UI: the push run of that merge tags the release, and its `publish` job
-  publishes the version when npm lacks it.
+- **Release pull request open but nothing published.** The release job never merges the release pull
+  request, so that one release can hold several breaking changes. Merge it once its checks pass: the
+  push run of that merge tags the release, and its `publish` job publishes the version when npm
+  lacks it.
 - **`npm publish` returns 404 or 403 on the first CI release.** The trusted publisher is not
   configured, or the first manual publish never happened.
 - **Tagged and released on GitHub but the npm publish failed.** The next push to `main` publishes
