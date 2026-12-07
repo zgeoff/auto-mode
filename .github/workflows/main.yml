@@ -89,9 +89,6 @@ jobs:
       app-id: ${{ vars.RELEASE_APP_ID }}
       # a person merges the release PR, so one release can hold several breaking changes
       merge: false
-      # release-please names the release PR's branch after the package's component. The shared job
-      # reads the branch only when it syncs or merges the release PR.
-      release-branch: release-please--branches--main--components--auto-mode
       # bun.lock records dependency versions but not the package's own version, so a
       # release-please bump leaves it valid.
       sync-command: ''
