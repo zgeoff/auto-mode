@@ -9,6 +9,7 @@ import type {
   RecordedSample,
   RecordedSamples,
 } from './load-measurement-sets.ts';
+import type { LoadedRun } from './load-run.ts';
 import { loadRun } from './load-run.ts';
 import { replaySamplesSchema } from './replay-samples-schema.ts';
 import { toHash } from './to-hash.ts';
@@ -40,9 +41,17 @@ export interface RecordedDirs {
   readonly resultsDir: string | null;
 }
 
+interface RecordedRun {
+  readonly run: LoadedRun;
+  readonly hash: string;
+}
+
+export type RecordedRuns = Map<string, Promise<RecordedRun>>;
+
 export async function loadRecordedAnswers(
   source: Readonly<RecordedSource>,
   dirs: Readonly<RecordedDirs>,
+  runs: RecordedRuns = new Map(),
 ): Promise<RecordedAnswers | null> {
   const root = source.root === 'repo' ? dirs.repoRoot : dirs.resultsDir;
 
@@ -86,8 +95,9 @@ export async function loadRecordedAnswers(
   }
 
   if (source.kind === 'run') {
-    const run = await loadRun(path);
+    const recorded = await loadSharedRun(runs, path);
 
+    const run = recorded.run;
     const model = run.summary.config.models[source.stage];
 
     if (model === undefined) {
@@ -109,7 +119,7 @@ export async function loadRecordedAnswers(
     return {
       input: {
         path: `${label}#${source.stage}`,
-        hash: toHash(JSON.stringify([run.summary.runID, run.records])),
+        hash: recorded.hash,
       },
       keyedBy: 'key',
       answers: Object.fromEntries(
@@ -158,4 +168,18 @@ export async function loadRecordedAnswers(
       [...answers].map(([id, samples]) => [id, Object.fromEntries(samples)]),
     ),
   };
+}
+
+function loadSharedRun(runs: RecordedRuns, path: string): Promise<RecordedRun> {
+  const shared = runs.get(path) ?? loadRecordedRun(path);
+
+  runs.set(path, shared);
+
+  return shared;
+}
+
+async function loadRecordedRun(path: string): Promise<RecordedRun> {
+  const run = await loadRun(path);
+
+  return { run, hash: toHash(JSON.stringify([run.summary.runID, run.records])) };
 }
