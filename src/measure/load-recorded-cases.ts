@@ -4,7 +4,7 @@ import { buildRecordedSet } from './build-recorded-set.ts';
 import type { CaseSet, CaseSource, LoadedCases, RecordedInput } from './define-experiment.ts';
 import type { MeasurementCase, MeasurementCorpus } from './load-measurement-sets.ts';
 import { loadMeasurementSets } from './load-measurement-sets.ts';
-import type { RecordedSource } from './load-recorded-answers.ts';
+import type { RecordedRuns, RecordedSource } from './load-recorded-answers.ts';
 import { loadRecordedAnswers } from './load-recorded-answers.ts';
 
 export interface RecordedStage {
@@ -33,6 +33,7 @@ export async function loadRecordedCases(
   const stages = source.recording === null ? [] : (options.recordings[source.recording] ?? []);
 
   const inputs = new Map<string, RecordedInput>();
+  const runs: RecordedRuns = new Map();
 
   let sets: readonly CaseSet<MeasurementCase>[] = loaded.sets;
 
@@ -41,10 +42,11 @@ export async function loadRecordedCases(
     const isReadable = root !== null && existsSync(join(root, planned.source.path));
 
     const answers = isReadable
-      ? await loadRecordedAnswers(planned.source, {
-          repoRoot: source.repoRoot,
-          resultsDir: source.resultsDir,
-        })
+      ? await loadRecordedAnswers(
+          planned.source,
+          { repoRoot: source.repoRoot, resultsDir: source.resultsDir },
+          runs,
+        )
       : null;
 
     if (answers === null) {
