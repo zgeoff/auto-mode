@@ -69,9 +69,9 @@ jobs:
           retention-days: 7
 
   # Runs on a push only, after every other job succeeded or was skipped, so it ships the commit
-  # that the run tested. The shared job opens or updates the release PR and merges it once its
-  # checks pass; the first passed run of that merge tags the release. Its queue keeps every waiting
-  # run; the default replaces a waiting run, which would skip its release.
+  # that the run tested. The shared job opens or updates the release PR, and a person merges it;
+  # the first passed run of that merge tags the release. Its queue keeps every waiting run; the
+  # default replaces a waiting run, which would skip its release.
   release:
     needs: [pick-tests, checks, pack]
     if: >-
@@ -87,10 +87,8 @@ jobs:
     uses: zgeoff/tools/.github/workflows/release-please.yml@c0ba1809021da352702df7f5c5949e22b11e15ce # main
     with:
       app-id: ${{ vars.RELEASE_APP_ID }}
-      merge: true
-      # release-please names the release PR's branch after the package's component, so the merge
-      # step looks for that branch.
-      release-branch: release-please--branches--main--components--auto-mode
+      # a person merges the release PR, so one release can hold several breaking changes
+      merge: false
       # bun.lock records dependency versions but not the package's own version, so a
       # release-please bump leaves it valid.
       sync-command: ''
