@@ -10,6 +10,18 @@ that hold across every stage. From it, a link leads to one doc per stage and per
 Read the overview and the docs for the parts you touch in full before changing the request path, the
 policy, or the mod. Grep locates code, and it does not teach the invariants.
 
+## Vision
+
+Aim every design, build and review decision at these goals:
+
+- auto-mode lets you leave a coding agent running unattended, on any model, and come back to
+  finished work.
+- Anything you would notice and could put right goes through. auto-mode stops only what you couldn't
+  undo.
+- A deny never ends the work: the agent learns why, and what would let it through, and carries on.
+- You hear about an action only when the agent can't get past it on its own.
+- The policy is yours: plain text you can replace, joined by the rules in your own settings.
+
 ## Required reading
 
 Before you start a task, load the skill for it from this table. This file doesn't repeat their
