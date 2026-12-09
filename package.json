@@ -77,7 +77,7 @@
     "@zgeoff/diet": "0.3.10",
     "@zgeoff/format-codemod": "0.4.0",
     "@zgeoff/oxlint-config": "0.11.4",
-    "@zgeoff/rig": "0.3.15",
+    "@zgeoff/rig": "0.3.17",
     "@zgeoff/testing": "0.5.5",
     "gunshi": "1.0.0-rc.1",
     "knip": "6.44.1",
