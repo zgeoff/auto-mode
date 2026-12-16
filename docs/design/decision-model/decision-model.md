@@ -9,10 +9,11 @@ For the reasons and the rejected alternatives, read the
 
 ## Benign denials on real traffic from more than one repository
 
-For the [benign-denial count per action](../../architecture/evaluation.md#results), count the safe
-actions each stage denies. Replay real traffic from more than one repository through every stage.
-The containment replay and the judge-alone experiment count denials by stage using traffic from a
-single repository.
+[Evaluation](../../architecture/evaluation.md) defines six measurements. Measurement 2 counts benign
+denials per action: the safe actions a stage denies. Measure it by replaying real traffic, recorded
+in more than one repository, through every stage. The containment replay and the judge-alone
+experiment already count it for each stage, but only on traffic recorded in one repository, so the
+count across repositories is unbuilt.
 
 To build it, record real traffic in more repositories with the request capture, turn it into corpora
 as [Run an evaluation](../../runbooks/run-an-evaluation.md#anonymise-a-capture-into-a-corpus) says,

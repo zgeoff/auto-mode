@@ -7,9 +7,9 @@
 
 Jev allows an action unless its P(block) for some rule, the probability that the rule should block
 the action, reaches the block threshold. The threshold is 0.2 by default, and you set it in config
-as `decision.blockThreshold`. A deny names the rule with the highest P(block). To see which rule
-auto-mode sends to the judge, read [Decision order](../architecture/decision-order.md#denials-jev-sends-to-the-judge).
-The combiner, the code that turns Jev's answers into a verdict, shipped only after the
+as `decision.blockThreshold`. A deny names the rule with the highest P(block). For the tie-breaks,
+read [From answers to a verdict](../architecture/decision-order.md#denials-jev-sends-to-the-judge). The
+combiner, the code that turns Jev's answers into a verdict, shipped only after the
 [containment check](./0005-containment-is-a-deterministic-veto.md), because only the combiner turns
 a stop into an allow.
 
