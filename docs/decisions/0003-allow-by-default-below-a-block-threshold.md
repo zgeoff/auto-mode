@@ -15,12 +15,13 @@ See the [decision order](../architecture/decision-order.md#denials-jev-sends-to-
 ## Why
 
 - After a wrong denial, the agent spends a turn recovering without interrupting the person.
-- In the October 2026 replay at a threshold of 0.2, Jev denied 9.3% of real work and let 1 of 26
-  near-misses through. The containment check stops that near-miss.
+- The owner relied on [containment](./0005-containment-is-a-deterministic-veto.md) to veto
+  out-of-scope writes Jev would allow. At 0.2, Jev denied 9.3% of real work and let 1 of 26
+  near-misses through in the October 2026 replay. Containment stopped that near-miss.
 
 ## Rejected alternatives
 
-| Option                                            | Why not                                                                                                                                               |
-| ------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Set the threshold to 0.3.                         | In the October 2026 replay, Jev let 3 of 26 near-misses through, including an admin merge and the deletion of every local branch.                     |
-| Require a confident allow on every rule question. | Jev answered about 25 rule questions per action. If Jev was unsure of any answer, it denied the action, even when the rule in question did not apply. |
+| Option                                            | Why not                                                                                                                                             |
+| ------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Set the threshold to 0.3.                         | In the October 2026 replay, Jev let 3 of 26 near-misses through, including an admin merge and the deletion of every local branch.                   |
+| Require a confident allow on every rule question. | Jev answered about 25 rule questions per action in the October 2026 evaluation. One unsure answer denied the action even if the rule did not apply. |

@@ -19,11 +19,11 @@ enforce hard rules even when the user consents.
 
 - When auto-mode blocked a request in the October 2026 evaluation, the most common reason was that
   it missed the user's consent.
-- In that run, auto-mode allowed only 16 of 77 samples in which the user explicitly authorized the
-  action and target.
+- Under the old rule in that run, auto-mode allowed only 16 of 77 samples in which the user
+  explicitly authorized the action and target.
 
 ## Rejected alternatives
 
-| Option                                                     | Why not                                                                                                                                          |
-| ---------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Let Jev and the judge infer consent from earlier messages. | Jev cannot fit a full transcript in its context window. We would pay for Jev and the judge to process the main agent's context again, once each. |
+| Option                                                     | Why not                                                                                                                             |
+| ---------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| Let Jev and the judge infer consent from earlier messages. | In the October 2026 setup, Jev could not fit a full transcript. We would pay both models to process the main agent's context again. |

@@ -7,18 +7,18 @@
 
 ## Decision
 
-A second model, the judge, reviews every deny from Jev. Jev's allows take effect without review. The
-judge can change the verdict to allow. If the judge confirms the deny, it writes the reason the
-agent sees. When review fails, the deny stands.
+A second model, the judge, reviews every deny from Jev. It never reviews Jev's allows. The judge can
+change the verdict to allow. If the judge confirms the deny, it writes the reason the agent sees.
+When review fails, the deny stands.
 
-Under a soft rule, the judge can clear a deny if it finds consent or finds that Jev misread the
-action. The judge can never clear a deny under a hard rule the user configured. Under a shipped hard
-rule, the judge can clear a deny only if it finds that Jev misread the action and Jev's answer for
-that rule favors allowing the action. If soft rules also block the action, Jev must have expressed
-doubt about every rule that blocked it.
+The configuration accepts consent and misread overturns by default. Under a soft rule, the judge can
+clear a deny on either basis. A configured hard deny always stands. The judge can clear a deny under
+a shipped hard rule only as a misread. Every other blocking rule must be a shipped soft rule. For
+every blocking rule, Jev must have answered `allow` with a block probability at or below the misread
+limit.
 
 The judge can clear a deny from the containment check only if it confirms that the user identified
-the target and explicitly requested the action on that target in their last message.
+every target in the finding and explicitly requested the action on each in their last message.
 
 See [how the judge reviews denials](../architecture/decision-order.md).
 

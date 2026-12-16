@@ -8,13 +8,12 @@
 ## Decision
 
 Auto-mode uses a deterministic check to deny writes outside the task scope and names those targets
-in the denial. The check takes precedence over Jev and configured allows. Auto-mode leaves any allow
-decision and any unresolved targets to a later stage. When the check finds no reason to deny,
-auto-mode can apply local rules to allow the action or pass it on for review.
+in the denial. The check takes precedence over Jev and configured allows. When the check passes a
+call, local rules can allow it. When model review is enabled, Jev judges unresolved targets.
 
 Only the judge can clear a containment denial. The judge must confirm that in the current direct
-message the user names every target, including targets in scope, and explicitly requests the action
-on each one.
+message the user identifies every target named in the finding and explicitly requests the action on
+each one.
 
 See [how auto-mode applies containment](../architecture/decision-order.md).
 

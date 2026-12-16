@@ -18,9 +18,7 @@ receives no usable verdict from auto-mode.
 
 - The agent can keep working unattended even when auto-mode is unsure. Claude Code can pass the
   reason to the agent word for word in its existing denial message.
-- The owner accepts that auto-mode can deny an action the user would approve, and that an agent may
-  find a workaround the rules miss. After the task scope changes or the user gives consent, the
-  agent can proceed if the rule permits the action.
+- Anthropic's auto mode set the precedent for giving a reason.
 
 ## Rejected alternatives
 
