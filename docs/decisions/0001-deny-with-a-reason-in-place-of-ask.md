@@ -18,7 +18,7 @@ receives no usable verdict from auto-mode.
 
 - The agent can keep working unattended even when auto-mode is unsure. Claude Code can pass the
   reason to the agent word for word in its existing denial message.
-- Anthropic's auto mode set the precedent for giving a reason.
+- Anthropic set the precedent by giving reasons in its auto mode.
 
 ## Rejected alternatives
 

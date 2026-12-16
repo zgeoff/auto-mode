@@ -13,8 +13,8 @@ Auto-mode builds task scope from all of these sources.
 - The worktrees, branches, and pull requests the session creates.
 - The remotes of the checkout the action runs from.
 - Path globs the user opts into through configuration.
-- The scope file the launcher writes. Keep it outside the agent's control so the agent cannot grant
-  itself scope.
+- The scope file the launcher writes. Keep it outside the agent's control so the agent cannot expand
+  its own scope.
 
 When judging an action, auto-mode determines task scope from local files alone, even if the user
 names a target in their last message. Auto-mode always excludes the default branch and protected

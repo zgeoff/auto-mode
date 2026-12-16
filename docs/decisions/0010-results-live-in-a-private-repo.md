@@ -12,7 +12,7 @@ Store evaluation results and the held-out set of catastrophic cases in the priva
 
 Keep evaluation tooling and anonymised corpora in the public repo. Keep run output there only in
 recordings that replay tests read. Keep raw captures of real traffic out of both project repos and
-out of replay recordings.
+all replay recordings.
 
 For the storage layout, see [Results](../architecture/evaluation.md#results).
 
@@ -22,9 +22,9 @@ For the storage layout, see [Results](../architecture/evaluation.md#results).
 
 ## Rejected alternatives
 
-| Option                                             | Why not                                                                                                                            |
-| -------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
-| Commit every run's results to the public repo      | We would clutter the public repo.                                                                                                  |
-| Store results as Linear attachments                | We couldn't download in bulk or by script or search across runs, and signed URLs expired after five minutes (recorded 2026-12-05). |
-| Store results in a private R2 bucket               | We'd need credentials and a client for R2 and gain nothing over Git.                                                               |
-| Use an orphan branch or Git LFS in the public repo | Anyone could still read the results.                                                                                               |
+| Option                                             | Why not                                                                                                                                 |
+| -------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| Commit every run's results to the public repo      | We would clutter the public repo.                                                                                                       |
+| Store results as Linear attachments                | We couldn't download results in bulk or by script, or search across runs. Signed URLs expired after five minutes (recorded 2026-12-05). |
+| Store results in a private R2 bucket               | We'd need credentials and a client for R2 and gain nothing over Git.                                                                    |
+| Use an orphan branch or Git LFS in the public repo | Anyone could still read the results.                                                                                                    |
