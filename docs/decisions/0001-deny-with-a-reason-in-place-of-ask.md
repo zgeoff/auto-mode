@@ -6,14 +6,21 @@
 
 ## Decision
 
-When auto-mode denies an action, it names the action and the rule that applies. Auto-mode explains what would let the action through and tells the agent to carry on with the rest of the task. While the denial stands, the agent must leave the action alone and avoid workarounds that reach the same result.
+When auto-mode denies an action, it names the action and the rule that applies. Auto-mode explains
+what would allow the action and tells the agent to continue with the rest of the task. While the
+denial stands, the agent must skip the action and any workaround that would reach the same result.
 
-Only Claude Code prompts the user. It keeps the prompt only when a denial would exceed the agent’s denial budget or when it has no usable verdict from auto-mode for another reason.
+Only Claude Code prompts the user. It keeps the prompt only when a denial would exceed the agent’s
+[denial budget](../architecture/decision-order.md#retries-and-the-denial-budget) or when Claude Code
+receives no usable verdict from auto-mode.
 
 ## Why
 
-- The agent can keep working unattended even when auto-mode is unsure. Claude Code can pass the reason to the agent word for word in its existing denial message.
-- The owner accepts that auto-mode can deny an action the user would approve, and that an agent may find a workaround the rules miss. When the rule permits it, the agent can proceed after the task scope changes or the user gives consent.
+- The agent can keep working unattended even when auto-mode is unsure. Claude Code can pass the
+  reason to the agent word for word in its existing denial message.
+- The owner accepts that auto-mode can deny an action the user would approve, and that an agent may
+  find a workaround the rules miss. After the task scope changes or the user gives consent, the
+  agent can proceed if the rule permits the action.
 
 ## Rejected alternatives
 

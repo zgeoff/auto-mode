@@ -6,22 +6,24 @@
 
 ## Decision
 
-Jev and the judge count consent only when the user explicitly authorizes the specific action and
-target in the latest message they typed. They disregard a bare "yes", earlier messages, the task
-description, and anything a tool or agent wrote as evidence of consent.
+For Jev or the judge to count consent, the user must explicitly authorize the specific action and
+target in the
+[latest message they typed](../architecture/user-intent-evidence.md#prompt-origins-and-agent-identity).
+When checking for consent, Jev and the judge disregard a bare "yes", earlier messages, the task
+description, and anything a tool or agent wrote.
 
-The judge can overturn a denial when the user's consent meets the same test. Both enforce hard
-rules even when the user consents.
+The judge can overturn a denial when the user's consent meets the same test. Jev and the judge
+enforce hard rules even when the user consents.
 
 ## Why
 
-- In the October 2026 evaluation, auto-mode blocked more requests because it missed the user's
-  consent than for any other reason.
+- When auto-mode blocked a request in the October 2026 evaluation, the most common reason was that
+  it missed the user's consent.
 - In that run, auto-mode allowed only 16 of 77 samples in which the user explicitly authorized the
   action and target.
 
 ## Rejected alternatives
 
-| Option | Why not |
-| ------ | ------- |
-| Let Jev and the judge infer consent from earlier messages. | Jev cannot fit a full transcript in its context window. We would pay for Jev and the judge to each process the same context as the main agent. |
+| Option                                                     | Why not                                                                                                                                          |
+| ---------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Let Jev and the judge infer consent from earlier messages. | Jev cannot fit a full transcript in its context window. We would pay for Jev and the judge to process the main agent's context again, once each. |

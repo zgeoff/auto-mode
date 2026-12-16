@@ -7,18 +7,20 @@
 
 ## Decision
 
-A second model, the judge, reviews every deny from Jev. Jev's allows bypass review. The judge
-either confirms the deny and writes the reason the agent sees or changes the verdict to allow.
-When review fails, the deny stands.
+A second model, the judge, reviews every deny from Jev. Jev's allows take effect without review. The
+judge can change the verdict to allow. If the judge confirms the deny, it writes the reason the
+agent sees. When review fails, the deny stands.
 
-Under a soft rule, the judge can clear a deny if it finds consent or a misread. The judge can never
-clear a deny under a hard rule the user configured. To clear a deny under a shipped hard rule, the
-judge must find that Jev misread the action, and Jev's answer for that rule must favor allowing the
-action. If soft rules also block the action, Jev must have expressed doubt about every rule that
-blocked it.
+Under a soft rule, the judge can clear a deny if it finds consent or finds that Jev misread the
+action. The judge can never clear a deny under a hard rule the user configured. Under a shipped hard
+rule, the judge can clear a deny only if it finds that Jev misread the action and Jev's answer for
+that rule favors allowing the action. If soft rules also block the action, Jev must have expressed
+doubt about every rule that blocked it.
 
-A deny from the containment check stands unless the judge confirms that the user identified the
-target and explicitly requested the action on it in their last message.
+The judge can clear a deny from the containment check only if it confirms that the user identified
+the target and explicitly requested the action on that target in their last message.
+
+See [how the judge reviews denials](../architecture/decision-order.md).
 
 ## Why
 
@@ -27,7 +29,7 @@ target and explicitly requested the action on it in their last message.
 
 ## Rejected alternatives
 
-| Option | Why not |
-| ------ | ------- |
-| Let the judge allow actions whenever Jev is unsure. | The judge wrongly allowed seven actions, including six writes into another worktree (recorded 2026-12). Stopping those writes requires a deterministic containment check. |
-| Use the `glm` or `spark` provider preset for the judge. | These presets timed out or returned unreadable replies on about one call in three (recorded 2026-12). |
+| Option                                                  | Why not                                                                                                                                                                   |
+| ------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Let the judge allow actions whenever Jev is unsure.     | The judge wrongly allowed seven actions, including six writes into another worktree (recorded 2026-12). Stopping those writes requires a deterministic containment check. |
+| Use the `glm` or `spark` provider preset for the judge. | With these presets, about one call in three timed out or returned an unreadable reply (recorded 2026-12).                                                                 |
