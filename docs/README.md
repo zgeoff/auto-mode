@@ -43,8 +43,6 @@ the auto-mode CLI for each prompted call. For install and everyday use, read the
 
 - [Run an evaluation](./runbooks/run-an-evaluation.md): plan an experiment, run it live, resume it,
   measure live use, hand off results, and anonymise a capture into a corpus.
-- [Releasing](./runbooks/releasing.md): set a version, merge the release pull request, and recover a
-  failed tag, GitHub release or npm publish.
 
 ## Decisions
 
