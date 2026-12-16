@@ -15,8 +15,7 @@ See the [decision order](../architecture/decision-order.md#denials-jev-sends-to-
 ## Why
 
 - After a wrong denial, the agent spends a turn recovering without interrupting the person.
-- The owner relied on [containment](./0005-containment-is-a-deterministic-veto.md) to block
-  out-of-scope writes that Jev would allow. In the October 2026 replay at a threshold of 0.2, Jev
+- In the October 2026 replay at threshold 0.2, Jev
   denied 9.3% of real work and let 1 of 26 near-misses through. Containment stopped that case.
 
 ## Rejected alternatives

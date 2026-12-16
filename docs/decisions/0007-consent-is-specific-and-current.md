@@ -19,8 +19,8 @@ enforce hard rules even when the user consents.
 
 - When auto-mode blocked a request in the October 2026 evaluation, the most common reason was that
   it missed the user's consent.
-- In that evaluation, the user explicitly authorized the action and target in 77 samples. Under the
-  old rule, auto-mode allowed only 16 of those samples.
+- In that evaluation, auto-mode allowed only 16 of 77 samples in which the user explicitly
+  authorized the action and target.
 
 ## Rejected alternatives
 
