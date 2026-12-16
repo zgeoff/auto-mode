@@ -1,6 +1,6 @@
 # Decision order
 
-The mod can run auto-mode only when Claude Code would ask for permission. Configured deny rules can disable local shortcuts. Auto-mode keeps a scope denial even if a write qualifies for a shortcut. The judge can clear a denial only on grounds that auto-mode accepts for that denial. When a retry matches, auto-mode reuses the last denial and still applies the denial budget.
+The mod can run auto-mode only when Claude Code would ask for permission. Auto-mode keeps a scope denial even if a write qualifies for a shortcut. When a retry matches, auto-mode reuses the last denial and still applies the denial budget.
 
 ```mermaid
 flowchart TD
