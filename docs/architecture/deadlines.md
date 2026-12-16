@@ -8,7 +8,7 @@ flowchart TD
     Hook -->|Shared deadline| CLI
     CLI -->|Time left, capped per operation| Key[Credential command]
     CLI -->|Time left, capped per operation| Jev[Jev request]
-    CLI -->|Wait bounded by the shared deadline| Review[CLI review request]
+    CLI -->|Time left, capped by the review limit| Review[CLI review request]
     Review -->|Configured limit with the hook cap| Judge[Judge server timer]
 ```
 
@@ -28,6 +28,6 @@ Check the deadline again after credential lookup and evidence gathering so slow 
 
 ## Judge review
 
-The judge uses the same deadline for its own credential command when it needs an API key. If you configure the judge to use the Claude Code login, it skips that lookup. The CLI starts its review timer after preparing credentials and policy, before connecting to the judge server. The server counts queue time against its review limit. In hook mode, the CLI caps that limit before sending it. If the CLI is still waiting when its timer expires, it closes the connection and the server cancels the review. Cancelling a queued review leaves the earlier review running. Cancelling an active review stops its judge process.
+The judge uses the same deadline for its own credential command when it needs an API key. If you configure the judge to use the Claude Code login, it skips that lookup. After preparing credentials and policy, the CLI starts its review timer before connecting, using the shorter of the time left and its review limit. When the server accepts the request, it starts its own timer using the configured limit after any hook cap. The server counts queue time against that limit. If the CLI is still waiting when its timer expires, it closes the connection and the server cancels the review. Cancelling a queued review leaves the earlier review running. Cancelling an active review stops its judge process.
 
 If the judge cannot get a required key, times out or fails to supply a usable decision, the CLI keeps the denial. The CLI uses the standard reason for the Jev rule under review and keeps the original reason for a denial of a write outside the task scope. The CLI needs a usable reply from the judge to clear either denial, regardless of `decision.onFailure`.

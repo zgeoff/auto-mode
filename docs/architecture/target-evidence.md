@@ -20,7 +20,7 @@ A hard reset to an explicit commit other than `HEAD` or `@` can discard work. So
 
 Containment compares the normalized path from the file tool. It checks `MultiEdit`, which has no edit shortcut. In the edit shortcut, follow links in the normalized target and the in-scope worktree paths. For a new path, attach the part that does not exist to the real path of its existing ancestor. For a dangling link, the shortcut has no destination to compare.
 
-Use the deepest owned worktree that contains the resolved target. If you find a checkout at the destination, use the shortcut only when that checkout matches the worktree. Check both normalized and resolved paths for credentials, hooks and configuration. For `Edit`, include the surrounding text in the scan so you can catch secrets that depend on the context. Send input that exceeds the scan limit to Jev unscanned.
+Use the deepest owned worktree that contains the resolved target. If you find a checkout at the destination, use the shortcut only when that checkout matches the worktree. Check both normalized and resolved paths for credentials, hooks and configuration. For `Edit`, include surrounding file text so the scan can catch secrets that depend on context. If the text to scan exceeds the limit, skip the scan and leave the call to Jev when enabled.
 
 ## Push and forge destinations
 

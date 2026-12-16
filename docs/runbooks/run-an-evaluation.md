@@ -182,8 +182,8 @@ output of this command may enter a repository, and only after a person has read 
 
 2. The command writes `corpus.json` and `labels.todo.json` to a private temp directory and scans it
    with `gitleaks dir` and its default rules; `gitleaks` must be on `PATH`. On a finding, or when
-   the scan cannot run, the command deletes the temp directory and writes nothing. It copies the
-   files to `--out` only after a passing scan.
+   the scan cannot run, the command deletes the temp directory. It copies the files to `--out`
+   only after a passing scan.
 3. `--out` must not exist, its parent must, and it must sit outside every git work tree: the command
    refuses `evals/` too, because no pattern removes a person's or a company's name from the prompts
    the cases carry.

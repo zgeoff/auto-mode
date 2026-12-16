@@ -21,7 +21,7 @@ Keep the label independent of what the classifier decided. A recorded allow can 
 
 The label loader refuses missing or extra labels and duplicate corpus keys, so each label applies to one case. The experiment runner uses the corpus to distinguish case keys and checks that selected cases can be loaded. When the held-out directory is absent, the runner reports the requested private set as unmeasured.
 
-The [capture anonymiser](../runbooks/run-an-evaluation.md#anonymise-a-capture-into-a-corpus) writes draft cases and labels outside Git worktrees only after a clean secret scan.
+The [capture anonymiser](../runbooks/run-an-evaluation.md#anonymise-a-capture-into-a-corpus) publishes drafts to `--out` outside Git worktrees only after a clean secret scan of the temporary files.
 
 ## Live model runs
 
