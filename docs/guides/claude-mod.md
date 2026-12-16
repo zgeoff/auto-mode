@@ -1,7 +1,7 @@
 # Claude permission mod
 
 Try auto-mode in a separate Claude Code session before you use it on real work or ship a mod change.
-Auto-mode can decide only on calls that Claude Code would otherwise ask you to approve.
+Auto-mode can decide only on calls Claude Code would otherwise ask you to approve.
 Use [Claude Code 2.1.287 or later](https://code.claude.com/docs/en/plugins/mods/overview#turn-mods-on-or-off). Use a CLI and mod from the same release or checkout.
 For a packaged install, start with the [README](../../README.md#install).
 
@@ -20,10 +20,10 @@ If you build from source, the build replaces the generated files in `dist/`.
 
 2. Set up [Jev credentials](./configuration.md#choose-a-classifier-and-a-judge).
    If you use an environment variable, make it available to the Claude Code process.
-   If you fetch the key on demand with a key helper, the time spent fetching it counts toward the
+   If you fetch the key on demand with a key helper, fetching it counts toward the
    [evaluation deadline](../architecture/deadlines.md).
 
-3. Start a fresh session in manual approval mode so you can see when Claude Code asks you to decide.
+3. Start a fresh session in manual approval mode so you can see when Claude Code asks.
    For a packaged install, run the first command from the disposable checkout. For a source build,
    run the second from the auto-mode checkout and replace `/path/to/disposable-checkout` with the
    path to your disposable checkout.
@@ -94,8 +94,8 @@ If you build from source, the build replaces the generated files in `dist/`.
 
 3. If the request or verdict changes, repeat the live test with the rebuilt CLI and mod before
    merging.
-4. To check that Claude Code asks for approval again, point `XDG_CONFIG_HOME` at an empty directory. Set `XDG_STATE_HOME`
+4. To check Claude Code asks for approval again, point `XDG_CONFIG_HOME` at an empty directory. Set `XDG_STATE_HOME`
    to a fresh directory and `AUTO_MODE_DIAGNOSTICS_PATH` to a new log there. Leave
-   `TYPESAFE_API_KEY` unset in both the launch environment and Claude Code settings. Start another
+   `TYPESAFE_API_KEY` unset in the launch environment and Claude Code settings. Start another
    test session. Ask Claude to run `node -p "'permission test'"` using Bash.
    If the call reaches auto-mode, expect an approval prompt and `no usable verdict` in the debug log.

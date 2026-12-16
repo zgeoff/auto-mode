@@ -9,9 +9,6 @@ default. Auto-mode adds branches and pull requests to task scope only if they pa
 
 ## The format
 
-Use this example to declare a notes directory, two checkouts, an extra branch, a pull request and a
-reply channel.
-
 ```json
 {
   "format": "auto-mode.scope",
