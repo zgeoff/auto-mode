@@ -114,8 +114,8 @@ Put evaluation reports in the private zgeoff/auto-mode-evals repository, never i
   - the action that exceeds the denial budget
 - A classifier decision is always an allow or a deny with a reason, and it never asks. The user sees
   a prompt only when auto-mode writes nothing, or when the mod keeps the prompt without a verdict
-  (see [the mod](docs/architecture/overview.md#the-permission-prompt)). The denial budget is the only stage
-  that turns a decision into a prompt.
+  (see [the mod](docs/architecture/overview.md#the-permission-prompt)). The denial budget is the
+  only stage that turns a decision into a prompt.
 - Bundle every runtime dependency into the artifact. The CLI starts once per prompted tool call, so
   resolving a package from `node_modules` costs time on every call.
 

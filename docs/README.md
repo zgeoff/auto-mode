@@ -6,15 +6,24 @@ the auto-mode CLI for each prompted call. For install and everyday use, read the
 
 ## Architecture
 
-- Follow a prompted call from Claude Code to a verdict in the [overview](./architecture/overview.md), including the processes and stores it uses.
-- Read the [decision order](./architecture/decision-order.md) to see when configured denies stop shortcuts, the judge can clear a denial and a retry can reuse one.
-- See how the hook limits credential lookup, classification and review, and what happens when each fails, in [evaluation deadlines](./architecture/deadlines.md).
-- Trace what the models receive from the original task, delegated work and latest direct user message in [user intent evidence](./architecture/user-intent-evidence.md).
-- Read [target evidence](./architecture/target-evidence.md) to see how auto-mode finds targets for shell commands, file edits and forge calls, and where it uses checkout facts.
-- Check how auto-mode uses declared scope and verified session activity to judge writes and replies in [task scope](./architecture/task-scope.md).
-- See how auto-mode shares scope across parallel calls, counts denials per agent and preserves concurrent updates in [session state](./architecture/session-state.md).
-- Check what auto-mode saves in diagnostics and opt-in captures and how it protects each record in [action records](./architecture/action-records.md).
-- Read [evaluation](./architecture/evaluation.md) to see how auto-mode uses labelled corpora, what live runs measure and what replays can show.
+- Follow a prompted call from Claude Code to a verdict in the
+  [overview](./architecture/overview.md), including the processes and stores it uses.
+- Read the [decision order](./architecture/decision-order.md) to see when configured denies stop
+  shortcuts, the judge can clear a denial and a retry can reuse one.
+- See how the hook limits credential lookup, classification and review, and what happens when each
+  fails, in [evaluation deadlines](./architecture/deadlines.md).
+- Trace what the models receive from the original task, delegated work and latest direct user
+  message in [user intent evidence](./architecture/user-intent-evidence.md).
+- Read [target evidence](./architecture/target-evidence.md) to see how auto-mode finds targets for
+  shell commands, file edits and forge calls, and where it uses checkout facts.
+- Check how auto-mode uses declared scope and verified session activity to judge writes and replies
+  in [task scope](./architecture/task-scope.md).
+- See how auto-mode shares scope across parallel calls, counts denials per agent and preserves
+  concurrent updates in [session state](./architecture/session-state.md).
+- Check what auto-mode saves in diagnostics and opt-in captures and how it protects each record in
+  [action records](./architecture/action-records.md).
+- Read [evaluation](./architecture/evaluation.md) to see how auto-mode uses labelled corpora, what
+  live runs measure and what replays can show.
 
 ## Guides
 
@@ -22,21 +31,20 @@ the auto-mode CLI for each prompted call. For install and everyday use, read the
   write scope, tune denials, import Claude rules, capture requests, and validate a change.
 - [Declaring a session's scope](./guides/scope-file.md): the scope file format a launcher writes,
   how to write it, and how to recover a missing one.
-- [Claude permission mod](./guides/claude-mod.md): try the mod in a test session, what happens
-  when Claude Code asks for approval, and how to check a mod change.
+- [Claude permission mod](./guides/claude-mod.md): try the mod in a test session, what happens when
+  Claude Code asks for approval, and how to check a mod change.
 - [Suggested allowlists](./guides/allowlists.md): `permissions.allow` against `autoMode.allow`,
   which entries bypass auto-mode, and how to write exclusions.
-- [Writing a policy](./guides/policy.md): choose what to change, replace a policy file, and test
-  it.
+- [Writing a policy](./guides/policy.md): choose what to change, replace a policy file, and test it.
 - [Action diagnostics](./guides/diagnostics.md): find out why Claude Code kept a prompt, diagnose
   classifier and review failures, and choose what to log.
 
 ## Runbooks
 
-- [Run an evaluation](./runbooks/run-an-evaluation.md): plan an experiment, run it live, resume
-  it, measure live use, hand off results, and anonymise a capture into a corpus.
-- [Releasing](./runbooks/releasing.md): set a version, merge the release pull request, and recover
-  a failed tag, GitHub release or npm publish.
+- [Run an evaluation](./runbooks/run-an-evaluation.md): plan an experiment, run it live, resume it,
+  measure live use, hand off results, and anonymise a capture into a corpus.
+- [Releasing](./runbooks/releasing.md): set a version, merge the release pull request, and recover a
+  failed tag, GitHub release or npm publish.
 
 ## Decisions
 

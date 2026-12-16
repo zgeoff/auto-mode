@@ -36,8 +36,8 @@ head branch that's in scope and a repository that matches a remote of a session 
 
 In the example, auto-mode matches a `SendMessage` call only when `to` is exactly `planner`.
 Auto-mode can skip Jev for a matching reply if the reply passes the secret scan. If you configure
-denies and enable model classification, auto-mode sends a qualifying reply to Jev. Jev checks
-those denies and skips the shipped `Outbound Communication` rule. See
+denies and enable model classification, auto-mode sends a qualifying reply to Jev. Jev checks those
+denies and skips the shipped `Outbound Communication` rule. See
 [replies to a declared recipient](../architecture/task-scope.md#replies-to-a-declared-recipient).
 
 Declare reply channels only for sessions another agent starts. When you declare a reply channel,
@@ -76,5 +76,5 @@ An agent that can change the file can grant itself scope.
    warning.
 3. If you set `scopeSources`, check that it includes the `launcher` kind.
 4. If the CLI reports a scope file error, correct the named path or field. If the file is unreadable
-   or malformed, auto-mode ignores consent in the opening prompt even if you disable the
-   `launcher` source.
+   or malformed, auto-mode ignores consent in the opening prompt even if you disable the `launcher`
+   source.

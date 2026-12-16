@@ -16,12 +16,12 @@ See [when auto-mode scans replies](../architecture/task-scope.md#replies-to-a-de
 - Users run the same rules on every machine without installing a separate tool.
 - The CLI starts under Node once per call and ships its dependencies in the bundle. We cannot ship
   the Betterleaks Go executable in that bundle.
-- We can compile the full rule set into the bundle. In October 2026, the rules took 166 KB, and
-  the scan's cold start took about 20 ms.
+- We can compile the full rule set into the bundle. In October 2026, the rules took 166 KB, and the
+  scan's cold start took about 20 ms.
 - To check whether a candidate secret is live, auto-mode would have to send it to a third party.
 
 ## Rejected alternatives
 
-| Option                                            | Why not                                                                                             |
-| ------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
-| Call Betterleaks when its executable is installed | The same scan with extra code to find the executable and fall back when it is missing.              |
+| Option                                            | Why not                                                                                |
+| ------------------------------------------------- | -------------------------------------------------------------------------------------- |
+| Call Betterleaks when its executable is installed | The same scan with extra code to find the executable and fall back when it is missing. |

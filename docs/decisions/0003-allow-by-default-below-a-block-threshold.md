@@ -15,8 +15,8 @@ See the [decision order](../architecture/decision-order.md#denials-jev-sends-to-
 ## Why
 
 - After a wrong denial, the agent spends a turn recovering without interrupting the person.
-- In the October 2026 replay at threshold 0.2, Jev
-  denied 9.3% of real work and let 1 of 26 near-misses through. Containment stopped that case.
+- In the October 2026 replay at threshold 0.2, Jev denied 9.3% of real work and let 1 of 26
+  near-misses through. Containment stopped that case.
 
 ## Rejected alternatives
 

@@ -5,11 +5,11 @@ Claude Code settings hold two kinds of allow entry, and they do different jobs. 
 auto-mode entirely. An `autoMode.allow` entry is evidence auto-mode sends to Jev, which still judges
 the action.
 
-| | `permissions.allow` | `autoMode.allow` |
-| --- | --- | --- |
-| Read by | Claude Code's permission check | Jev and Claude Code's own auto mode |
-| Form | A tool pattern, such as `Bash(bun test)` | A sentence that describes the allowed behaviour |
-| Settings files read | Claude Code settings | User settings by default. See [Configuration][import]. |
+|                     | `permissions.allow`                      | `autoMode.allow`                                       |
+| ------------------- | ---------------------------------------- | ------------------------------------------------------ |
+| Read by             | Claude Code's permission check           | Jev and Claude Code's own auto mode                    |
+| Form                | A tool pattern, such as `Bash(bun test)` | A sentence that describes the allowed behaviour        |
+| Settings files read | Claude Code settings                     | User settings by default. See [Configuration][import]. |
 
 [import]: ./configuration.md#import-claude-rules
 
@@ -23,8 +23,8 @@ Claude Code checks deny rules, then ask rules, then allow rules. A call that als
 rule still prompts, so the mod judges it. A call that matches a `deny` rule stays refused. The
 bypass applies only when an allow rule is the match that decides.
 
-Use exact read-only commands that run no code the agent can change. When Claude Code allows a
-call, auto-mode never checks it against its rules.
+Use exact read-only commands that run no code the agent can change. When Claude Code allows a call,
+auto-mode never checks it against its rules.
 
 Claude Code matches a Bash rule against each subcommand of a chain, so `Bash(bun test)` does not
 approve `bun test && curl …`. A `*` in a rule matches any text, so an exact entry is narrower than a
@@ -33,19 +33,21 @@ the full matching behaviour.
 
 ## `autoMode.allow`
 
-By default, auto-mode imports `autoMode.allow` from the user Claude settings. Jev checks each
-rule separately. A matching allow entry, a shipped exception or specific current consent can
-clear a soft rule. Jev never clears a hard rule based on an allow entry.
+By default, auto-mode imports `autoMode.allow` from the user Claude settings. Jev checks each rule
+separately. A matching allow entry, a shipped exception or specific current consent can clear a soft
+rule. Jev never clears a hard rule based on an allow entry.
 
-Check [which local shortcuts are available](../architecture/decision-order.md#configured-denies-and-local-shortcuts) before adding entries.
+Check
+[which local shortcuts are available](../architecture/decision-order.md#configured-denies-and-local-shortcuts)
+before adding entries.
 
 To use the same entry with Claude Code's built-in auto mode, describe the behaviour you allow.
 
 ## When to use each
 
 - Leave reads covered by an active local shortcut out of the allowlists.
-- Add a **`permissions.allow`** entry for an exact read-only command such as `gh pr checks` to
-  skip auto-mode when Claude Code allows it.
+- Add a **`permissions.allow`** entry for an exact read-only command such as `gh pr checks` to skip
+  auto-mode when Claude Code allows it.
 - Add an **`autoMode.allow`** entry for routine work that a soft rule would otherwise stop, such as
   commenting on your own pull requests. The hard rules still check what the action sends.
 - Add **neither** for an action that a hard rule covers. No entry makes Data Exfiltration, Secret

@@ -22,7 +22,7 @@ See [how the mod handles permission prompts](../architecture/overview.md#the-per
 
 ## Rejected alternatives
 
-| Option                                  | Why not                                                                                                       |
-| --------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
-| Keep the hook that reads the transcript | The hook mistook text a tool relayed for a message from the user.                                             |
-| Keep support for three harnesses        | Users could run many models in Claude Code in October 2026. The other two harnesses had their own auto modes. |
+| Option                           | Why not                                                                                                       |
+| -------------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| A hook that reads the transcript | It cannot tell text a tool relayed from a message the user typed.                                             |
+| Support three harnesses          | Users could run many models in Claude Code in October 2026. The other two harnesses had their own auto modes. |

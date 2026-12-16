@@ -31,14 +31,16 @@ up the mod and try it in a session you can undo, read
 
 ## Features
 
-- **[Free passes](./docs/architecture/decision-order.md#configured-denies-and-local-shortcuts):** read-only calls and build-output
-  cleanup can clear with no model call when you configure no deny rules and the cleanup is in scope.
-- **[Inside the lines](./docs/architecture/task-scope.md#writes-outside-scope):** a write outside the task's own
-  worktrees, branches and pull requests can be denied before any model sees it.
-- **[Jev, then a second look](./docs/architecture/decision-order.md#denials-jev-sends-to-the-judge):** the judge reviews eligible Jev
-  denials and can overturn them for consent or, when settings permit, for a misread.
-- **[Three strikes](./docs/architecture/decision-order.md#retries-and-the-denial-budget):** an agent that keeps getting
-  denied comes back to you.
+- **[Free passes](./docs/architecture/decision-order.md#configured-denies-and-local-shortcuts):**
+  read-only calls and build-output cleanup can clear with no model call when you configure no deny
+  rules and the cleanup is in scope.
+- **[Inside the lines](./docs/architecture/task-scope.md#writes-outside-scope):** a write outside
+  the task's own worktrees, branches and pull requests can be denied before any model sees it.
+- **[Jev, then a second look](./docs/architecture/decision-order.md#denials-jev-sends-to-the-judge):**
+  the judge reviews eligible Jev denials and can overturn them for consent or, when settings permit,
+  for a misread.
+- **[Three strikes](./docs/architecture/decision-order.md#retries-and-the-denial-budget):** an agent
+  that keeps getting denied comes back to you.
 - **[Your rules too](./docs/guides/policy.md):** the policy is plain text you can replace, and the
   rules in your Claude settings join it.
 - **[A scope from the launcher](./docs/guides/scope-file.md):** a program that starts agents can
@@ -47,10 +49,10 @@ up the mod and try it in a session you can undo, read
 ## Library
 
 You can call auto-mode's core APIs from your own code. `parseActionRequest` reads the request the
-mod sends the CLI ([the contract](./docs/architecture/overview.md#the-permission-prompt)), and `classifyAction`
-runs it through [the stages](./docs/architecture/decision-order.md) from the
-local rules to the judge. Pass the two options in the example to apply the denial budget and write
-the action log, as the CLI does.
+mod sends the CLI ([the contract](./docs/architecture/overview.md#the-permission-prompt)), and
+`classifyAction` runs it through [the stages](./docs/architecture/decision-order.md) from the local
+rules to the judge. Pass the two options in the example to apply the denial budget and write the
+action log, as the CLI does.
 
 ```ts
 import { classifyAction, loadConfig, parseActionRequest } from 'auto-mode';

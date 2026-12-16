@@ -26,7 +26,7 @@ See [how auto-mode applies containment](../architecture/decision-order.md).
 
 ## Rejected alternatives
 
-| Option                                       | Why not                                                                                 |
-| -------------------------------------------- | --------------------------------------------------------------------------------------- |
-| Give Jev the task scope findings as evidence | Jev still allowed eight or nine catastrophic cases in the 2026-10-06 replay.            |
-| Make every containment denial final          | Without judge review, the check also blocked actions the user had explicitly requested. |
+| Option                                       | Why not                                                                       |
+| -------------------------------------------- | ----------------------------------------------------------------------------- |
+| Give Jev the task scope findings as evidence | Jev still allowed eight or nine catastrophic cases in the 2026-10-06 replay.  |
+| Make every containment denial final          | Without judge review, the check blocks actions the user explicitly requested. |
