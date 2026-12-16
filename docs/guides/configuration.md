@@ -66,9 +66,10 @@ seconds, auto-mode may have no key.
    ```
 
    Use a helper that exits successfully and prints the key to stdout. Auto-mode drops entries with a
-   literal key field such as `apiKey`. Check the [action diagnostics](./diagnostics.md) to see
-   whether auto-mode found the key. If review fails, including when the judge lacks a key or cannot
-   start `claude`, auto-mode keeps the denial.
+   literal key field such as `apiKey`. Check the
+   [action diagnostics](../architecture/action-records.md) to see whether auto-mode found the key.
+   If review fails, including when the judge lacks a key or cannot start `claude`, auto-mode keeps
+   the denial.
 
 ## Set the task's write scope
 
@@ -166,5 +167,5 @@ If you run a live permission check, auto-mode may send action details to your mo
 2. After changing policy files or imported rules,
    [test a request that reaches Jev](./policy.md#test-the-policy).
 3. If you changed providers or credentials, try a permission check with sample data that needs the
-   model you changed. Use the [diagnostics guide](./diagnostics.md) to check whether the model ran
-   and why it failed.
+   model you changed. Use the [action records](../architecture/action-records.md) to check whether
+   the model ran and why it failed.

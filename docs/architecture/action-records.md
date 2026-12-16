@@ -5,8 +5,7 @@ records what happened at the hook, and the CLI records how far the check got and
 Enable request captures to keep the tool call, task context, and verdict. The CLI checks and
 restricts the capture destination because those records can contain credentials and private text.
 
-See how to [read diagnostic records](../guides/diagnostics.md) or
-[configure captures](../guides/configuration.md#capture).
+See how to [configure captures](../guides/configuration.md#capture).
 
 ## Hook diagnostics
 

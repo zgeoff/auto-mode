@@ -36,8 +36,6 @@ the auto-mode CLI for each prompted call. For install and everyday use, read the
 - [Suggested allowlists](./guides/allowlists.md): `permissions.allow` against `autoMode.allow`,
   which entries bypass auto-mode, and how to write exclusions.
 - [Writing a policy](./guides/policy.md): choose what to change, replace a policy file, and test it.
-- [Action diagnostics](./guides/diagnostics.md): find out why Claude Code kept a prompt, diagnose
-  classifier and review failures, and choose what to log.
 
 ## Runbooks
 

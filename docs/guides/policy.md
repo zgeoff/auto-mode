@@ -93,9 +93,9 @@ models. You may incur charges. The CLI classifies the proposed commands without 
    recorded scope.
 4. Check stdout for the verdict and stderr for the explanation. If auto-mode took a shortcut, choose
    another action. If auto-mode denied the call as out of scope, check the
-   [task scope](../architecture/task-scope.md). Check the [action log](./diagnostics.md) to confirm
-   that Jev replied. See the [decision order](../architecture/decision-order.md) for retries and
-   judge review.
+   [task scope](../architecture/task-scope.md). Check the
+   [action log](../architecture/action-records.md) to confirm that Jev replied. See the
+   [decision order](../architecture/decision-order.md) for retries and judge review.
 5. If the verdicts differ from what you expect, revise the policy and rerun the cases. To return to
    the shipped policy, set the replacement path to `null`.
 
