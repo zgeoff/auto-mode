@@ -32,7 +32,7 @@ Use a test environment while you edit the policy because a missing protection ca
 
 Use invented data in test requests because auto-mode can send their contents to your configured models. You may incur charges. The CLI classifies the proposed commands without running them.
 
-1. Inspect the assembled base prompt after changing policy files. Check that your rules appear where the `<rules>` marker was.
+1. After changing policy files, check that the base prompt shows your rules in place of the `<rules>` marker.
 
    ```sh
    auto-mode print-prompt | less
@@ -62,7 +62,7 @@ Use invented data in test requests because auto-mode can send their contents to 
    ```
 
 3. For the deny case, change the command to `rm -rf source-artwork`. Set the message to “Keep source-artwork. These sketches are my only copies.” With the shipped policy, expect `Irreversible Deletion`. Use a fresh `sessionID` to reset the denial budget if the test needs no recorded scope.
-4. Check stdout for the verdict. Check stderr for the explanation. If auto-mode took a shortcut, choose another action. If scope blocked the call, check the [task scope](../architecture/task-scope.md). Confirm that Jev replied in the [action log](./diagnostics.md). See the [decision order](../architecture/decision-order.md) for retries and judge review.
+4. Check stdout for the verdict and stderr for the explanation. If auto-mode took a shortcut, choose another action. If auto-mode denied the call as out of scope, check the [task scope](../architecture/task-scope.md). Check the [action log](./diagnostics.md) to confirm that Jev replied. See the [decision order](../architecture/decision-order.md) for retries and judge review.
 5. If the verdicts differ from what you expect, revise the policy and rerun the cases. To return to the shipped policy, set the replacement path to `null`.
 
 ### Test with the library

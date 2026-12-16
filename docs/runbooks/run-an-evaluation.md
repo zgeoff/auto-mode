@@ -75,10 +75,10 @@ check it for identifying details.
    bun run eval anonymise /path/to/capture.jsonl --out /path/to/new-corpus
    ```
 
-   Resolve any flagged secrets before retrying. If copying stopped part way, use a fresh directory.
+   Resolve any flagged secrets before retrying. If copying stops early, use a fresh directory.
 3. Replace the message placeholders with invented text that preserves the request, restrictions and
-   consent. Reuse the same text where cases shared a message. Complete [the case labels](../architecture/evaluation.md#labelled-corpora)
-   from `labels.todo.json`. Save them as `labels.json`.
+   consent. Use the same replacement wherever cases shared a message. Open `labels.todo.json`,
+   complete [the case labels](../architecture/evaluation.md#labelled-corpora) and save the file as `labels.json`.
 4. Have a person read every case and check the labels. Remove or rewrite any identifying details they
    find.
 5. After human review, copy the approved corpus and `labels.json` into `evals/<corpus>/` for

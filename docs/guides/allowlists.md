@@ -23,8 +23,8 @@ Claude Code checks deny rules, then ask rules, then allow rules. A call that als
 rule still prompts, so the mod judges it. A call that matches a `deny` rule stays refused. The
 bypass applies only when an allow rule is the match that decides.
 
-When Claude Code allows the call, it skips all auto-mode rules. Use exact read-only commands
-that run no code the agent can change.
+Use exact read-only commands that run no code the agent can change. When Claude Code allows a
+call, auto-mode never checks it against its rules.
 
 Claude Code matches a Bash rule against each subcommand of a chain, so `Bash(bun test)` does not
 approve `bun test && curl …`. A `*` in a rule matches any text, so an exact entry is narrower than a
@@ -35,11 +35,11 @@ the full matching behaviour.
 
 By default, auto-mode imports `autoMode.allow` from the user Claude settings. Jev checks each
 rule separately. A matching allow entry, a shipped exception or specific current consent can
-clear a soft rule. Hard rules cannot be cleared by an allow entry.
+clear a soft rule. Jev never clears a hard rule based on an allow entry.
 
 Check [which local shortcuts are available](../architecture/decision-order.md#configured-denies-and-local-shortcuts) before adding entries.
 
-Describe the allowed behaviour to use the same entry with Claude Code’s built-in auto mode.
+To use the same entry with Claude Code's built-in auto mode, describe the behaviour you allow.
 
 ## When to use each
 
@@ -71,10 +71,10 @@ to these settings or to the mod that runs auto-mode can match Policy Tampering.
 }
 ```
 
-The three `gh` read commands skip auto-mode when Claude Code allows them. The pull request
-`autoMode.allow` entry can clear Outbound Communication for the named commands on `<owner>`
-repositories. The `generated/` entry can clear Irreversible Deletion for that directory. Replace
-`generated/` with your build output directory.
+When Claude Code allows the listed read-only `gh` commands, auto-mode skips them. Jev can use the
+pull request entry to clear Outbound Communication for the listed commands in `<owner>`
+repositories. Replace `generated/` with your build output directory. Jev can use that entry to clear
+Irreversible Deletion for that directory.
 
 ## Write exclusions as behaviour
 

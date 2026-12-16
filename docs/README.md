@@ -1,7 +1,7 @@
 # auto-mode documentation
 
-The auto-mode mod can run the CLI when Claude Code would ask for permission. For install and everyday use, read the
-[root README](../README.md). Try the mod in a test session before you rely on it.
+Use the mod to run the auto-mode CLI when Claude Code would ask for permission. For installation
+and everyday use, read the [root README](../README.md). Try the mod in a test session before you rely on it.
 
 ## Architecture
 
@@ -17,12 +17,12 @@ The auto-mode mod can run the CLI when Claude Code would ask for permission. For
 
 ## Guides
 
-- Choose your classifier and judge, set the task's write scope, tune denials, import Claude rules and capture requests in [Configure auto-mode](./guides/configuration.md).
+- [Configure auto-mode](./guides/configuration.md) to choose models for classification and review, set the task's write scope, tune denials, import Claude rules or capture requests.
 - Write or recover a launcher's scope file in [Declaring a session's scope](./guides/scope-file.md).
 - Try the mod in a test session or check a mod change in [Claude permission mod](./guides/claude-mod.md).
 - Choose which calls bypass auto-mode and write exclusions in [Suggested allowlists](./guides/allowlists.md).
 - Replace and test a policy in [Writing a policy](./guides/policy.md).
-- Find out why Claude Code kept a prompt, diagnose model failures and choose what to log in [Action diagnostics](./guides/diagnostics.md).
+- Use [action diagnostics](./guides/diagnostics.md) to find out why Claude Code kept a prompt, diagnose model failures or choose what to log.
 
 ## Runbooks
 

@@ -30,7 +30,7 @@ is missing after the merge, check the release and publish jobs in the
 ## Recover a failed tag or GitHub release
 
 1. Find the merge commit with `gh pr view <number> --json mergeCommit`. Check the tag and GitHub
-   release. If the tag points elsewhere, ask the owner how to recover before retrying.
+   release. If the tag points to a different commit, ask the owner how to recover before retrying.
 2. If the GitHub release is missing, fix the cause and retry the push run at the merge commit. If
    automation cannot create the release, get the owner's approval before creating the public release
    by hand. If the tag is missing, use `gh release create` with `--target <merge-sha>`. If the tag

@@ -6,7 +6,7 @@ Put your settings in `~/.config/auto-mode/config.json`. If you set `XDG_CONFIG_H
 
 Jev classifies actions that need a model. By default, auto-mode uses the `claude-code` judge with your local Claude login to review eligible denials. Keep `claude` on the `PATH` that the mod inherits, including when you use a judge that needs an API key. You may wait longer and use more of your provider's quota when auto-mode makes a second model call. Set `decision.judge` to `null` to skip review of eligible denials.
 
-In `decision.classifier` and `decision.judge`, use names from `classifiers`. Use the `jev` kind for a classifier entry and one of the other kinds for a judge entry. When you omit `kind`, auto-mode uses the entry's name. You can select a built-in entry by name without adding it to `classifiers`. Find the provider presets in `src/config/`.
+Set `decision.classifier` and `decision.judge` to names from `classifiers` or to built-in names. Use the `jev` kind for a classifier entry and one of the other kinds for a judge entry. If you omit `kind`, auto-mode uses the name you gave the entry. Find the provider presets in `src/config/`.
 
 1. Choose a built-in judge such as `glm`, or give your custom judge a name and set `"kind": "messages"` for a Messages-compatible provider.
 2. For a custom entry, replace the example API root, model and key variable with your provider's values.
@@ -25,7 +25,7 @@ In `decision.classifier` and `decision.judge`, use names from `classifiers`. Use
    }
    ```
 
-   For a compatible Jev endpoint, set `"kind": "jev"`. Put its API root in `baseURL` and the entry name in `decision.classifier`. Raise `timeoutMs` up to the mod’s [Jev limit](../architecture/deadlines.md).
+   For a compatible Jev endpoint, set `"kind": "jev"`. Put its API root in `baseURL` and the entry name in `decision.classifier`. You can raise `timeoutMs` up to the mod's [Jev limit](../architecture/deadlines.md).
 
 3. Set `decision.judgeOverturns` to `"consent"` to let the judge overturn a denial only when your current request asks for that operation on that target. With the default, `"any"`, the judge can also overturn an eligible denial when it finds that the classifier misread the action. See the [decision order](../architecture/decision-order.md) for which denials qualify.
 
@@ -73,7 +73,7 @@ Use a path glob to include matching paths in every task's scope. If you use a br
 
 Lower `decision.blockThreshold` to deny at lower Jev scores. Raise it to allow more actions. Set it to a value greater than zero and at most one. Check the effect on labelled requests with [`auto-mode run`](./policy.md#test-the-policy).
 
-Set `decision.onFailure` to `"deny"` to deny failed classifications within the denial budget. The default is `"defer"`. See [failure handling](../architecture/deadlines.md).
+To deny a call when classification fails, set `decision.onFailure` to `"deny"`. The denial budget still applies. The default is `"defer"`. See [failure handling](../architecture/deadlines.md).
 
 ### Denial budget
 
@@ -96,9 +96,9 @@ By default, auto-mode imports the `autoMode` entries from `~/.claude/settings.js
 
 You can record live requests and verdicts to build an evaluation corpus. Captures are off by default. Raw captures can contain credentials, private prompts and commands.
 
-1. If you set `capture.directory`, use a dedicated directory outside Git worktrees. Use an absolute
-   path or start with `~/`. Auto-mode can change the destination’s permissions and overwrite its
-   `.gitignore`.
+1. If you set `capture.directory`, use a dedicated directory outside Git worktrees because auto-mode
+   can change the directory's permissions and overwrite its `.gitignore`. Use an absolute path or
+   one that starts with `~/`.
 2. To start recording, add this block.
 
    ```json
