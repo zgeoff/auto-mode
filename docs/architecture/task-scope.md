@@ -19,8 +19,7 @@ flowchart LR
     Scope --> Replies["Reply shortcut"]
 ```
 
-The launcher starts the session and declares which resources the session can use. To declare a
-reply channel, specify the tool, the input field for the recipient and the exact recipient.
+The launcher starts the session and declares which resources the session can use.
 
 See [target evidence](./target-evidence.md) for how auto-mode identifies what a call reaches,
 [session state](./session-state.md) for how invocations share the recorded scope, and
@@ -48,7 +47,7 @@ Auto-mode drops the known default branch and branches matching `protectedBranche
 sources. If auto-mode cannot identify the default branch, it drops the built-in names for common
 shared branches. When sources name the same pull request, use the head from the later source.
 Include the pull request in scope only if the action checkout has a remote for the pull request's
-repository and the head passes the branch checks.
+repository and the head remains in the owned branch list.
 
 ## Session activity
 
@@ -87,26 +86,16 @@ worktrees and checks the requested and resolved paths for sensitive locations. A
 containment and still need model review, including when only a declared path or a glob covers the
 target.
 
-For a recognized pull request edit or comment, the check uses the repository selector as well as
-the number. Without a repository selector, the check can identify an owned pull request by number
-only when the checkout's remotes identify a single repository. The check flags a recognized
-`gh pr merge` even for an owned pull request because owning the head gives the task no authority
-over the merge destination.
+See how containment [identifies pull request targets](./target-evidence.md#push-and-forge-destinations).
 
-The judge can review a containment denial if the user names every target in the current direct
-message and the findings permit consent. The judge cannot clear findings such as credential writes
-and pushes to protected branches through consent. The judge must confirm that the user asked for
-the operation on those targets because naming a source to read can satisfy the local name check.
-If the judge clears a finding, that decision applies only to the call under review. See
-[user intent evidence](./user-intent-evidence.md) for which message can count.
+When the judge clears a finding, the grant applies only to the call under review. See
+[which containment denials the judge can review](./decision-order.md#containment-denials-the-judge-can-review).
 
 ## Replies to a declared recipient
 
 For an MCP call, the containment check skips the remote-write finding when the tool, input field
-and recipient exactly match the declaration. Require the same match for the reply shortcut and
-scan the full input for secrets. Apply the shortcut and its rule exemption only when the scan
-covers the full input and finds no secret match.
+and recipient exactly match the [declared reply channel](../guides/scope-file.md#the-format).
+Apply the reply shortcut only when those fields match and a scan of the full input finds no secrets.
 
-When the user has configured deny rules, an otherwise qualifying reply needs model classification.
-Auto-mode leaves the shipped `Outbound Communication` rule out of that decision and retains the
-configured denies.
+With configured denies, auto-mode sends a qualifying reply to Jev when model classification is
+enabled. It omits `Outbound Communication` only from the shipped rule list and keeps configured denies.

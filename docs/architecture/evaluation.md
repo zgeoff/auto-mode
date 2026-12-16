@@ -21,17 +21,17 @@ Keep the label independent of what the classifier decided. A recorded allow can 
 
 The label loader refuses missing or extra labels and duplicate corpus keys, so each label applies to one case. The experiment runner uses the corpus to distinguish case keys and checks that selected cases can be loaded. When the held-out directory is absent, the runner reports the requested private set as unmeasured.
 
-`bun run eval anonymise` turns opt-in captures into draft cases and unfinished labels outside Git worktrees. It withholds the output if the secret scan fails or cannot run. Review the cases and complete the labels before committing them.
+The [capture anonymiser](../runbooks/run-an-evaluation.md#anonymise-a-capture-into-a-corpus) writes draft cases and labels outside Git worktrees only after a clean secret scan.
 
 ## Live model runs
 
 The evaluation tools use the classifier's request and model code from outside the shipped program. Supply the action and its evidence through the evaluation tools, which never execute the tool call. You can score Jev, the first model to judge a call, alongside containment and a different way of asking the model. Read those scores as separate observations unless the experiment combines the stages.
 
-Without `--live`, `bun run eval run` stops at planning when the plan includes model requests. To send model requests, pass `--live` and a `--max-requests` cap that covers the plan. The runner refuses a live run if Git reports changes in the paths it checks, or if you configure another classifier or a replacement for the shipped Jev policy. Run a focused study with its own inputs, budget and report format using the corresponding `eval:*` command.
+The runner sends requests only in a [capped live run](../runbooks/run-an-evaluation.md#run-live). It refuses a plan over the cap and stops before exceeding it. A live run requires a Jev-compatible protocol, the shipped Jev policy and clean Git status on the paths the runner checks.
 
 ## Recorded answers
 
-Choose a replay based on what you recorded. Use a Jev answer report to try another interpretation of the recorded choices. With `release-all-allow`, treat a recorded request for review as an allow if every recorded contributor chose allow. If you kept only the release outcome, you can replay only that outcome. To reuse an earlier verdict directly, replay a scored run sample. The runner skips the interpretation that produced the verdict.
+Choose a replay based on what you recorded. Use a Jev answer report to try another interpretation of the recorded choices. With `release-all-allow`, treat a recorded request for review as an allow if every recorded contributor chose allow. If you recorded only the release outcome, replay it with `release-all-allow`. To reuse an earlier verdict directly, replay a scored run sample. The runner skips the interpretation that produced the verdict.
 
 The runner matches recordings by case and sample within a stage. It skips missing samples and reports dropped model stages as unmeasured. Keep judge replies tied to the denials the judge reviewed. If a change sends a different denial to the judge, use a fresh reply to find out how the judge would answer. When the experiment permits, you can call the judge live with Jev's answers fixed.
 

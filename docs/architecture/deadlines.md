@@ -8,7 +8,8 @@ flowchart TD
     Hook -->|Shared deadline| CLI
     CLI -->|Time left, capped per operation| Key[Credential command]
     CLI -->|Time left, capped per operation| Jev[Jev request]
-    CLI -->|Time left, capped per operation| Judge[Judge review]
+    CLI -->|Wait bounded by the shared deadline| Review[CLI review request]
+    Review -->|Configured limit with the hook cap| Judge[Judge server timer]
 ```
 
 Jev is the model that classifies the action. See [Decision order](./decision-order.md) for which denials the judge reviews and when auto-mode leaves the prompt to Claude Code after exhausting its denial budget.
@@ -17,7 +18,7 @@ Jev is the model that classifies the action. See [Decision order](./decision-ord
 
 The hook checks Claude Code's remaining time to decide whether to start the CLI. It uses its own limits to set the subprocess timeout and passes an absolute deadline in Unix milliseconds as `--evaluation-deadline`. The command `auto-mode run` accepts that flag only with `--jev-only`. Keep the deadline earlier than the subprocess timeout so the CLI has time to finish handling a failure and write its verdict.
 
-For each credential command, Jev request or judge review, the CLI uses the time left before the shared deadline, up to the limit for that operation. In `--jev-only` mode, the CLI caps both model timeouts and signals cancellation to both model operations if it receives `SIGTERM` or `SIGINT` during evaluation. Local decisions and retry verdicts can still complete after the shared deadline. The subprocess timeout covers the whole run, including preparation and work after the model replies. The hook keeps the prompt if the subprocess times out, fails or returns unusable output. The hook also keeps the prompt if Claude Code cancels the check before the hook accepts the verdict.
+For each credential command, Jev request and judge reply, the CLI waits at most until the shared deadline. In `--jev-only` mode, the CLI caps both model timeouts and signals cancellation to both model operations if it receives `SIGTERM` or `SIGINT` during evaluation. Local decisions and retry verdicts can still complete after the shared deadline. The subprocess timeout covers the whole run, including preparation and work after the model replies. The hook keeps the prompt if the subprocess times out, fails or returns unusable output. The hook also keeps the prompt if Claude Code cancels the check before the hook accepts the verdict.
 
 ## Credentials and classification
 
@@ -27,6 +28,6 @@ Check the deadline again after credential lookup and evidence gathering so slow 
 
 ## Judge review
 
-The judge uses the same deadline for its own credential command when it needs an API key. If you configure the judge to use the Claude Code login, it skips that lookup. The CLI starts its review timer after it prepares credentials and policy, so the timer covers connecting to or starting the judge server. The server starts a separate timer when it accepts the request and counts queue time against the capped review limit it receives from the CLI. If the CLI is still waiting for a reply when its timer expires, it closes the connection and the server cancels the unanswered review. Cancelling a queued review leaves the earlier review running. Cancelling an active review stops its judge process.
+The judge uses the same deadline for its own credential command when it needs an API key. If you configure the judge to use the Claude Code login, it skips that lookup. The CLI starts its review timer after preparing credentials and policy, before connecting to the judge server. The server counts queue time against its review limit. In hook mode, the CLI caps that limit before sending it. If the CLI is still waiting when its timer expires, it closes the connection and the server cancels the review. Cancelling a queued review leaves the earlier review running. Cancelling an active review stops its judge process.
 
 If the judge cannot get a required key, times out or fails to supply a usable decision, the CLI keeps the denial. The CLI uses the standard reason for the Jev rule under review and keeps the original reason for a denial of a write outside the task scope. The CLI needs a usable reply from the judge to clear either denial, regardless of `decision.onFailure`.

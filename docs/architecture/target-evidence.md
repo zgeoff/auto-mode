@@ -20,7 +20,7 @@ A hard reset to an explicit commit other than `HEAD` or `@` can discard work. So
 
 Containment compares the normalized path from the file tool. It checks `MultiEdit`, which has no edit shortcut. In the edit shortcut, follow links in the normalized target and the in-scope worktree paths. For a new path, attach the part that does not exist to the real path of its existing ancestor. For a dangling link, the shortcut has no destination to compare.
 
-Use the deepest in-scope worktree with the resolved target below its root. If you find a checkout at the destination, you may need to skip the shortcut even when the path lies inside that worktree. If you find no checkout, the shortcut can use the in-scope path. Check for protected paths using the normalized and resolved paths because either can point to a credential, hook or configuration file. For `Edit`, scan the replacement with the surrounding text from the resulting file so you can recognize a secret you would miss by scanning the value alone.
+Use the deepest owned worktree that contains the resolved target. If you find a checkout at the destination, use the shortcut only when that checkout matches the worktree. Check both normalized and resolved paths for credentials, hooks and configuration. For `Edit`, include the surrounding text in the scan so you can catch secrets that depend on the context. Send input that exceeds the scan limit to Jev unscanned.
 
 ## Push and forge destinations
 
@@ -28,7 +28,7 @@ Containment checks the tracked execution directory separately from the destinati
 
 Match pull request ownership by repository and number. For `gh pr`, read both from a recognized pull request URL. With a numeric selector, use the repository option if present. To infer the repository, require the checkout's remotes to agree on one repository. Read the selector as a positional argument after consuming recognized option values. For REST writes through `gh api`, look for a write method or body options without a method, and read the repository and number from a numbered issue or pull request route. Containment recognizes possible MCP writes from the tool name and reads supported repository and number fields from the input.
 
-Use pull request ownership to clear a recognized comment or edit when it qualifies. Containment reports `gh pr merge`. For a merge by branch, skip named-target review of the finding because the selector gives no pull request number. Skip that review when the caller uses `--admin`, even with a number.
+Use pull request ownership to clear a qualifying comment or edit. Keep recognized merge findings from `gh pr`, REST and MCP even for an owned pull request, because owning the pull request gives no authority over the merge destination. Skip named-target review for `gh pr merge` when the selector gives no pull request number or the caller uses `--admin`.
 
 ## Checkout facts
 
@@ -36,6 +36,6 @@ Auto-mode reads Git metadata from disk. Stop discovery at the nearest Git entry 
 
 Keep each lookup tied to its starting directory. Share facts about the request checkout between containment and Jev when available. For the file shortcut, look up the resolved destination's parent. When you pass repository context to Jev and the judge, describe the request's working directory and strip user information, query strings and fragments from standard remote URLs. Under `Default Branch Write`, Jev cannot infer the branch from a worktree path alone. When the call uses a different execution directory, an explicit destination or a Git override, look for evidence about the target. Apply the same rule when the action writes a script that will run Git later.
 
-When checkout discovery succeeds, Jev uses the checkout's root to select the MCP project. Read the server facts for the connection and the call's arguments for the target.
+The CLI selects the MCP project by the checkout root or, if it finds no checkout, by the request's working directory. Read the server facts for the connection and the call's arguments for the target.
 
-Jev compares overrides for the hooks directory and Lefthook config with the request checkout's baseline. Auto-mode reads the baseline from disk in Git's config precedence order. If auto-mode cannot read or handle the config, the baseline can be unknown. A directory change or checkout override can invalidate the comparison. Still count explicit hook switches as evidence. Keep the comparison local to the checkout so a path that preserves hooks in one worktree cannot clear a switch in another.
+The CLI compares hook overrides against the request checkout and sends its findings to Jev. It uses Git config precedence for the hooks directory and Lefthook's file search order for its config. If the CLI cannot read or interpret the config, it may have no baseline for comparison. A directory change or checkout override can invalidate the comparison. Still count explicit hook switches as evidence.

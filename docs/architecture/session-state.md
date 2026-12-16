@@ -17,7 +17,7 @@ See [Task scope](./task-scope.md) for how the classifier uses recorded scope alo
 
 ## Shared session scope
 
-For tracked Bash calls with session context, the mod sends commands matching its scope pattern to `auto-mode record` after the call returns without a denial. The recorder skips invalid requests and calls that report a start time outside the accepted window. It adds to scope only after checking candidates against Git or the forge. A command or a printed pull request address alone cannot expand scope. Keep verification outside the lock so checking Git or the forge cannot hold up another agent’s write. When the effective `scopeSources` has no source of kind `session`, the recorder skips the update and the classifier skips the stored scope.
+Keep [scope verification](./task-scope.md#session-activity) outside the lock so checking Git or the forge cannot hold up another agent’s write. The classifier skips stored scope when the session source is disabled.
 
 The recorder merges verified additions into the current scope for the session ID. Identify branches by their name and the Git metadata directory that worktrees of the same repository share. Identify pull requests by repository and number. These keys distinguish branches with the same name or pull requests with the same number across repositories. Keep one entry per worktree path. When recordings refer to the same pull request, keep the head branch from the last merge.
 
