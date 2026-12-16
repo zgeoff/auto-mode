@@ -1,14 +1,14 @@
 # Configure auto-mode
 
-Put your settings in `~/.config/auto-mode/config.json`. If you set `XDG_CONFIG_HOME` to a nonempty value, use `$XDG_CONFIG_HOME/auto-mode/config.json`. Use the settings to choose which models auto-mode uses, where a task can write, and when Claude Code asks you to decide. For the defaults, use `{}` or leave the file absent. If auto-mode cannot load its configuration, Claude Code keeps its permission prompt.
+Put your settings in `~/.config/auto-mode/config.json`. If you set `XDG_CONFIG_HOME` to a nonempty value, use `$XDG_CONFIG_HOME/auto-mode/config.json`. Use the settings to choose which models auto-mode uses, where a task can write, and when Claude Code asks you to decide. To use the defaults, put `{}` in the file or leave the file out. If auto-mode cannot load its configuration, Claude Code keeps its permission prompt.
 
 ## Choose a classifier and a judge
 
-Jev classifies actions that need a model. By default, auto-mode uses the `claude-code` judge with your local Claude login to review eligible denials. Keep `claude` on the `PATH` that the mod inherits, including when you use a judge that needs an API key. A second model call can make you wait longer and use your provider's quota. Set `"judge": null` to skip review of eligible denials.
+Jev classifies actions that need a model. By default, auto-mode uses the `claude-code` judge with your local Claude login to review eligible denials. Keep `claude` on the `PATH` that the mod inherits, including when you use a judge that needs an API key. You may wait longer and use more of your provider's quota when auto-mode makes a second model call. Set `"judge": null` to skip review of eligible denials.
 
-The `decision.classifier` and `decision.judge` fields take names from `classifiers`. A classifier entry must use the `jev` kind. A judge entry must use one of the other kinds. When you omit `kind`, auto-mode uses the entry's name. You can select a built-in entry by name without adding it to `classifiers`. See the [provider presets](../../src/config/presets.ts) for the models, endpoints and key variables.
+In `decision.classifier` and `decision.judge`, use names from `classifiers`. Use the `jev` kind for a classifier entry and one of the other kinds for a judge entry. When you omit `kind`, auto-mode uses the entry's name. You can select a built-in entry by name without adding it to `classifiers`. See the [provider presets](../../src/config/presets.ts) for the models, endpoints and key variables.
 
-1. Choose a built-in judge such as `glm`, or name a custom entry with `"kind": "messages"` for a Messages-compatible provider.
+1. Choose a built-in judge such as `glm`, or give your custom judge a name and set `"kind": "messages"` for a Messages-compatible provider.
 2. For a custom entry, replace the example API root, model and key variable with your provider's values.
 
    ```json
@@ -51,7 +51,7 @@ Auto-mode runs the key command as your user. If the helper prompts or takes long
 
 Leave `scopeSources` out to combine the current checkout (`cwd`), resources recorded for the session (`session`), and the [launcher's scope file](./scope-file.md) (`launcher`). Set `scopeSources` to replace that list. Auto-mode combines the resources from the sources you include. See [task scope](../architecture/task-scope.md) for how auto-mode applies that scope to writes.
 
-A path glob puts the matching paths in scope for every task. A broad glob such as `~/projects/**` can include another task's worktree.
+Use a path glob to include matching paths in every task's scope. If you use a broad glob such as `~/projects/**`, you may include another task's worktree.
 
 1. To include a shared scratch directory, keep the default sources and add a `globs` entry with a nonempty `paths` list. A leading `~/` expands to your home directory.
 
@@ -67,13 +67,13 @@ A path glob puts the matching paths in scope for every task. A broad glob such a
    }
    ```
 
-2. To protect branches beyond the default branch, put the patterns in `protectedBranches`. Auto-mode applies the list across repositories. A single `*` stops at a slash, so `release/*` covers `release/2.0` and `release/**` also covers `release/2.0/hotfix`.
+2. To protect branches beyond the default branch, put the patterns in `protectedBranches`. Auto-mode applies the list across repositories. Use a single `*` to match up to a slash, as in `release/*` for `release/2.0`. Use `**` to match across slashes, as in `release/**` for both `release/2.0` and `release/2.0/hotfix`.
 
 ## Tune denials and prompts
 
-A lower `decision.blockThreshold` makes auto-mode deny at lower Jev scores. A higher threshold lets more actions through. The value must be greater than zero and at most one. You can [run an evaluation](../runbooks/run-an-evaluation.md) to check the effect on labelled actions.
+Lower `decision.blockThreshold` to deny at lower Jev scores. Raise it to allow more actions. Set it to a value greater than zero and at most one. You can [run an evaluation](../runbooks/run-an-evaluation.md) to check the effect on labelled actions.
 
-When classification fails, auto-mode leaves the permission prompt with Claude Code by default (`decision.onFailure: "defer"`). Set `decision.onFailure` to `"deny"` to deny the action subject to the denial budget. This setting also covers unreadable or invalid Claude rule settings. See [deadlines](../architecture/deadlines.md) for timeout behavior.
+When classification fails, auto-mode leaves the permission prompt with Claude Code by default (`decision.onFailure: "defer"`). Set `decision.onFailure` to `"deny"` to deny the action subject to the denial budget. Auto-mode also uses `decision.onFailure` when it cannot read or validate Claude rule settings. See [deadlines](../architecture/deadlines.md) for timeout behavior.
 
 ### Denial budget
 
@@ -85,14 +85,14 @@ Raise `consecutive` or `perSession` to give the agent more attempts before you s
    { "decision": { "denialBudget": { "consecutive": 5, "perSession": 40 } } }
    ```
 
-Auto-mode recalculates the counts under a lock when parallel calls update them. If you see `auto-mode: denial counts unavailable`, the update failed and auto-mode used its earlier read. See [session state](../architecture/session-state.md#concurrent-updates).
+Auto-mode recalculates the counts under a lock when parallel calls update them. If you see `auto-mode: denial counts unavailable`, auto-mode could not update the counts and used the values it read earlier. See [session state](../architecture/session-state.md#concurrent-updates).
 
 ## Import Claude rules
 
 By default, auto-mode imports the `autoMode` entries from `~/.claude/settings.json`, or from `settings.json` in a nonempty `CLAUDE_CONFIG_DIR`. If the settings file is missing, auto-mode imports no rules. See the [allowlist guide](./allowlists.md) for when to use `autoMode.allow` and when Claude Code's own permissions apply.
 
-1. To import the rules from another file, set `policy.claudeSettingsPath` to its path. To disable rule import, set it to `null`.
-2. To replace the base rules or framework, set `policy.rulesPath` or `policy.frameworkPath` to the replacement file. An omitted field or `null` selects the shipped version. See [writing a policy](./policy.md).
+1. To import the rules from another file, set `policy.claudeSettingsPath` to its path. To disable rule import, set `policy.claudeSettingsPath` to `null`.
+2. To replace the base rules or framework, set `policy.rulesPath` or `policy.frameworkPath` to the replacement file. To use the shipped version, omit the field or set it to `null`. See [writing a policy](./policy.md).
 
 ## Capture
 
@@ -110,8 +110,8 @@ You can record live requests and verdicts to build an evaluation corpus. Capture
 
 ## Validate a change
 
-The prompt command only checks configuration and loads policy files. A live permission check can send action details to your model providers.
+If you run a live permission check, auto-mode may send action details to your model providers.
 
-1. After an edit, run `auto-mode print-prompt > /dev/null` from an environment with the same configuration path as Claude Code. Check stderr for errors and warnings. Auto-mode rejects unknown keys. It drops invalid registry entries individually and rejects the whole configuration if you select a dropped model.
-2. If you changed the rules or framework, run `auto-mode print-prompt` to inspect the base policy. The command omits imported Claude rules and proposed actions.
+1. Run `auto-mode print-prompt > /dev/null` in an environment that uses the same configuration path as Claude Code. Check stderr for errors and warnings. Auto-mode drops invalid entries in `classifiers` and `scopeSources`. It rejects the configuration if you select a dropped model or use an unknown key outside those entries.
+2. If you changed the rules or framework, run `auto-mode print-prompt` to inspect the classifier's base policy. The command omits imported Claude rules and proposed actions.
 3. If you changed providers or credentials, try a permission check with sample data that needs the model you changed. Use the [diagnostics guide](./diagnostics.md) to check whether the model ran and why it failed.

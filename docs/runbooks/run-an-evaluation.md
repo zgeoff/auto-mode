@@ -8,18 +8,18 @@ approval before spending money on model requests.
 
 1. Point `--results` or `AUTO_MODE_EVALS_DIR` at the root of the private `zgeoff/auto-mode-evals`
    clone outside this checkout.
-2. Find the experiment and any recordings with `bun run eval list`. Choose a replay if it still runs
-   the code you changed. If you changed a model stage's input or model, run that stage live. For
-   what a replay can measure, see [Evaluation](../architecture/evaluation.md#recorded-answers).
-3. For a replay or local-only experiment, run without `--live`. Check whether the run measured the
-   cases and stages you need. Check the private clone for missing held-out cases or recordings
-   stored there. Run `bun run eval` for command usage.
+2. List experiments and recording names with `bun run eval list`. Choose a replay that still runs
+   the code you changed. If you changed a model stage's input or model, run that stage live. See
+   [what a replay can measure](../architecture/evaluation.md#recorded-answers).
+3. For a replay or local-only experiment, omit `--live`. Check which cases and stages the run
+   measured. If the runner reports a missing recording or held-out set, check the reported
+   location. Run `bun run eval` for command usage.
 
 ## Run live
 
 When you run live, the provider can charge for a request even if you get no usable verdict.
 
-1. If you need fresh model answers, run without `--live` or `--recorded` to see the maximum number
+1. If you need fresh model answers, omit both `--live` and `--recorded` to see the maximum number
    of requests. Check that the plan covers the cases you need.
 2. Get the owner's approval for the request cap. Commit the evaluation inputs and source before
    running live.
@@ -36,8 +36,8 @@ resume.
 1. Wait for the original process to exit. Check for a readable `summary.json` in the interrupted run
    directory.
 2. Restore the original commit, inputs and options. Add `--resume <run-dir>` to the original
-   command. For a live run, confirm that the requests left to send fit the remaining approved spend
-   before setting the cap.
+   command. Before setting a cap for a live run, check that the remaining requests fit the
+   approved budget you have left.
 3. Expect the runner to reuse complete samples and repeat the stage if the last sample line was cut
    short. If the runner rejects changed inputs, restore them before retrying. If you cannot restore
    them or the summary is missing or unreadable, keep the partial directory and start a new run. Get
@@ -64,18 +64,17 @@ Run reports can contain identifiers for private held-out cases.
 
 ## Anonymise a capture into a corpus
 
-Raw captures can contain credentials and private text. You can still find identifying details in the
-draft after it passes the secret scan.
+Raw captures can contain credentials and private text. Even if the draft passes the secret scan,
+check it for identifying details.
 
 1. Choose a new `--out` directory. Keep both that directory and the system temp directory outside
    Git worktrees. On the machine that recorded the capture, run `bun run eval anonymise` with
-   `gitleaks` on `PATH`. If the scan fails, check that `gitleaks` can run and address any secret
-   findings before retrying. If copying stopped part way, rerun into a fresh directory.
+   `gitleaks` on `PATH`. If the scan fails, check that `gitleaks` can run. Resolve any potential
+   secrets it flags before retrying. If copying stopped part way, rerun into a fresh directory.
 2. Replace the message placeholders with invented text that preserves the request, restrictions and
-   consent. Reuse the same invented text where cases shared a message. Complete
-   [the case labels](../architecture/evaluation.md#labelled-corpora) using `labels.todo.json` as the
-   starting point.
-3. Have a person read every case and check the labels. Remove or rewrite any identifying details the
-   review finds.
+   consent. Reuse the same invented text where cases shared a message. Start with `labels.todo.json`
+   and complete [the case labels](../architecture/evaluation.md#labelled-corpora).
+3. Have a person read every case and check the labels. Remove or rewrite any identifying details they
+   find.
 4. After human review, copy the approved corpus and `labels.json` into `evals/<corpus>/` for
    publication.
