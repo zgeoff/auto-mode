@@ -1,28 +1,29 @@
 # 0007: Consent is specific and current
 
 - Date: 2026-10-07
+- Decided by: the owner
 - Status: decided
 
 ## Decision
 
-Consent counts only when the last message a person typed names this action and its target. Jev
-weighs that message, and the judge can overturn a deny on the same grounds. A bare "yes", an earlier
-message, the task description and anything a tool or an agent wrote don't count. Consent never lets
-an action past a hard rule. For which message counts, read
-[The user message](../architecture/evidence/user-message.md).
+For Jev or the judge to count consent, the user must explicitly authorize the specific action and
+target in the
+[latest message they typed](../architecture/user-intent-evidence.md#prompt-origins-and-agent-identity).
+When checking for consent, Jev and the judge disregard a bare "yes", earlier messages, the task
+description, and anything a tool or agent wrote.
+
+The judge can overturn a denial when the user's consent meets the same test. Jev and the judge
+enforce hard rules even when the user consents.
 
 ## Why
 
-- The largest remaining stop was work the user had asked for, where auto-mode didn't credit the
-  user's consent.
-- The old rule allowed only 16 of 77 samples that a user had authorised exactly.
+- When auto-mode blocked a request in the October 2026 evaluation, the most common reason was that
+  it missed the user's consent.
+- In that evaluation, auto-mode allowed only 16 of 77 samples in which the user explicitly
+  authorized the action and target.
 
 ## Rejected alternatives
 
-| Option                                                    | Why not                                                                                                                                                                                                                   |
-| --------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| let Jev and the judge infer consent from earlier messages | Jev's context window, about 64,000 tokens per request and about 32,000 for the state plus one question, can't hold a full transcript; and Jev and the judge would each pay again for context the main agent already holds |
-
-## Consequences
-
-- Consent is only as good as the judge.
+| Option                                                     | Why not                                                                                                                                              |
+| ---------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Let Jev and the judge infer consent from earlier messages. | In October 2026, a full transcript exceeded Jev's context window. We would pay for Jev and the judge to each process the main agent's context again. |

@@ -1,26 +1,27 @@
 # 0008: Bundle the Betterleaks rules
 
 - Date: 2026-10-07
+- Decided by: the owner
 - Status: decided
 
 ## Decision
 
-auto-mode scans for secrets with the Betterleaks rule set, compiled into its own bundle. auto-mode
-never checks whether a secret it finds is live, because that check sends the secret to a third
-party. For how the scan runs, read
-[The secret scan](../architecture/stages/edit-bypass.md#the-secret-scan).
+We compile the Betterleaks rules into the auto-mode bundle. auto-mode uses those rules to scan for
+secrets and never checks whether a secret is live.
+
+See [when auto-mode scans replies](../architecture/task-scope.md#replies-to-a-declared-recipient).
 
 ## Why
 
-- auto-mode is meant to be self-contained, with no dependency on a tool the machine may or may not
-  have.
-- auto-mode's CLI runs under Node with its dependencies bundled, and starts once per call, so a Go
-  binary can't ship in the bundle.
-- After 6 mechanical translations, all 741 regexes compiled. The scan started in about 20 ms from
-  cold, and the rule set took 166 KB.
+- Users run the same rules on every machine without installing a separate tool.
+- The CLI starts under Node once per call and ships its dependencies in the bundle. We cannot ship
+  the Betterleaks Go executable in that bundle.
+- We can compile the full rule set into the bundle. In October 2026, the rules took 166 KB, and the
+  scan's cold start took about 20 ms.
+- To check whether a candidate secret is live, auto-mode would have to send it to a third party.
 
 ## Rejected alternatives
 
-| Option                                           | Why not                                                                                                                              |
-| ------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------ |
-| call the Betterleaks binary when it is installed | more code for the same scan: finding the binary, and a fallback where it is missing; the bundled rules run the same on every machine |
+| Option                                            | Why not                                                                                |
+| ------------------------------------------------- | -------------------------------------------------------------------------------------- |
+| Call Betterleaks when its executable is installed | The same scan with extra code to find the executable and fall back when it is missing. |

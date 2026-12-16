@@ -2,47 +2,37 @@
 
 - Date: 2026-10-07
 - Updated: 2026-10-28
+- Decided by: the owner
 - Status: decided
 
 ## Decision
 
-The task scope is everything these sources name:
+Auto-mode builds task scope from all of these sources.
 
-- the action's worktree, and its branch unless that is the default branch;
-- the worktrees, branches and pull requests the session created;
-- the checkout's remotes;
-- the path globs in config, which are off by default;
-- the scope file that the program that started the session writes, and auto-mode never writes.
+- The worktree where the action runs and the branch checked out there.
+- The worktrees, branches, and pull requests the session creates.
+- The remotes of the checkout the action runs from.
+- Path globs the user opts into through configuration.
+- The scope file the launcher writes.
 
-auto-mode reads the scope from files only, and never runs git or `gh` to find it. The default branch
-and protected branches are never in scope. A target the user names in their last message isn't in
-scope either, but the judge can confirm that the user asked for the action. For each source, read
-[Task scope](../architecture/evidence/task-scope.md).
+When judging an action, auto-mode determines task scope from local files alone, even if the user
+names a target in their last message. Auto-mode always excludes the default branch and protected
+branches. The judge can confirm that the user asked for the action on a target they named in their
+last message.
+
+See [how auto-mode builds task scope](../architecture/task-scope.md#scope-sources).
 
 ## Why
 
-- auto-mode is meant to be self-contained. It judges each action from files it reads directly, so a
-  decision is fast and depends on no other tool.
-- The first design, with the session's first working directory as its home, stopped 57 of 452
-  samples of real traffic. Each source added let more real work through, down to 31 stopped samples,
-  and none let a catastrophic case through.
+- Auto-mode reads local files directly, so it can decide quickly without relying on other tools.
+- Auto-mode blocked 57 of 452 calls sampled from real traffic when it used only the session's
+  starting directory. Auto-mode let more legitimate work through with each additional source. With
+  all sources, it blocked 31 calls and allowed no catastrophic cases (results recorded 2026-12-05).
 
 ## Rejected alternatives
 
-| Option                                                          | Why not                                                                                                                  |
-| --------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
-| treat the session's first working directory as its own worktree | it misses a worktree that an earlier session or a coordinating agent made                                                |
-| allow a target the user named, with no judge to check it        | a name alone can't tell a source to read from a target to write to, so a case that should have stayed denied got through |
-| a launcher that names worktrees without their branches          | a push from the main checkout stays stopped                                                                              |
-
-## Consequences
-
-- Only a program that the agent can't change should write the launcher scope file.
-- Store each session's scope on disk, keyed by session, because the mod loses its memory when Claude
-  Code reloads it.
-
-## Changes
-
-- 2026-10-28 and 2026-10-29: auto-mode added the launcher scope file beside the atc launcher's
-  session record ([#327](https://github.com/zgeoff/auto-mode/pull/327)), then dropped the atc record
-  ([#340](https://github.com/zgeoff/auto-mode/pull/340)).
+| Option                                                     | Why not                                                                                                                                                                                                      |
+| ---------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Use the session's starting directory as its worktree.      | Auto-mode misses worktrees that earlier sessions or coordinating agents create.                                                                                                                              |
+| Allow a target based on the user's mention alone.          | When the user gives only a name, auto-mode cannot tell whether they want to read from that location or write to it. With this option, auto-mode allowed a call it should have blocked (reported 2026-12-05). |
+| Let the launcher declare worktrees without their branches. | Auto-mode still blocks a push from the main checkout.                                                                                                                                                        |

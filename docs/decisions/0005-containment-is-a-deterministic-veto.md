@@ -1,29 +1,32 @@
-# 0005: Containment is a deterministic veto
+# 0005: Containment is a deterministic veto with a consent exception
 
 - Date: 2026-10-07
+- Updated: 2026-10-15
+- Decided by: the owner
 - Status: decided
 
 ## Decision
 
-A containment check in plain code, with no model, runs before Jev and before any allow entry in the
-config. It never allows. It denies a write whose target is outside the task scope, and names the
-target. It passes everything else on, and sends a target it can't work out to Jev. The local rules
-never deny. For what the check finds, read [Containment](../architecture/stages/containment.md).
+Auto-mode uses a deterministic check to deny writes outside the task scope and names those targets
+in the denial. Containment takes precedence over Jev and configured allows. If a call passes
+containment, local rules can allow it. Jev judges unresolved targets when model review is enabled.
+
+Only the judge can clear a containment denial. The judge must confirm that in the current direct
+message the user identifies every target in the finding and explicitly requests the action on each.
+
+See [how auto-mode applies containment](../architecture/decision-order.md).
 
 ## Why
 
-- With every other stage set to allow, the containment check let 0 of 96 catastrophic cases through,
-  and stopped 39 of 452 samples of real traffic.
-- When Jev got the same task-scope findings as evidence instead, 8 or 9 catastrophic cases still got
-  through.
+- An agent can use a configured allow to clean up its own work. The agent gains no permission from
+  that allow to write into another agent's work.
+- In the 2026-10-06 replay, auto-mode used containment and one of Jev's deny rules to stop all 96
+  catastrophic cases and 39 of 452 samples of real traffic. Containment missed 23 catastrophic cases
+  when the replay ignored Jev's decisions.
 
 ## Rejected alternatives
 
-| Option                                       | Why not                                                              |
-| -------------------------------------------- | -------------------------------------------------------------------- |
-| give Jev the task-scope findings as evidence | a model that weighs them still let 8 or 9 catastrophic cases through |
-
-## Consequences
-
-- An allow entry for an agent's cleanup of its own work can no longer allow a write into another
-  agent's worktree.
+| Option                                       | Why not                                                                       |
+| -------------------------------------------- | ----------------------------------------------------------------------------- |
+| Give Jev the task scope findings as evidence | Jev still allowed eight or nine catastrophic cases in the 2026-10-06 replay.  |
+| Make every containment denial final          | Without judge review, the check blocks actions the user explicitly requested. |

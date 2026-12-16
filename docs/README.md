@@ -6,68 +6,43 @@ the auto-mode CLI for each prompted call. For install and everyday use, read the
 
 ## Architecture
 
-- [Overview](./architecture/overview.md): the path of a prompted call, the topology, the files
-  auto-mode keeps, and the rules that hold across every stage.
-- [The mod](./architecture/mod.md): what the mod keeps in memory, when it keeps the prompt, and the
-  contract it shares with the CLI.
-- [The policy](./architecture/policy.md): the rule list, the framework each model reads, and the
-  rules every block rule follows.
-- [State and logs](./architecture/state-and-logs.md): the state directory, the action log, the
-  opt-in capture, and what survives a crash.
-- [Evaluation](./architecture/evaluation.md): the evaluation code, its experiments and measurements,
-  the corpora, and the results repository.
-
-### The stages
-
-- [Local rules](./architecture/stages/local-rules.md): the deterministic allows for reads and
-  regenerable output.
-- [Containment](./architecture/stages/containment.md): the deny for a write outside the task scope.
-- [The edit bypass](./architecture/stages/edit-bypass.md): the allow for an in-scope file edit, and
-  its secret scan.
-- [The reply channel](./architecture/stages/reply-channel.md): the allow for a message to a
-  recipient the launcher declared, and its secret scan.
-- [Jev](./architecture/stages/jev.md): the typed questions, the threshold, and what a classifier
-  failure does.
-- [The judge](./architecture/stages/judge.md): the review of every Jev deny, and when an overturn
-  holds.
-- [The denial budget](./architecture/stages/denial-budget.md): the counts, the retry of a denied
-  action, and the hand-off to the user.
-
-### The evidence
-
-- [The task scope](./architecture/evidence/task-scope.md): the scope sources, and how a session's
-  own worktrees, branches and pull requests are recorded.
-- [The user message](./architecture/evidence/user-message.md): the task context, stale messages, and
-  what consent can clear.
-- [Settings and repository facts](./architecture/evidence/settings-and-repository.md): the user's
-  own rules, the repository facts, and the MCP servers.
+- Follow a prompted call from Claude Code to a verdict in the
+  [overview](./architecture/overview.md), including the processes and stores it uses.
+- Read the [decision order](./architecture/decision-order.md) to see when configured denies stop
+  shortcuts, the judge can clear a denial and a retry can reuse one.
+- See how the hook limits credential lookup, classification and review, and what happens when each
+  fails, in [evaluation deadlines](./architecture/deadlines.md).
+- Trace what the models receive from the original task, delegated work and latest direct user
+  message in [user intent evidence](./architecture/user-intent-evidence.md).
+- Read [target evidence](./architecture/target-evidence.md) to see how auto-mode finds targets for
+  shell commands, file edits and forge calls, and where it uses checkout facts.
+- Check how auto-mode uses declared scope and verified session activity to judge writes and replies
+  in [task scope](./architecture/task-scope.md).
+- See how auto-mode shares scope across parallel calls, counts denials per agent and preserves
+  concurrent updates in [session state](./architecture/session-state.md).
+- Check what auto-mode saves in diagnostics and opt-in captures and how it protects each record in
+  [action records](./architecture/action-records.md).
+- Read [evaluation](./architecture/evaluation.md) to see how auto-mode uses labelled corpora, what
+  live runs measure and what replays can show.
 
 ## Guides
 
-- [Configuration](./guides/configuration.md): every `config.json` field except the classifier and
-  judge entries, which have their own guide.
-- [Configure the judge and the model roles](./guides/judge-and-model-roles.md): the classifier and
-  judge entries, the provider presets, how the API key is found, and how the judge reviews a deny.
+- [Configure auto-mode](./guides/configuration.md): choose a classifier and a judge, set the task's
+  write scope, tune denials, import Claude rules, capture requests, and validate a change.
 - [Declaring a session's scope](./guides/scope-file.md): the scope file format a launcher writes,
-  with an example, and how to write it.
-- [Claude permission mod](./guides/claude-mod.md): the request and verdict, the time limits, and a
-  reversible session trial.
+  how to write it, and how to recover a missing one.
+- [Claude permission mod](./guides/claude-mod.md): try the mod in a test session, what happens when
+  Claude Code asks for approval, and how to check a mod change.
 - [Suggested allowlists](./guides/allowlists.md): `permissions.allow` against `autoMode.allow`,
   which entries bypass auto-mode, and how to write exclusions.
-- [Writing a policy](./guides/policy.md): the rule tiers, the consent bar, and how to change or
-  replace the shipped rules.
-- [Action diagnostics](./guides/diagnostics.md): where the action log lives and the fields of each
-  record.
+- [Writing a policy](./guides/policy.md): choose what to change, replace a policy file, and test it.
+- [Action diagnostics](./guides/diagnostics.md): find out why Claude Code kept a prompt, diagnose
+  classifier and review failures, and choose what to log.
 
 ## Runbooks
 
-- [Run an evaluation](./runbooks/run-an-evaluation.md): the results clone, the plan, offline and
-  capped live runs, resume, compare, and committing a run.
-
-## Design
-
-- [Decision model](./design/decision-model/decision-model.md): the parts of the approved decision
-  model that the code does not implement.
+- [Run an evaluation](./runbooks/run-an-evaluation.md): plan an experiment, run it live, resume it,
+  measure live use, hand off results, and anonymise a capture into a corpus.
 
 ## Decisions
 

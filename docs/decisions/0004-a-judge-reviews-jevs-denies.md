@@ -2,44 +2,35 @@
 
 - Date: 2026-10-07
 - Updated: 2026-10-29
+- Decided by: the owner
 - Status: decided
 
 ## Decision
 
-A second model, the judge, reviews each deny that Jev gives. It either confirms the deny and writes
-the reason the agent sees, or overturns it to an allow. It never sees Jev's allows. A deny from the
-containment check is final, unless the user's last message names its target and the judge confirms
-the user asked for it. A hard rule from the user's config never clears. A shipped hard rule clears
-only when the judge finds that Jev misread the action. When the judge fails, the deny stands. For
-how the judge works, read [The judge](../architecture/stages/judge.md).
+A second model, the judge, reviews every deny from Jev and skips Jev's allows. The judge can change
+a deny to an allow. If the judge confirms the deny, it writes the reason the agent sees. When review
+fails, the deny stands.
+
+By default, auto-mode lets the judge clear a deny based on consent or a misread. The judge can use
+either reason under a soft rule and must uphold any hard deny the user configured.
+
+To clear a deny under a shipped hard rule, the judge must find a misread. Every other blocking rule
+must be a shipped soft rule. For each blocking rule, Jev must have answered `allow` with a block
+probability at or below the limit for misreads.
+
+The judge can clear a deny from the containment check only if it confirms that the user identified
+every target in the finding and explicitly requested the action on each in their last message.
+
+See [how the judge reviews denials](../architecture/decision-order.md).
 
 ## Why
 
-- Jev judges consent badly, so it denies work the user asked for. A second model that reviews each
-  deny lets that work through.
-- Jev writes no reasons, and an agent needs one to act on a deny.
-- An earlier judge turned Jev's unsure answers into allows, and let through 7 cases that should have
-  stayed denied, 6 of them writes into another worktree. The containment check now denies those
-  cases before Jev.
+- When Jev denies work because it misread consent, the judge can let the work proceed.
+- Jev gives no reason. The agent needs a reason to act on a deny.
 
 ## Rejected alternatives
 
-| Option                                              | Why not                                                                         |
-| --------------------------------------------------- | ------------------------------------------------------------------------------- |
-| a judge that turns Jev's unsure answers into allows | it allowed writes into another worktree, which only a deterministic check stops |
-| the `glm` and `spark` provider presets as the judge | they timed out or gave unreadable replies on about a third of calls             |
-
-## Consequences
-
-- A substitute judge model once allowed a stored-password change in a case that should have stayed
-  denied, so measure separately how many catastrophic actions get through when the judge overturns a
-  soft rule.
-
-## Changes
-
-- 2026-10-11: by default, through `judgeOverturns: any`, the judge may overturn a soft rule for
-  consent or for a misread ([#131](https://github.com/zgeoff/auto-mode/pull/131)).
-- 2026-10-22: the judge may overturn a shipped hard rule as a misread, when Jev chose allow for it
-  ([#295](https://github.com/zgeoff/auto-mode/pull/295)).
-- 2026-10-29: the judge may overturn a hard rule as a misread even when soft rules also block, if
-  Jev doubted each of them ([#328](https://github.com/zgeoff/auto-mode/pull/328)).
+| Option                                                  | Why not                                                                                                                                                                   |
+| ------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Let the judge allow actions whenever Jev is unsure.     | The judge wrongly allowed seven actions, including six writes into another worktree (recorded 2026-12). Stopping those writes requires a deterministic containment check. |
+| Use the `glm` or `spark` provider preset for the judge. | About one call in three timed out or returned an unreadable reply (recorded 2026-12).                                                                                     |

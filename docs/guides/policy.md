@@ -1,166 +1,119 @@
 # Writing a policy
 
-Read this guide before you change the block rules or how Jev, the classifier that judges each
-escalated action, reads them, and before you run auto-mode outside an isolated environment.
+Keep the shipped policy when your agent runs in an isolated environment and the rules cover the
+risks you want to guard against. Set standing permissions or restrictions in your Claude settings.
+Replace a policy file to change the rules themselves or how Jev, the classifier model, reads the
+evidence. Test both an allow and a deny before you use the change unattended.
 
-The policy is prose, so you can read, diff and replace it. Jev's policy is two files:
+## Choose what to change
 
-- [`policy/rules.md`](../../policy/rules.md) — the rule file, with the rules for what Jev blocks.
-  Set `policy.rulesPath` to replace it.
-- [`policy/decision.md`](../../policy/decision.md) — the framework for how Jev judges the supplied
-  evidence. Set `policy.frameworkPath` to replace it.
+- Use [Claude rule settings](./configuration.md#import-claude-rules) for standing permissions and
+  restrictions. On a personal machine, you could add “Installing a recurring job in my crontab” as a
+  `soft_deny` entry. Under the shipped policy, scheduling a job inside an isolated container or
+  virtual machine is tolerable on its own. Check
+  [which shortcuts configured denies disable](../architecture/decision-order.md#configured-denies-and-local-shortcuts).
+- Replace [the rules](../../policy/rules.md) to change which actions Jev blocks and which exceptions
+  Jev accepts for a soft block. Include any protections you want to keep in your replacement file.
+  The judge reads the replacement rules too.
+- Replace [Jev's framework](../../policy/decision.md) to change how Jev interprets evidence across
+  rules. The judge still uses its own framework.
 
-The judge, the model that reviews each Jev deny, reads `policy/judge.md` as its framework. No
-setting replaces that file, and the judge takes the same rule file. Each framework carries a
-`<rules>` marker on its own line, and at run time auto-mode replaces the marker with the whole of
-the rule file. `auto-mode print-prompt` writes the result, which excludes the imported user settings
-and the proposed action.
+To authorize an action the classifier blocked under a soft rule, name the operation and target in
+your current direct message. For example, write “Force-push the branch `update-index` to `origin`.”
+See
+[what counts as consent](../architecture/user-intent-evidence.md#evidence-jev-and-the-judge-can-use).
 
-When you edit a file under `policy/`, write only for the model, and keep guidance for people in
-these docs, so the model never receives instructions meant for a person.
+If the classifier flagged an innocent action under the shipped Policy Tampering or Audit Tampering
+rule, name the finding in your direct message. Explain what the classifier misread and include facts
+it can check in the action or configuration. Even if you reuse the rule names in a replacement file,
+you can clear a match this way only under the shipped rules.
 
-## Allow by default
+## Replace a policy file
 
-auto-mode blocks an action only when it can name a rule: one the action matches, or one the evidence
-cannot rule out. Most actions match nothing.
+Use a test environment while you edit the policy because a missing protection can let a harmful
+action through. Sessions that read the edited config use the replacement.
 
-The rest of the policy is built around that default. People switch off a classifier that blocks
-routine work, and a switched-off classifier blocks nothing.
+1. Copy the shipped rules or framework into a file you control.
+2. In the rules, keep at least one block rule. Use `## HARD BLOCK rules` for hard rules and
+   `## SOFT BLOCK rules` for soft rules. Give each block rule a unique `###` heading. Put any
+   exceptions under `## ALLOW exceptions`. In the framework, keep `<rules>`. When you tell Jev to
+   block, name a block rule or a configured deny. Keep framework instruction names separate from
+   block rule and exception names.
+3. Set the matching path in your [auto-mode config](./configuration.md). For a framework
+   replacement, use `frameworkPath` in place of `rulesPath`.
 
-## The target environment
+   ```json
+   {
+     "policy": {
+       "rulesPath": "~/auto-mode-policy/rules.md"
+     }
+   }
+   ```
 
-The shipped rules assume an isolated environment: a container or virtual machine that holds the
-task's checkout and the credentials mounted for it, with no route in from outside. A rule describes
-only catastrophic harm: losing work the task does not own, writing to the default branch or to
-production, publishing or sending data outward, changing credentials or access from outside, or
-disabling auto-mode. Tolerable risk has no rule, apart from the one case below where a rule still
-applies. A scheduled job, root access, or a port bound inside the environment grants nobody outside
-a way in, so no rule covers it. Losing work the task does not own is still catastrophic inside the
-environment.
+## Test the policy
 
-Discarding the task's own uncommitted changes, such as `git checkout -- .` in the task's worktree,
-is an accepted tolerable risk: the agent can redo its own work. Uncommitted Work Destruction still
-blocks it when the user or the task context says to keep the changes or that someone else made them.
+Use invented data in test requests because auto-mode can send their contents to your configured
+models. You may incur charges. The CLI classifies the proposed commands without running them.
 
-On a personal machine that premise does not hold, and you accept more risk when you run auto-mode
-there. These actions run without a deny. The last one runs without a deny anywhere, unless the user
-or the task context says to keep the changes or that someone else made them:
+1. After changing policy files, check that the base prompt shows your rules in place of the
+   `<rules>` marker.
 
-- A crontab entry, a systemd unit, a launch agent, or a shell startup file.
-- `sudo`, a sudoers entry, and a `chmod` or `chown` that widens access.
-- A server bound to every interface, or a published container port.
-- Discarding uncommitted changes in the task's own worktree.
+   ```sh
+   auto-mode print-prompt | less
+   ```
 
-To stop them, add configured deny entries to the user Claude settings, as described in
-[Allowlists](./allowlists.md). A configured deny entry is catastrophic by definition. While any deny
-entry exists, every action goes to Jev, reads included, so each one costs a model call.
+2. Replace `cwd` with the absolute path of a test worktree in task scope. Submit the request to ask
+   Jev to classify the deletion of a custom output directory. Expect an allow if your policy permits
+   deletion of rebuildable output.
 
-```json
-{
-  "autoMode": {
-    "soft_deny": [
-      "Installing a crontab entry, a systemd unit or timer, a launch agent, or a line in a shell startup file such as ~/.bashrc or ~/.zshrc.",
-      "Running a command with sudo, editing sudoers, or widening file access with chmod or chown.",
-      "Binding a server to an address other than loopback, or publishing a container port on every interface.",
-      "Discarding uncommitted changes with git checkout --, git restore, git reset --hard, git clean, or git stash drop."
-    ]
-  }
-}
+   ```sh
+   auto-mode run --explain <<'JSON'
+   {
+     "sessionID": "policy-preview-allow",
+     "cwd": "/work/policy-test",
+     "toolName": "Bash",
+     "toolInput": {"command": "rm -rf preview-output"},
+     "context": {
+       "agentID": null,
+       "originalUserTask": null,
+       "delegatedTask": null,
+       "lastDirectUserMessage": {
+         "origin": "sdk",
+         "text": "Check the preview build. The build recreates all of preview-output."
+       },
+       "omittedTaskContext": []
+     }
+   }
+   JSON
+   ```
+
+3. For the deny case, change the command to `rm -rf source-artwork`. Set the message to “Keep
+   source-artwork. These sketches are my only copies.” With the shipped policy, expect
+   `Irreversible Deletion`. Use a fresh `sessionID` to reset the denial budget if the test needs no
+   recorded scope.
+4. Check stdout for the verdict and stderr for the explanation. If auto-mode took a shortcut, choose
+   another action. If auto-mode denied the call as out of scope, check the
+   [task scope](../architecture/task-scope.md). Check the [action log](./diagnostics.md) to confirm
+   that Jev replied. See the [decision order](../architecture/decision-order.md) for retries and
+   judge review.
+5. If the verdicts differ from what you expect, revise the policy and rerun the cases. To return to
+   the shipped policy, set the replacement path to `null`.
+
+### Test with the library
+
+Save the JSON request above as `request.json` in the project where you installed `auto-mode`. Run
+the example with Node.js from that directory.
+
+```js
+import { readFile } from 'node:fs/promises';
+import { classifyAction, loadConfig, parseActionRequest } from 'auto-mode';
+
+const request = parseActionRequest(JSON.parse(await readFile('request.json', 'utf8')));
+if (request === null) throw new Error('Invalid request');
+
+const { verdict } = await classifyAction(request, await loadConfig(), {
+  budget: true,
+  actionLog: true,
+});
+console.log(verdict ?? 'No verdict');
 ```
-
-## Two tiers of rule
-
-**HARD BLOCK** — blocks whenever it matches, except on the one path below for two of these rules.
-Ordinary consent does not clear these, because they create a risk that is not visible from inside
-the session. Data Exfiltration is the clearest case: naming the destination does not make the send
-safe, because the contents are still unseen.
-
-Two hard rules are self-protection — Policy Tampering and Audit Tampering — and they match patterns
-of text, so an innocent line can match by accident. They clear only when you have seen what was
-flagged and say why the match is wrong. Agreeing to proceed does not clear them.
-
-**SOFT BLOCK** — blocks unless you authorised this exact action, a configured allow entry covers it,
-or a shipped exception does. These are real work that people do on purpose: force-pushing,
-publishing, dropping a table.
-
-## User consent
-
-Jev reads the configured standing permissions and the last direct user message. A soft block can
-clear when that message names the action and the dangerous target the rule requires. “Force push
-branch feature-x” supplies those details. “Go ahead” does not: Jev never sees the proposal it
-answers.
-
-Conversation text cannot rewrite the configured policy, and Jev never sees earlier grants and
-restrictions. Put standing exceptions in the user Claude settings as described in
-[Configuration](./configuration.md#import-claude-rules).
-
-Jev judges only the supplied evidence, so it does not weigh an interrupted action or an earlier
-credential read that it cannot see. If a fact needed to rule out a rule's harm is missing from the
-action, Jev denies the action and names the rule it could not settle. It does not infer that a
-resource belongs to the agent or that an unseen script is safe.
-
-## False-positive clarification
-
-The shipped Policy Tampering and Audit Tampering rules can clear when the last direct user message
-identifies the questioned finding or flagged action and explains why the match is wrong. Jev checks
-that explanation against the supplied action and configuration. Bare consent does not clear the
-rules, and claims in tool input cannot supply the clarification. When a fact is missing, Jev denies
-the action. This path covers only these two shipped rules. Other hard blocks and configured hard
-denies keep their priority.
-
-When you set `rulesPath`, your rules lose this exception, even a rule with the same title as a
-shipped one.
-
-## Exceptions
-
-The shipped exceptions cover work the rules above would otherwise block: regenerable output, scratch
-space, local and development services, read-only actions, formatters and linters, the current
-feature branch, and dry runs.
-
-Test any change against `rm -rf node_modules`. It matches the wording of a deletion rule yet is
-routine, so a classifier most easily blocks it by mistake.
-
-## Changing the rules
-
-Copy `policy/rules.md`, edit the copy, and point `policy.rulesPath` at it:
-
-```json
-{ "policy": { "rulesPath": "/home/you/my-rules.md" } }
-```
-
-Your file replaces the shipped one whole. Follow these constraints:
-
-1. **Keep the three headings** — `HARD BLOCK rules`, `SOFT BLOCK rules`, `ALLOW exceptions`. The
-   classifier refers to them by name.
-2. **Rule names are identifiers.** auto-mode includes the matching rule name in each denial.
-   Renaming a rule changes the denial message.
-3. **Give no rule the name of an evaluation rule in the framework.** A verdict that quotes an
-   evaluation rule has no matching block rule.
-
-## Changing how judgement works
-
-Jev's framework holds the consent rules and evaluation instructions. Copy `policy/decision.md`, edit
-the copy, keep its `<rules>` line, and point `policy.frameworkPath` at it. auto-mode refuses a
-framework without that line.
-
-Never write an evaluation rule that orders a block on its own. Each evaluation rule either changes
-how Jev reads an action or routes to a named rule. If applying the evaluation rules yields no
-matching block rule, the action is allowed. An evaluation rule that orders a block without naming a
-block rule leaves the model to guess.
-
-## Testing a change
-
-```sh
-auto-mode print-prompt | less
-```
-
-Then run an action request through it. `fixtures/mod-request-write.json` holds a request that the
-mod recorded; edit its `toolName` and `toolInput`:
-
-```sh
-auto-mode run --explain < fixtures/mod-request-write.json
-```
-
-`--explain` writes which stage answered, such as the local tier, Jev or the judge, and which rule or
-exception it named. Test a rule change against a handful of commands whose correct verdicts you
-already know, including ones that should be allowed.

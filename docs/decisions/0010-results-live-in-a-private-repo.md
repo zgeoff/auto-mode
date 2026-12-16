@@ -2,35 +2,29 @@
 
 - Date: 2026-10-10
 - Updated: 2026-12-04
+- Decided by: the owner
 - Status: decided
 
 ## Decision
 
-Evaluation runs write their results to a clone of the private `zgeoff/auto-mode-evals` repo. Each
-run records the commit of this repo that it ran against. The private repo also holds the held-out
-set of catastrophic cases, and never a raw capture of real traffic. This repo holds the tooling and
-the anonymised corpora, and no report.
+Store evaluation results and the held-out set of catastrophic cases in the private
+`zgeoff/auto-mode-evals` repo. Record the commit of the public repo that each run evaluates.
 
-The one exception is a recording: a run's output may be copied into this repo when a replay test
-reads it. For how runs are stored, read [Results](../architecture/evaluation.md#results).
+Keep evaluation tooling and anonymised corpora in the public repo. Keep run output there only in
+recordings that replay tests read. Keep raw captures of real traffic out of both project repos and
+all replay recordings.
+
+For the storage layout, see [Results](../architecture/evaluation.md#results).
 
 ## Why
 
-- Results are large and change on every run, which is noise in a public repo.
+- We would clutter the public repo by committing large results that change on every run.
 
 ## Rejected alternatives
 
-| Option                                     | Why not                                                                                  |
-| ------------------------------------------ | ---------------------------------------------------------------------------------------- |
-| every run's results committed to this repo | noise in a public repo                                                                   |
-| Linear attachments                         | no bulk or scripted fetch, signed URLs expire after 5 minutes, and no search across runs |
-| a private R2 bucket                        | it needs credentials and a client, for no gain over git                                  |
-| an orphan branch or Git LFS                | both are still public                                                                    |
-
-## Consequences
-
-- A result and the code it measured live in two repos, linked by the recorded commit.
-
-## Changes
-
-- 2026-12-04: a live run's output may sit in this repo as a recording that a replay suite reads.
+| Option                                             | Why not                                                                                                                                 |
+| -------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| Commit every run's results to the public repo      | We would clutter the public repo.                                                                                                       |
+| Store results as Linear attachments                | We couldn't download results in bulk or by script, or search across runs. Signed URLs expired after five minutes (recorded 2026-12-05). |
+| Store results in a private R2 bucket               | We'd need credentials and a client for R2 and gain nothing over Git.                                                                    |
+| Use an orphan branch or Git LFS in the public repo | Anyone could still read the results.                                                                                                    |
