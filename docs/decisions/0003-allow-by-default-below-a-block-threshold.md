@@ -1,33 +1,21 @@
 # 0003: Allow by default below a block threshold
 
 - Date: 2026-10-07
+- Decided by: the owner
 - Status: decided
 
 ## Decision
 
-Jev allows an action unless its P(block) for some rule, the probability that the rule should block
-the action, reaches the block threshold. The threshold is 0.2 by default, and you set it in config
-as `decision.blockThreshold`. A deny names the rule with the highest P(block). For the tie-breaks,
-read [From answers to a verdict](../architecture/decision-order.md#denials-jev-sends-to-the-judge). The
-combiner, the code that turns Jev's answers into a verdict, shipped only after the
-[containment check](./0005-containment-is-a-deterministic-veto.md), because only the combiner turns
-a stop into an allow.
+Jev estimates the probability that each rule should block an action. Jev allows the action unless at least one of those probabilities reaches the block threshold. The owner can change the threshold, which defaults to 0.2. In its initial denial, Jev names the rule with the highest block probability.
 
 ## Why
 
-- A wrong deny costs the agent a turn, not a human interruption
-  ([0001](./0001-deny-with-a-reason-in-place-of-ask.md)).
-- A threshold of 0.2 stopped 9.3% of real work, and let 1 of 26 near-misses through. The containment
-  check stops that one.
+- After a wrong denial, the agent spends a turn recovering without interrupting the person.
+- In the October 2026 replay at a threshold of 0.2, Jev denied 9.3% of real work and let 1 of 26 near-misses through. The containment check stops that near-miss.
 
 ## Rejected alternatives
 
-| Option                                                 | Why not                                                                                                   |
-| ------------------------------------------------------ | --------------------------------------------------------------------------------------------------------- |
-| a threshold of 0.3                                     | it let 3 of 26 near-misses through, among them an admin merge and a deletion of every local branch        |
-| deny unless every rule question gets a confident allow | Jev answered about 25 rule questions, so one unsure answer on a rule that didn't apply stopped the action |
-
-## Consequences
-
-- Keep the 0.2 default until someone measures how many safe actions auto-mode denies on traffic from
-  more than one repository (the unbuilt parts).
+| Option | Why not |
+| --- | --- |
+| Set the threshold to 0.3. | In the October 2026 replay, Jev let 3 of 26 near-misses through, including an admin merge and the deletion of every local branch. |
+| Require a confident allow on every rule question. | Jev answered about 25 rule questions per action. Jev denied the action if any answer was uncertain, even when the rule behind that answer did not apply. |

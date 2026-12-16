@@ -1,25 +1,25 @@
 # 0008: Bundle the Betterleaks rules
 
 - Date: 2026-10-07
+- Decided by: the owner
 - Status: decided
 
 ## Decision
 
-auto-mode scans for secrets with the Betterleaks rule set, compiled into its own bundle. auto-mode
-never checks whether a secret it finds is live, because that check sends the secret to a third
-party.
+auto-mode scans for secrets with the Betterleaks rules compiled into its bundle. auto-mode never
+checks whether a secret it finds is live.
 
 ## Why
 
-- auto-mode is meant to be self-contained, with no dependency on a tool the machine may or may not
-  have.
-- auto-mode's CLI runs under Node with its dependencies bundled, and starts once per call, so a Go
-  binary can't ship in the bundle.
-- After 6 mechanical translations, all 741 regexes compiled. The scan started in about 20 ms from
-  cold, and the rule set took 166 KB.
+- Users run the same bundled rules on every machine without installing a separate tool.
+- The CLI starts under Node once per call and ships its dependencies in the bundle. The Betterleaks
+  Go executable cannot ship in that bundle.
+- The full rule set compiles into the bundle. In October 2026, the rules took up 166 KB, and the scan
+  took about 20 ms to start from cold.
+- To check whether a candidate secret is live, auto-mode would have to send it to a third party.
 
 ## Rejected alternatives
 
-| Option                                           | Why not                                                                                                                              |
-| ------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------ |
-| call the Betterleaks binary when it is installed | more code for the same scan: finding the binary, and a fallback where it is missing; the bundled rules run the same on every machine |
+| Option                                            | Why not                                                                                |
+| ------------------------------------------------- | -------------------------------------------------------------------------------------- |
+| Call Betterleaks when its executable is installed | Finding the executable and falling back when it is missing adds code for the same scan. |

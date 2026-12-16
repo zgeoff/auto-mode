@@ -1,27 +1,26 @@
 # 0009: A core library and one Claude Code mod
 
 - Date: 2026-10-07
+- Decided by: the owner
 - Status: decided
 
 ## Decision
 
-auto-mode is a core library that other software can call, plus one Claude Code mod. Claude Code is
-the only harness it works with. auto-mode reads no transcript, because the mod gives it the session
-key and the last direct user message. The mod judges only a tool call that Claude Code would ask the
-user about, and Claude Code's own allows and denies stay final. For how the mod works, read
-[The mod](../architecture/overview.md#the-permission-prompt).
+Support only Claude Code as a harness, through one mod. Other software can call the auto-mode core
+library. The mod passes the session key and the last direct user message to auto-mode.
+auto-mode reads no transcript. The mod uses auto-mode to judge only tool calls that Claude Code
+would ask the user to approve. Claude Code's existing allows and denies stay final.
 
 ## Why
 
-- Claude Code can run almost any model, so one mod covers them all.
-- A mod sees more than a hook does. It follows each prompt and where it came from, so it can tell a
-  message the user typed from text another tool relayed. The old hook that read the transcript got
-  that wrong.
-- Other harnesses ship with an auto mode of their own.
+- In October 2026, users could run a wide range of models in Claude Code and use the same mod with
+  each model. The other two harnesses under consideration had their own auto modes.
+- A mod uses each prompt's source to tell when the user typed a message and when a tool relayed
+  text. A hook that reads the transcript has less information about who wrote the text.
 
 ## Rejected alternatives
 
-| Option                                  | Why not                                                                                           |
-| --------------------------------------- | ------------------------------------------------------------------------------------------------- |
-| keep the hook that reads the transcript | it took relayed text for the user's own message, and a hook sees less than a mod                  |
-| keep support for three harnesses        | Claude Code already runs almost any model, and the other harnesses have an auto mode of their own |
+| Option                                  | Why not                                                                                                       |
+| --------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| Keep the hook that reads the transcript | The hook mistook text a tool relayed for a message from the user.                                             |
+| Keep support for three harnesses        | Users could run many models in Claude Code in October 2026. The other two harnesses had their own auto modes. |
