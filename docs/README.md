@@ -1,7 +1,8 @@
 # auto-mode documentation
 
-Use the mod to run the auto-mode CLI when Claude Code would ask for permission. For installation
-and everyday use, read the [root README](../README.md). Try the mod in a test session before you rely on it.
+auto-mode answers the permission prompts Claude Code would show, through a Claude Code mod that runs
+the auto-mode CLI for each prompted call. For install and everyday use, read the
+[root README](../README.md).
 
 ## Architecture
 
@@ -17,17 +18,25 @@ and everyday use, read the [root README](../README.md). Try the mod in a test se
 
 ## Guides
 
-- [Configure auto-mode](./guides/configuration.md) to choose models for classification and review, set the task's write scope, tune denials, import Claude rules or capture requests.
-- Write or recover a launcher's scope file in [Declaring a session's scope](./guides/scope-file.md).
-- Try the mod in a test session or check a mod change in [Claude permission mod](./guides/claude-mod.md).
-- Choose which calls bypass auto-mode and write exclusions in [Suggested allowlists](./guides/allowlists.md).
-- Replace and test a policy in [Writing a policy](./guides/policy.md).
-- Use [action diagnostics](./guides/diagnostics.md) to find out why Claude Code kept a prompt, diagnose model failures or choose what to log.
+- [Configure auto-mode](./guides/configuration.md): choose a classifier and a judge, set the task's
+  write scope, tune denials, import Claude rules, capture requests, and validate a change.
+- [Declaring a session's scope](./guides/scope-file.md): the scope file format a launcher writes,
+  how to write it, and how to recover a missing one.
+- [Claude permission mod](./guides/claude-mod.md): try the mod in a test session, what happens
+  when Claude Code asks for approval, and how to check a mod change.
+- [Suggested allowlists](./guides/allowlists.md): `permissions.allow` against `autoMode.allow`,
+  which entries bypass auto-mode, and how to write exclusions.
+- [Writing a policy](./guides/policy.md): choose what to change, replace a policy file, and test
+  it.
+- [Action diagnostics](./guides/diagnostics.md): find out why Claude Code kept a prompt, diagnose
+  classifier and review failures, and choose what to log.
 
 ## Runbooks
 
-- Plan and run an experiment, hand off results or anonymise a capture in [Run an evaluation](./runbooks/run-an-evaluation.md).
-- Set a version, merge the release pull request or recover from a release failure in [Releasing](./runbooks/releasing.md).
+- [Run an evaluation](./runbooks/run-an-evaluation.md): plan an experiment, run it live, resume
+  it, measure live use, hand off results, and anonymise a capture into a corpus.
+- [Releasing](./runbooks/releasing.md): set a version, merge the release pull request, and recover
+  a failed tag, GitHub release or npm publish.
 
 ## Decisions
 

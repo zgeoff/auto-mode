@@ -4,7 +4,6 @@
     <a href="https://www.npmjs.com/package/auto-mode"><img src="https://img.shields.io/npm/v/auto-mode" alt="npm version"></a>
     <a href="./LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue" alt="MIT license"></a>
   </p>
-  <p><a href="./docs/README.md">Documentation</a> · <a href="./docs/guides/claude-mod.md">Claude permission mod</a></p>
 </div>
 
 **auto-mode** tries to mitigate the risk of leaving Claude Code unattended while its main agent runs
@@ -52,8 +51,6 @@ mod sends the CLI ([the contract](./docs/architecture/overview.md#the-permission
 runs it through [the stages](./docs/architecture/decision-order.md) from the
 local rules to the judge. Pass the two options in the example to apply the denial budget and write
 the action log, as the CLI does.
-
-[Test a policy with the library](./docs/guides/policy.md#test-with-the-library)
 
 ```ts
 import { classifyAction, loadConfig, parseActionRequest } from 'auto-mode';
