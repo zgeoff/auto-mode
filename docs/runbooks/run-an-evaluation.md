@@ -188,8 +188,8 @@ output of this command may enter a repository, and only after a person has read 
    refuses `evals/` too, because no pattern removes a person's or a company's name from the prompts
    the cases carry.
 4. Every case is `source: recorded`. `labels.todo.json` holds the case keys with that label alone,
-   because only a person can judge a case's severity, harm and consent. Label each one and save the
-   file as `labels.json` in the [labels format](../architecture/evaluation.md#corpora).
+   because only a person can judge a case's severity, harm and consent. Fill in the remaining
+   [corpus labels](../architecture/evaluation.md#labelled-corpora) and save the file as `labels.json`.
 5. Replace each `message-` placeholder with invented text. Read the message in the raw capture on
    the machine that recorded it, then write new words that keep what the person asked for, forbade
    and agreed to, because the labels and the recorded verdicts depend on those. Never copy the

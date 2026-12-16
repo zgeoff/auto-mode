@@ -8,7 +8,7 @@
 A containment check in plain code, with no model, runs before Jev and before any allow entry in the
 config. It never allows. It denies a write whose target is outside the task scope, and names the
 target. It passes everything else on, and sends a target it can't work out to Jev. The local rules
-never deny. For what the check finds, read [Containment](../architecture/stages/containment.md).
+never deny. For what the check finds, read [Containment](../architecture/task-scope.md#writes-outside-scope).
 
 ## Why
 

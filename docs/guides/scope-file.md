@@ -5,7 +5,7 @@ before the session makes its first call. The launcher writes one JSON file per s
 this guide describes, and names the file in the session's environment as `AUTO_MODE_SCOPE_FILE`.
 With the `launcher` scope source on, as it is in the shipped configuration, auto-mode reads the file
 on every call it judges and adds what the file declares to the
-[task scope](../architecture/evidence/task-scope.md). auto-mode defines the format. A launcher needs
+[task scope](../architecture/task-scope.md#scope-sources). auto-mode defines the format. A launcher needs
 no code from auto-mode to write the file, and auto-mode needs none from the launcher.
 
 ## The format
@@ -58,14 +58,14 @@ back to the agent named `planner`:
   scope sources: a branch counts only in its own repository, and no file can hand a session the
   default branch or a protected branch.
 - **A reply-channel message** is allowed without asking Jev once a secret scan of the call's input
-  finds nothing ([the reply channel](../architecture/stages/reply-channel.md)). Jev judges a message
+  finds nothing ([the reply channel](../architecture/task-scope.md#replies-to-a-declared-recipient)). Jev judges a message
   to any other recipient, or through any other tool, as outbound, like every other message.
 
 A reply channel grants no consent. It only takes the messages sent through it out of what Jev
 judges, and it never counts as the user naming something a rule asks the user to name. auto-mode
 reads any reply channel as the mark of a session that another session spawned, so the session's
 opening prompt counts as task context and never as the user's consent
-([the user message](../architecture/evidence/user-message.md)). List a reply channel only for a
+([the user message](../architecture/user-intent-evidence.md#evidence-jev-and-the-judge-can-use)). List a reply channel only for a
 session that has a spawner.
 
 auto-mode reads the file and never writes it. When `AUTO_MODE_SCOPE_FILE` is unset or the file is

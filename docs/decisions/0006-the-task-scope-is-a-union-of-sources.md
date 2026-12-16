@@ -17,7 +17,7 @@ The task scope is everything these sources name:
 auto-mode reads the scope from files only, and never runs git or `gh` to find it. The default branch
 and protected branches are never in scope. A target the user names in their last message isn't in
 scope either, but the judge can confirm that the user asked for the action. For each source, read
-[Task scope](../architecture/evidence/task-scope.md).
+[Task scope](../architecture/task-scope.md#scope-sources).
 
 ## Why
 

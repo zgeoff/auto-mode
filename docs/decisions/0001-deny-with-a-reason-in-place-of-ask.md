@@ -9,7 +9,7 @@ When auto-mode doesn't allow an action, it denies it with a reason, and the agen
 the rest of its task. The reason names the rule, what it refused and what would let the action
 through. `policy/denial.md` tells the agent not to reach the same result another way. auto-mode
 never asks a human about a single action. A human sees an action only when the agent runs out of its
-[denial budget](../architecture/stages/denial-budget.md), or when auto-mode gives no verdict and
+[denial budget](../architecture/decision-order.md#retries-and-the-denial-budget), or when auto-mode gives no verdict and
 Claude Code shows its own prompt.
 
 ## Why

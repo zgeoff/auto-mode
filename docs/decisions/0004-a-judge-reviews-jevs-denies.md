@@ -11,7 +11,7 @@ the reason the agent sees, or overturns it to an allow. It never sees Jev's allo
 containment check is final, unless the user's last message names its target and the judge confirms
 the user asked for it. A hard rule from the user's config never clears. A shipped hard rule clears
 only when the judge finds that Jev misread the action. When the judge fails, the deny stands. For
-how the judge works, read [The judge](../architecture/stages/judge.md).
+how the judge works, read [The judge](../architecture/decision-order.md#denials-jev-sends-to-the-judge).
 
 ## Why
 

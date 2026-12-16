@@ -31,13 +31,13 @@ up the mod and try it in a session you can undo, read
 
 ## Features
 
-- **[Free passes](./docs/architecture/stages/local-rules.md):** read-only calls and build-output
+- **[Free passes](./docs/architecture/decision-order.md#configured-denies-and-local-shortcuts):** read-only calls and build-output
   cleanup clear with no model call.
-- **[Inside the lines](./docs/architecture/stages/containment.md):** a write outside the task's own
+- **[Inside the lines](./docs/architecture/task-scope.md#writes-outside-scope):** a write outside the task's own
   worktrees, branches and pull requests is denied before any model sees it.
-- **[Jev, then a second look](./docs/architecture/stages/judge.md):** the judge reviews every Jev
+- **[Jev, then a second look](./docs/architecture/decision-order.md#denials-jev-sends-to-the-judge):** the judge reviews every Jev
   deny, and overturns it when your last message asked for exactly this, or when no rule covers it.
-- **[Three strikes](./docs/architecture/stages/denial-budget.md):** an agent that keeps getting
+- **[Three strikes](./docs/architecture/decision-order.md#retries-and-the-denial-budget):** an agent that keeps getting
   denied comes back to you.
 - **[Your rules too](./docs/guides/policy.md):** the policy is plain text you can replace, and the
   rules in your Claude settings join it.
@@ -47,8 +47,8 @@ up the mod and try it in a session you can undo, read
 ## Library
 
 You can call auto-mode's core APIs from your own code. `parseActionRequest` reads the request the
-mod sends the CLI ([the contract](./docs/architecture/mod.md#the-contract)), and `classifyAction`
-runs it through [the stages](./docs/architecture/overview.md#the-path-of-a-prompted-call) from the
+mod sends the CLI ([the contract](./docs/architecture/overview.md#the-permission-prompt)), and `classifyAction`
+runs it through [the stages](./docs/architecture/decision-order.md) from the
 local rules to the judge. Pass the two options in the example to apply the denial budget and write
 the action log, as the CLI does.
 

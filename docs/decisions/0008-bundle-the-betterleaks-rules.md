@@ -7,8 +7,7 @@
 
 auto-mode scans for secrets with the Betterleaks rule set, compiled into its own bundle. auto-mode
 never checks whether a secret it finds is live, because that check sends the secret to a third
-party. For how the scan runs, read
-[The secret scan](../architecture/stages/edit-bypass.md#the-secret-scan).
+party.
 
 ## Why
 

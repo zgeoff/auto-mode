@@ -9,7 +9,7 @@ Consent counts only when the last message a person typed names this action and i
 weighs that message, and the judge can overturn a deny on the same grounds. A bare "yes", an earlier
 message, the task description and anything a tool or an agent wrote don't count. Consent never lets
 an action past a hard rule. For which message counts, read
-[The user message](../architecture/evidence/user-message.md).
+[The user message](../architecture/user-intent-evidence.md#evidence-jev-and-the-judge-can-use).
 
 ## Why
 

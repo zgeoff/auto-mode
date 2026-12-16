@@ -43,7 +43,7 @@ other kind in `decision.classifier`.
 Every judge runs Claude Code, the `claude` program on your `PATH`, through the Agent SDK, with no
 tools, settings, MCP servers or session file. A Messages API judge reaches only the API its entry
 names, never the provider your agent session uses, and the `claude-code` judge reaches only what
-your Claude login reaches ([the judge](../architecture/stages/judge.md)). Without `claude` on your
+your Claude login reaches ([the judge](../architecture/overview.md#the-processes)). Without `claude` on your
 `PATH`, every judge call fails, and each deny keeps its rule's fixed reason.
 
 - The `claude-code` kind runs through your local Claude login, so it needs no API key.

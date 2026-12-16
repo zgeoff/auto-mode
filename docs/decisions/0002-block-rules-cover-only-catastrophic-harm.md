@@ -12,7 +12,7 @@ deny entry the user configures counts as catastrophic.
 
 Each rule is hard or soft. Consent never lets an action past a hard rule. Consent, the task scope or
 an allow entry can let an action past a soft rule. The containment check decides which work the task
-owns. For the rules as built, read [The rules](../architecture/policy.md#the-rules).
+owns.
 
 ## Why
 
