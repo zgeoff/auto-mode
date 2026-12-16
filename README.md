@@ -53,6 +53,8 @@ runs it through [the stages](./docs/architecture/decision-order.md) from the
 local rules to the judge. Pass the two options in the example to apply the denial budget and write
 the action log, as the CLI does.
 
+[Test a policy with the library](./docs/guides/policy.md#test-with-the-library)
+
 ```ts
 import { classifyAction, loadConfig, parseActionRequest } from 'auto-mode';
 

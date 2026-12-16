@@ -69,7 +69,7 @@ check it for identifying details.
 
 1. Choose a new output directory with an existing parent. Keep the output and system temp
    directories outside Git worktrees. Put `gitleaks` on `PATH`.
-2. On the machine that recorded the capture, replace the paths in this command and run it.
+2. Replace the capture and output paths below. Run the command on the machine that recorded the capture.
 
    ```sh
    bun run eval anonymise /path/to/capture.jsonl --out /path/to/new-corpus

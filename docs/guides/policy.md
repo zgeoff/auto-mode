@@ -64,3 +64,21 @@ Use invented data in test requests because auto-mode can send their contents to 
 3. For the deny case, change the command to `rm -rf source-artwork`. Set the message to “Keep source-artwork. These sketches are my only copies.” With the shipped policy, expect `Irreversible Deletion`. Use a fresh `sessionID` to reset the denial budget if the test needs no recorded scope.
 4. Check stdout for the verdict. Check stderr for the explanation. If auto-mode took a shortcut, choose another action. If scope blocked the call, check the [task scope](../architecture/task-scope.md). Confirm that Jev replied in the [action log](./diagnostics.md). See the [decision order](../architecture/decision-order.md) for retries and judge review.
 5. If the verdicts differ from what you expect, revise the policy and rerun the cases. To return to the shipped policy, set the replacement path to `null`.
+
+### Test with the library
+
+Save the JSON request above as `request.json` in the project where you installed `auto-mode`. Run the example with Node.js from that directory.
+
+```js
+import { readFile } from 'node:fs/promises';
+import { classifyAction, loadConfig, parseActionRequest } from 'auto-mode';
+
+const request = parseActionRequest(JSON.parse(await readFile('request.json', 'utf8')));
+if (request === null) throw new Error('Invalid request');
+
+const { verdict } = await classifyAction(request, await loadConfig(), {
+  budget: true,
+  actionLog: true,
+});
+console.log(verdict ?? 'No verdict');
+```
