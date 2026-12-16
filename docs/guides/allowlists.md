@@ -54,9 +54,10 @@ the pending action. Jev still answers every block rule for that action:
 3. Jev denies the action when the supplied evidence leaves a rule unsettled, including whether an
    allow entry covers the action. The denial names that rule.
 
-An allow entry does not change the local tier. Read-only tools and commands still run without a
-model call. While any `soft_deny` or `hard_deny` entry exists, every action goes to Jev, reads
-included.
+An allow entry does not change the local tier. If you configure a `soft_deny` or `hard_deny` entry,
+auto-mode skips its [local shortcuts](../architecture/decision-order.md#configured-denies-and-local-shortcuts),
+including the one for reads. Auto-mode can still reuse a denial on a matching retry or deny a write
+outside the task scope before it reaches Jev.
 
 Claude Code's built-in auto mode reads the same key, so one entry can serve both classifiers when it
 describes behaviour rather than naming a rule.
@@ -130,5 +131,4 @@ Prefer: Running bun run db:migrate against the local development database. This 
 
 Keep an exclusion inside the allow entry it narrows. Don't move it to a separate `soft_deny` entry.
 A configured allow entry can clear a configured `soft_deny` entry, so the broad allow entry would
-clear the restriction meant to narrow it. A `soft_deny` entry also sends every action to Jev, as
-described above.
+clear the restriction meant to narrow it.

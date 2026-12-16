@@ -10,7 +10,7 @@
 on a model other than Claude.
 
 auto-mode runs as a Claude Code mod, loosely modelled on Anthropic's native auto mode. It pairs a
-fast decision model, TypeSafe's Jev, with a judge model that reviews each Jev deny to cover Jev's
+fast decision model, TypeSafe's Jev, with a judge model that reviews Jev denials to cover Jev's
 shortcomings. Jev is the only decision model it accepts, and you pick the judge, such as Claude
 Sonnet through your Claude login or Haiku through an Anthropic API key.
 
@@ -32,11 +32,11 @@ up the mod and try it in a session you can undo, read
 ## Features
 
 - **[Free passes](./docs/architecture/decision-order.md#configured-denies-and-local-shortcuts):** read-only calls and build-output
-  cleanup clear with no model call.
+  cleanup can clear with no model call when you configure no deny rules and the cleanup is in scope.
 - **[Inside the lines](./docs/architecture/task-scope.md#writes-outside-scope):** a write outside the task's own
-  worktrees, branches and pull requests is denied before any model sees it.
-- **[Jev, then a second look](./docs/architecture/decision-order.md#denials-jev-sends-to-the-judge):** the judge reviews every Jev
-  deny, and overturns it when your last message asked for exactly this, or when no rule covers it.
+  worktrees, branches and pull requests can be denied before any model sees it.
+- **[Jev, then a second look](./docs/architecture/decision-order.md#denials-jev-sends-to-the-judge):** the judge reviews eligible Jev
+  denials and can overturn them for consent or, when settings permit, for a misread.
 - **[Three strikes](./docs/architecture/decision-order.md#retries-and-the-denial-budget):** an agent that keeps getting
   denied comes back to you.
 - **[Your rules too](./docs/guides/policy.md):** the policy is plain text you can replace, and the
@@ -68,7 +68,7 @@ if (request !== null) {
 ## Documentation
 
 Read [docs/](./docs/README.md) for the architecture and the guides, and the
-[configuration guide](./docs/guides/configuration.md) for every field.
+[configuration guide](./docs/guides/configuration.md) for examples.
 
 ## Licence
 
