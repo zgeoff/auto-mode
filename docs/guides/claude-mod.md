@@ -2,7 +2,7 @@
 
 Try auto-mode in a separate Claude Code session before you use it on real work or ship a mod change.
 Auto-mode can decide only on calls that Claude Code would otherwise ask you to approve.
-Use a CLI and mod from the same release, or build both from the same checkout.
+Use [Claude Code 2.1.287 or later](https://code.claude.com/docs/en/plugins/mods/overview#turn-mods-on-or-off). Use a CLI and mod from the same release or checkout.
 For a packaged install, start with the [README](../../README.md#install).
 
 ## Try the mod in a test session
@@ -45,15 +45,14 @@ If you build from source, the build replaces the generated files in `dist/`.
    )
    ```
 
-   When you exit the session started from source, the shell removes the temporary executable link
-   and directory. By default, the plugin looks up `auto-mode` on `PATH`. To use a specific matching
-   build, set the plugin's `command` to the absolute path of that build's executable. Use one
-   executable name or path.
+   The shell removes the temporary link and directory on exit. To override the `PATH` lookup, set
+   **auto-mode executable** in Claude Code’s [`/config` panel](https://code.claude.com/docs/en/plugins/manifest-reference#user-configuration) to the CLI’s absolute path.
 
-4. Ask Claude to run `git status` using Bash. If Claude Code would ask and your auto-mode policy
-   permits the action, expect the call to run and the debug log to show `evaluator verdict allow`.
-   Because `git status` is read-only, auto-mode can
-   [allow it without calling Jev](../architecture/decision-order.md#configured-denies-and-local-shortcuts).
+4. Add a temporary [ask rule](https://code.claude.com/docs/en/permissions#read-only-commands) for `Bash(git status)` in the disposable checkout.
+   Ask Claude to run `git status` using Bash. Look for `evaluator invoked` in the debug log.
+   If the call runs without that line, Claude Code allowed it first. An auto-mode allow logs
+   `evaluator verdict allow`. [Managed settings](https://code.claude.com/docs/en/permissions#extend-permissions-with-hooks)
+   can still require approval.
    To check your Jev credentials, ask Claude to run `node -p "'permission test'"` using Bash.
    Look for a Jev response in the action diagnostics.
 
@@ -65,7 +64,7 @@ If you build from source, the build replaces the generated files in `dist/`.
    Expect an `Outside Task Scope` denial if the call reaches auto-mode. If Claude Code asks for
    approval, decline and check the logs.
 
-6. Exit the test session. To stop loading the test mod, start your next session without the test
+6. Remove the temporary ask rule. Exit the test session. To stop loading the test mod, start your next session without the test
    `--plugin-dir`.
 
 ## When Claude Code asks for approval
@@ -95,7 +94,8 @@ If you build from source, the build replaces the generated files in `dist/`.
 
 3. If the request or verdict changes, repeat the live test with the rebuilt CLI and mod before
    merging.
-4. To test the return to manual approval, point `XDG_CONFIG_HOME` at an empty directory. Leave
+4. To test the return to manual approval, point `XDG_CONFIG_HOME` at an empty directory. Set `XDG_STATE_HOME`
+   to a fresh directory and `AUTO_MODE_DIAGNOSTICS_PATH` to a new log there. Leave
    `TYPESAFE_API_KEY` unset in both the launch environment and Claude Code settings. Start another
    test session. Ask Claude to run `node -p "'permission test'"` using Bash.
    If the call reaches auto-mode, expect an approval prompt and `no usable verdict` in the debug log.

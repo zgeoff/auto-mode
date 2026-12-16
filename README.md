@@ -4,6 +4,7 @@
     <a href="https://www.npmjs.com/package/auto-mode"><img src="https://img.shields.io/npm/v/auto-mode" alt="npm version"></a>
     <a href="./LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue" alt="MIT license"></a>
   </p>
+  <p><a href="./docs/README.md">Documentation</a> · <a href="./docs/guides/claude-mod.md">Claude permission mod</a></p>
 </div>
 
 **auto-mode** tries to mitigate the risk of leaving Claude Code unattended while its main agent runs

@@ -9,7 +9,7 @@ is missing after the merge, check the release and publish jobs in the
 ## Set a specific version
 
 1. Get the owner's approval for the version.
-2. Before merging the release pull request, put `Release-As: X.Y.Z` in the squash commit body of an
+2. Before merging the release pull request, put `Release-As: X.Y.Z` in the squash commit footer of an
    approved change to `main` to change the version that release-please proposes. If you use the
    GitHub CLI, pass the full body with `gh pr merge --squash --body`.
 
@@ -18,7 +18,8 @@ is missing after the merge, check the release and publish jobs in the
 1. Review the proposed version and changelog. If the pull request changes, review it again. Wait for
    green checks and resolve every review finding.
 2. Get the owner's approval to merge. Start the public release by squash-merging the release pull
-   request at the head you reviewed. Expect the push run at the merge commit to create
+   request at the head you reviewed. With the GitHub CLI, pass `--match-head-commit <sha>`.
+   Expect the push run at the merge commit to create
    `auto-mode-vX.Y.Z` and the GitHub release. A later push run can create both if its commit
    contains the merge commit.
    To publish to npm, you need a successful release job and a version tag that points to the exact
@@ -28,9 +29,8 @@ is missing after the merge, check the release and publish jobs in the
 
 ## Recover a failed tag or GitHub release
 
-1. Find the release pull request's merge commit with `gh pr view <number> --json mergeCommit`. Check
-   for both the tag and the GitHub release. If the tag points to a different commit, stop and ask
-   the owner how to recover.
+1. Find the merge commit with `gh pr view <number> --json mergeCommit`. Check the tag and GitHub
+   release. If the tag points elsewhere, ask the owner how to recover before retrying.
 2. If the GitHub release is missing, fix the cause and retry the push run at the merge commit. If
    automation cannot create the release, get the owner's approval before creating the public release
    by hand. If the tag is missing, use `gh release create` with `--target <merge-sha>`. If the tag

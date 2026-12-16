@@ -29,11 +29,11 @@ Include `format` and `version` in every scope file. You can omit the other top-l
 absolute local paths. To include a directory and everything below it, add the directory to `paths`.
 For a detached checkout, set its `branch` to `null`. Auto-mode uses the workspace repository for
 each extra branch unless you set `repo` to the absolute path of a checkout. If you omit `workspace`,
-set `repo` for every extra branch.
+set `repo` for every extra branch. Auto-mode imports branches only from checkouts that share
+the session checkout’s Git common directory.
 
 For a pull request, use the repository's `owner/name`, the pull request number and its head branch.
-If it lives outside GitHub, include its `url` so auto-mode can identify the host. Make sure the head
-branch is in scope. See
+If it lives outside GitHub, include its `url` so auto-mode can identify the host. Use an in-scope head branch and a repository that matches a session checkout remote. See
 [how auto-mode checks branch and pull request ownership](../architecture/task-scope.md#scope-sources).
 
 In the example, auto-mode matches a `SendMessage` call only when `to` is exactly `planner`.
@@ -77,7 +77,6 @@ An agent that can change the file can grant itself scope.
 2. Check that the file exists and the session can read it. Auto-mode skips a missing file without a
    warning.
 3. If you set `scopeSources`, check that it includes the `launcher` kind.
-4. If auto-mode reports a scope file error on stderr, correct the named path or field because
-   auto-mode skips the whole declaration until you fix the error. If the file contents failed
-   validation, replace the file as described in step 2 under
-   [Write the file from your launcher](#write-the-file-from-your-launcher).
+4. If the CLI reports a scope file error, correct the named path or field. With an unreadable or
+   malformed file, auto-mode ignores consent in the opening prompt even if you disable the
+   `launcher` source.

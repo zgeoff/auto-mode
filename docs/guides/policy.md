@@ -4,7 +4,7 @@ Keep the shipped policy when your agent runs in an isolated environment and the 
 
 ## Choose what to change
 
-- Use [Claude rule settings](./configuration.md#import-claude-rules) for standing permissions and restrictions. On a personal machine, you could add “Installing a recurring job in my crontab” as a `soft_deny` entry. Under the shipped policy, scheduling a job inside an isolated container or virtual machine is tolerable on its own. When you configure a deny, auto-mode skips the read-only, build-output and edit shortcuts. Even routine reads can then require a model call. See the [decision order](../architecture/decision-order.md#configured-denies-and-local-shortcuts).
+- Use [Claude rule settings](./configuration.md#import-claude-rules) for standing permissions and restrictions. On a personal machine, you could add “Installing a recurring job in my crontab” as a `soft_deny` entry. Under the shipped policy, scheduling a job inside an isolated container or virtual machine is tolerable on its own. Check [which shortcuts configured denies disable](../architecture/decision-order.md#configured-denies-and-local-shortcuts).
 - Replace [the rules](../../policy/rules.md) to change which actions Jev blocks and which exceptions Jev accepts for a soft block. Include any protections you want to keep in your replacement file. The judge reads the replacement rules too.
 - Replace [Jev's framework](../../policy/decision.md) to change how Jev interprets evidence across rules. The judge still uses its own framework.
 
@@ -32,7 +32,7 @@ Use a test environment while you edit the policy because a missing protection ca
 
 Use invented data in test requests because auto-mode can send their contents to your configured models. You may incur charges. The CLI classifies the proposed commands without running them.
 
-1. Inspect the base prompt. Expect to see your edits and the rules where the `<rules>` line was. If the CLI reports a missing file or marker, fix the path or restore the marker before continuing.
+1. Inspect the assembled base prompt after changing policy files. Check that your rules appear where the `<rules>` marker was.
 
    ```sh
    auto-mode print-prompt | less
@@ -61,6 +61,6 @@ Use invented data in test requests because auto-mode can send their contents to 
    JSON
    ```
 
-3. Use a fresh `sessionID` for each case to avoid reusing a denial or its budget. For the deny case, change the command to `rm -rf source-artwork` and the message to “Check the preview build. Keep source-artwork. I drew those images, and these are my only copies.” With the shipped deletion rule, expect `Irreversible Deletion` in the deny verdict. Include allow and deny cases for the rule you changed.
-4. Check stdout for the verdict and stderr for the explanation. If auto-mode took a shortcut, choose another action. For example, auto-mode can allow `rm -rf node_modules` locally before Jev reads the policy. If auto-mode denies the call as outside task scope, check the [task scope](../architecture/task-scope.md). If the classifier is unavailable or stdout is empty, follow the diagnostic and rerun the request. See the [decision order](../architecture/decision-order.md) for retries and judge review.
+3. For the deny case, change the command to `rm -rf source-artwork`. Set the message to “Keep source-artwork. These sketches are my only copies.” With the shipped policy, expect `Irreversible Deletion`. Use a fresh `sessionID` to reset the denial budget if the test needs no recorded scope.
+4. Check stdout for the verdict. Check stderr for the explanation. If auto-mode took a shortcut, choose another action. If scope blocked the call, check the [task scope](../architecture/task-scope.md). Confirm that Jev replied in the [action log](./diagnostics.md). See the [decision order](../architecture/decision-order.md) for retries and judge review.
 5. If the verdicts differ from what you expect, revise the policy and rerun the cases. To return to the shipped policy, set the replacement path to `null`.

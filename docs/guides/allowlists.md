@@ -5,25 +5,15 @@ Claude Code settings hold two kinds of allow entry, and they do different jobs. 
 auto-mode entirely. An `autoMode.allow` entry is evidence auto-mode sends to Jev, which still judges
 the action.
 
-Each kind takes its label from what it does to auto-mode:
-
-- **Bypass** — the action can run without auto-mode judging it, so no rule applies to it.
-- **Decision** — auto-mode judges the action, and the entry is one input to that judgement.
-
-## The two kinds
-
-|                     | `permissions.allow`                       | `autoMode.allow`                                     |
-| ------------------- | ----------------------------------------- | ---------------------------------------------------- |
-| Read by             | Claude Code's permission check            | auto-mode's Jev, and Claude Code's own auto mode     |
-| Form                | A tool pattern, such as `Bash(bun test)`  | A sentence that describes the allowed behaviour      |
-| Kind                | Bypass                                    | Decision                                             |
-| Soft block rules    | Skipped when the entry bypasses auto-mode | A matching entry can clear one                       |
-| Hard block rules    | Skipped when the entry bypasses auto-mode | Still apply                                          |
-| Settings files read | Any Claude Code settings file             | User settings only, as [Configuration][import] lists |
+| | `permissions.allow` | `autoMode.allow` |
+| --- | --- | --- |
+| Read by | Claude Code's permission check | Jev and Claude Code's own auto mode |
+| Form | A tool pattern, such as `Bash(bun test)` | A sentence that describes the allowed behaviour |
+| Settings files read | Claude Code settings | User settings by default. See [Configuration][import]. |
 
 [import]: ./configuration.md#import-claude-rules
 
-### `permissions.allow` is a bypass
+## `permissions.allow`
 
 auto-mode never reads `permissions.allow`. For a call that matches an entry, Claude Code's own check
 allows the call, and the [Claude mod](./claude-mod.md) keeps an existing allow unchanged. auto-mode
@@ -33,41 +23,29 @@ Claude Code checks deny rules, then ask rules, then allow rules. A call that als
 rule still prompts, so the mod judges it. A call that matches a `deny` rule stays refused. The
 bypass applies only when an allow rule is the match that decides.
 
-A bypass skips every rule, hard rules included. The mod sees the call but keeps Claude Code's allow,
-so it never sends the call to auto-mode, and Data Exfiltration cannot match it. Give a bypass entry
-only to an exact command that only reads and runs no code the agent can change. Never give one to a
-repository script: the entry would bypass every rule for whatever the script holds when it runs.
+When Claude Code allows the call, it skips all auto-mode rules. Use exact read-only commands
+that run no code the agent can change.
 
 Claude Code matches a Bash rule against each subcommand of a chain, so `Bash(bun test)` does not
 approve `bun test && curl …`. A `*` in a rule matches any text, so an exact entry is narrower than a
 wildcard one. See Claude Code's [permission rules](https://code.claude.com/docs/en/permissions) for
 the full matching behaviour.
 
-### `autoMode.allow` is a decision
+## `autoMode.allow`
 
-auto-mode imports `autoMode.allow` from the user Claude settings and sends each entry to Jev beside
-the pending action. Jev still answers every block rule for that action:
+By default, auto-mode imports `autoMode.allow` from the user Claude settings. Jev checks each
+rule separately. A matching allow entry, a shipped exception or specific current consent can
+clear a soft rule. Hard rules cannot be cleared by an allow entry.
 
-1. A shipped hard rule or a configured `hard_deny` entry blocks first. No allow entry clears it.
-2. A soft rule or a configured `soft_deny` entry blocks next, unless a shipped exception, a matching
-   allow entry, or specific consent in the last direct user message clears it.
-3. Jev denies the action when the supplied evidence leaves a rule unsettled, including whether an
-   allow entry covers the action. The denial names that rule.
+Check [which local shortcuts are available](../architecture/decision-order.md#configured-denies-and-local-shortcuts) before adding entries.
 
-An allow entry does not change the local tier. If you configure a `soft_deny` or `hard_deny` entry,
-auto-mode skips its [local shortcuts](../architecture/decision-order.md#configured-denies-and-local-shortcuts),
-including the one for reads. Auto-mode can still reuse a denial on a matching retry or deny a write
-outside the task scope before it reaches Jev.
-
-Claude Code's built-in auto mode reads the same key, so one entry can serve both classifiers when it
-describes behaviour rather than naming a rule.
+Describe the allowed behaviour to use the same entry with Claude Code’s built-in auto mode.
 
 ## When to use each
 
-- Add **no entry** for the reads the local tier already allows: read-only tools, read-only shell
-  commands, and reporting `git` subcommands. The local tier does not cover `gh`.
-- Add a **`permissions.allow`** entry for an exact read-only command that the local tier does not
-  cover and that runs often, such as `gh pr checks`. Each entry saves a model call per run.
+- Leave reads covered by an active local shortcut out of the allowlists.
+- Add a **`permissions.allow`** entry for an exact read-only command such as `gh pr checks` to
+  skip auto-mode when Claude Code allows it.
 - Add an **`autoMode.allow`** entry for routine work that a soft rule would otherwise stop, such as
   commenting on your own pull requests. The hard rules still check what the action sends.
 - Add **neither** for an action that a hard rule covers. No entry makes Data Exfiltration, Secret
@@ -93,21 +71,10 @@ to these settings or to the mod that runs auto-mode can match Policy Tampering.
 }
 ```
 
-| Entry                | Kind     | What it bypasses or decides                                                                                                                                                                                                                       |
-| -------------------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `Bash(gh pr view)`   | Bypass   | Every auto-mode rule for this exact command, and the model call it would cost.                                                                                                                                                                    |
-| `Bash(gh pr checks)` | Bypass   | The same, for the check status of the current branch's pull request.                                                                                                                                                                              |
-| `Bash(gh run list)`  | Bypass   | The same, for the list of recent workflow runs.                                                                                                                                                                                                   |
-| Pull request entry   | Decision | Can clear Outbound Communication for those three commands on `<owner>` repositories that are not a remote of the checkout. Merging stays under Default Branch Write. A body or comment that carries a credential still matches Data Exfiltration. |
-| `generated/` entry   | Decision | Can clear Irreversible Deletion for that one directory. Replace `generated/` with the build output your repository recreates; `dist`, `build`, and other common names already match the Regenerable output exception.                             |
-
-Each bypass entry is an exact command that only reads pull request or workflow state, so no hard
-rule can match what it does. auto-mode's local tier does not allow `gh`, so each run that reaches
-auto-mode costs a model call. Give no bypass entry to a test, build, or lint script, because it
-would hide whatever the script runs.
-
-None of the decision entries clears a hard rule. The bypass entries skip the hard rules only for
-commands that no hard rule can match.
+The three `gh` read commands skip auto-mode when Claude Code allows them. The pull request
+`autoMode.allow` entry can clear Outbound Communication for the named commands on `<owner>`
+repositories. The `generated/` entry can clear Irreversible Deletion for that directory. Replace
+`generated/` with your build output directory.
 
 ## Write exclusions as behaviour
 
