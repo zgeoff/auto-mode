@@ -74,8 +74,8 @@ rules. If you build from source, the build replaces the generated files in `dist
 1. Check Claude Code's debug log for the mod's status. If the CLI failed to start, check the
    plugin's executable setting and confirm that `auto-mode mod-path` points to the mod shipped with
    that CLI.
-2. If you see `no usable verdict`, read the [action diagnostics](./diagnostics.md). Compare the
-   diagnostics with the
+2. If you see `no usable verdict`, read the [action diagnostics](../architecture/action-records.md).
+   Compare the diagnostics with the
    [denial budget](../architecture/decision-order.md#retries-and-the-denial-budget) and the
    [timeout and failure behavior](../architecture/deadlines.md).
 3. If Jev failed, check its credential source and the configured provider. When `decision.onFailure`
