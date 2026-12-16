@@ -30,4 +30,4 @@ a stop into an allow.
 ## Consequences
 
 - Keep the 0.2 default until someone measures how many safe actions auto-mode denies on traffic from
-  more than one repository ([the unbuilt parts](../design/decision-model/decision-model.md)).
+  more than one repository (the unbuilt parts).

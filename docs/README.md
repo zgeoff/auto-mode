@@ -18,30 +18,25 @@ the auto-mode CLI for each prompted call. For install and everyday use, read the
 
 ## Guides
 
-- [Configuration](./guides/configuration.md): every `config.json` field except the classifier and
-  judge entries, which have their own guide.
-- [Configure the judge and the model roles](./guides/judge-and-model-roles.md): the classifier and
-  judge entries, the provider presets, how the API key is found, and how the judge reviews a deny.
+- [Configure auto-mode](./guides/configuration.md): choose a classifier and a judge, set the task's
+  write scope, tune denials, import Claude rules, capture requests, and validate a change.
 - [Declaring a session's scope](./guides/scope-file.md): the scope file format a launcher writes,
-  with an example, and how to write it.
-- [Claude permission mod](./guides/claude-mod.md): the request and verdict, the time limits, and a
-  reversible session trial.
+  how to write it, and how to recover a missing one.
+- [Claude permission mod](./guides/claude-mod.md): try the mod in a test session, what happens
+  when Claude Code asks for approval, and how to check a mod change.
 - [Suggested allowlists](./guides/allowlists.md): `permissions.allow` against `autoMode.allow`,
   which entries bypass auto-mode, and how to write exclusions.
-- [Writing a policy](./guides/policy.md): the rule tiers, the consent bar, and how to change or
-  replace the shipped rules.
-- [Action diagnostics](./guides/diagnostics.md): where the action log lives and the fields of each
-  record.
+- [Writing a policy](./guides/policy.md): choose what to change, replace a policy file, and test
+  it.
+- [Action diagnostics](./guides/diagnostics.md): find out why Claude Code kept a prompt, diagnose
+  classifier and review failures, and choose what to log.
 
 ## Runbooks
 
-- [Run an evaluation](./runbooks/run-an-evaluation.md): the results clone, the plan, offline and
-  capped live runs, resume, compare, and committing a run.
-
-## Design
-
-- [Decision model](./design/decision-model/decision-model.md): the parts of the approved decision
-  model that the code does not implement.
+- [Run an evaluation](./runbooks/run-an-evaluation.md): plan an experiment, run it live, resume
+  it, measure live use, hand off results, and anonymise a capture into a corpus.
+- [Releasing](./runbooks/releasing.md): set a version, merge the release pull request, and recover
+  a failed tag, GitHub release or npm publish.
 
 ## Decisions
 
