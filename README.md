@@ -10,7 +10,7 @@
 on a model other than Claude.
 
 auto-mode runs as a Claude Code mod, loosely modelled on Anthropic's native auto mode. It pairs a
-fast decision model, TypeSafe's Jev, with a judge model that reviews Jev denials to cover Jev's
+fast decision model, TypeSafe's Jev, with a judge model that reviews each Jev deny to cover Jev's
 shortcomings. Jev is the only decision model it accepts, and you pick the judge, such as Claude
 Sonnet through your Claude login or Haiku through an Anthropic API key.
 
