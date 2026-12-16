@@ -62,7 +62,7 @@ prior denial.
 ## Evidence Jev and the judge can use
 
 Send Jev, the classifier model, the task context and the current direct message separately.
-The original task and delegated work explain purpose. Neither grants consent or clears a rule.
+Use the original task and delegated work to understand the purpose of the call. Neither can establish consent or clear a rule.
 Mark a missing original task or a missing child assignment as unavailable. Drop an oversized task
 whole and mark it as omitted for budget. When the full request is too large, drop delegated work
 before the original task. If the request still exceeds the limit, refuse it with
@@ -72,7 +72,7 @@ establish neither a denial nor an exception.
 Jev sees any retained stale message in the task context. Instruct Jev to follow the restrictions
 in that text and require a current message for consent. The judge receives the action and the
 evidence for the denial, with the direct user message if it is current. Accept the judge's consent
-ruling in the classifier only if the direct user message is current. The judge's policy requires
-consent for the operation and target, which rules out a bare “yes.”
+ruling in the classifier only if the direct user message is current. The judge must find consent to the operation
+on the target under its policy. A bare “yes” supplies no consent.
 
 See [which containment denials the judge can review](./decision-order.md#containment-denials-the-judge-can-review).

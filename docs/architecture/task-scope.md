@@ -47,7 +47,7 @@ Auto-mode drops the known default branch and branches matching `protectedBranche
 sources. If auto-mode cannot identify the default branch, it drops the built-in names for common
 shared branches. When sources name the same pull request, use the head from the later source.
 Include the pull request in scope only if the action checkout has a remote for the pull request's
-repository and the head remains in the owned branch list.
+repository and you still list its head branch as owned.
 
 ## Session activity
 
@@ -86,16 +86,16 @@ worktrees and checks the requested and resolved paths for sensitive locations. A
 containment and still need model review, including when only a declared path or a glob covers the
 target.
 
-See how containment [identifies pull request targets](./target-evidence.md#push-and-forge-destinations).
+To check which pull request a call reaches, see [push and forge destinations](./target-evidence.md#push-and-forge-destinations).
 
-When the judge clears a finding, the grant applies only to the call under review. See
+When the judge clears a finding, apply the grant only to the call under review. See
 [which containment denials the judge can review](./decision-order.md#containment-denials-the-judge-can-review).
 
 ## Replies to a declared recipient
 
 For an MCP call, the containment check skips the remote-write finding when the tool, input field
 and recipient exactly match the [declared reply channel](../guides/scope-file.md#the-format).
-Apply the reply shortcut only when those fields match and a scan of the full input finds no secrets.
+Use the reply shortcut only if the tool, field and recipient match and you find no secrets when you scan the full input.
 
-With configured denies, auto-mode sends a qualifying reply to Jev when model classification is
-enabled. It omits `Outbound Communication` only from the shipped rule list and keeps configured denies.
+If you configure denies and enable model classification, auto-mode sends qualifying replies to Jev.
+Omit only the shipped `Outbound Communication` rule and keep the configured denies.

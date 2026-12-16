@@ -17,7 +17,7 @@ See [Task scope](./task-scope.md) for how the classifier uses recorded scope alo
 
 ## Shared session scope
 
-Keep [scope verification](./task-scope.md#session-activity) outside the lock so checking Git or the forge cannot hold up another agent’s write. The classifier skips stored scope when the session source is disabled.
+Keep [scope verification](./task-scope.md#session-activity) outside the lock so you can check Git or the forge without holding up another agent’s write. The classifier skips stored scope when the session source is disabled.
 
 The recorder merges verified additions into the current scope for the session ID. Identify branches by their name and the Git metadata directory that worktrees of the same repository share. Identify pull requests by repository and number. These keys distinguish branches with the same name or pull requests with the same number across repositories. Keep one entry per worktree path. When recordings refer to the same pull request, keep the head branch from the last merge.
 

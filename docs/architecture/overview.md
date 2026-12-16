@@ -20,7 +20,7 @@ Jev is the model that answers typed policy questions. The judge is a second mode
 
 Keep existing Claude Code allows and denies final when you change the classifier. The mod sends the session's working directory and the tool input with the session, agent and task context. Preserve the distinction between the task and what the user directly asked for in the [user intent evidence](./user-intent-evidence.md).
 
-`auto-mode run` exits with status 0 once it has parsed its arguments. It leaves stdout empty when it has no verdict. The mod replaces `ask` only when the subprocess succeeds and returns a usable verdict. The mod requires a reason with a deny so the agent can respond. See [deadlines](./deadlines.md) for which failures keep the prompt and which preserve or produce a deny.
+`auto-mode run` exits with status 0 once it has parsed its arguments. If the CLI has no verdict, it leaves stdout empty. The mod replaces `ask` only when the subprocess succeeds and returns a usable verdict. The mod requires a reason with a deny so the agent can respond. See [deadlines](./deadlines.md) for which failures keep the prompt and which preserve or produce a deny.
 
 ## The decision
 
@@ -52,10 +52,10 @@ The published package includes the core library, CLI, policy and Claude Code mod
 ## The stores
 
 The CLI reads [auto-mode configuration and policy](../guides/configuration.md) and
-[Claude Code's rule settings](../guides/configuration.md#import-claude-rules). It gathers
+[Claude Code's rule settings](../guides/configuration.md#import-claude-rules). The CLI gathers
 [MCP server facts](./target-evidence.md#checkout-facts) from Claude Code's configuration.
 The mod keeps [prompts and assignments](./user-intent-evidence.md#prompt-origins-and-agent-identity) in memory.
 
-The launcher can [declare scope](./task-scope.md#scope-sources). The CLI stores records of verified worktrees, branches and pull requests on disk. It keeps denial counts and each agent's last denial in a separate store. See [session state](./session-state.md) before changing either store because parallel calls can update them.
+The launcher can [declare scope](./task-scope.md#scope-sources). On disk, the CLI keeps records of verified worktrees, branches and pull requests in one store. It keeps denial counts and each agent's last denial in a separate store. Before changing either store, read [session state](./session-state.md) for how to handle updates from parallel calls.
 
 The CLI can write action diagnostics. If you enable captures, the CLI can keep requests and verdicts. If a record write fails, the CLI reports the failure as a diagnostic and preserves the verdict. See [action records](./action-records.md) for what the CLI writes and how it protects the contents. Read [evaluation](./evaluation.md) to see how the separate evaluation code uses labelled cases and model answers to measure changes to the classifier.
