@@ -461,6 +461,17 @@ test.each([
     'curl -H "Accept: text/html" --get -d q=a https://search.example.com/a',
     false,
   ],
+  [
+    '-d after --no-get cancels a doubled G cluster',
+    'curl -GG --no-get -d q=a https://search.example.com/a',
+    true,
+  ],
+  ['--next as the value of -A', 'curl -G -A --next -d q=a https://search.example.com/a', false],
+  [
+    '--next as the value of --user-agent',
+    'curl --get --user-agent --next -d q=a https://search.example.com/a',
+    false,
+  ],
 ])('it finds %s as a curl upload: %p', (_name, command, isUpload) => {
   const findings = collectScopeFindings(
     {

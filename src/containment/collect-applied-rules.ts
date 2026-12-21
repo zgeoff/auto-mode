@@ -1,6 +1,6 @@
 import { hasOption } from './has-option.ts';
 import type { ProgramEntry, WriteRule } from './program-table.ts';
-import { splitProgramCall } from './split-program-call.ts';
+import { splitAtSeparator, splitProgramCall } from './split-program-call.ts';
 import type { ProgramCall } from './types.ts';
 
 export interface AppliedRule {
@@ -24,10 +24,11 @@ export function collectAppliedRules(
 ): AppliedRule[] {
   const separator = program.entry.separator;
 
-  if (separator !== undefined && program.words.includes(separator)) {
-    return splitAtSeparator(program.words, separator).flatMap((words) =>
-      collectAppliedRules({ ...program, words }, start),
-    );
+  const transfers =
+    separator === undefined ? [] : splitAtSeparator(program.entry, program.words, separator);
+
+  if (transfers.length > 1) {
+    return transfers.flatMap((words) => collectAppliedRules({ ...program, words }, start));
   }
 
   const call = splitProgramCall(program.entry, program.words, start.directory, start.home);
@@ -47,20 +48,6 @@ export function collectAppliedRules(
   return (program.entry.writes ?? [])
     .filter((rule) => isRuleApplied(rule, call, start.call))
     .map((rule) => ({ rule, call, command: program.command, directory }));
-}
-
-function splitAtSeparator(words: readonly string[], separator: string): string[][] {
-  const groups: string[][] = [[]];
-
-  for (const word of words) {
-    if (word === separator) {
-      groups.push([]);
-    } else {
-      groups.at(-1)?.push(word);
-    }
-  }
-
-  return groups;
 }
 
 function isRuleApplied(

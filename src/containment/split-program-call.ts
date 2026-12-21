@@ -67,6 +67,37 @@ export function splitProgramCall(
   return { options, operands, directory, subcommand: null };
 }
 
+export function splitAtSeparator(
+  entry: Readonly<ProgramEntry>,
+  words: readonly string[],
+  separator: string,
+): string[][] {
+  const groups: string[][] = [[]];
+  const valueOptions = [...(entry.directoryOptions ?? []), ...(entry.valueOptions ?? [])];
+
+  for (let index = 0; index < words.length; index += 1) {
+    const word = words[index] ?? '';
+    const next = words[index + 1];
+
+    if (word === separator) {
+      groups.push([]);
+    } else if (
+      word.startsWith('-') &&
+      word !== '-' &&
+      word !== '--' &&
+      next !== undefined &&
+      splitOption(valueOptions, word, next).isValueNext
+    ) {
+      groups.at(-1)?.push(word, next);
+      index += 1;
+    } else {
+      groups.at(-1)?.push(word);
+    }
+  }
+
+  return groups;
+}
+
 function findSubcommand(entry: Readonly<ProgramEntry>, word: string): ProgramEntry | undefined {
   const other = entry.otherSubcommand;
 
@@ -139,7 +170,7 @@ function undoOptions(
       return [option];
     }
 
-    const name = option.name.replace(negation.short, '');
+    const name = option.name.replaceAll(negation.short, '');
 
     return name === '-' ? [] : [{ ...option, name }];
   });

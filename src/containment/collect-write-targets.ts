@@ -1,3 +1,4 @@
+import { basename } from 'node:path';
 import { collectShellCommands } from '../shell/collect-shell-commands.ts';
 import { collectShellScripts } from '../shell/collect-shell-scripts.ts';
 import { resolveShellPath } from '../shell/resolve-shell-path.ts';
@@ -76,11 +77,18 @@ function collectCommandTargets(
         : collectProgramTargets(name, args, { directory: entry.directory, home }).map((found) => {
             const at = args.indexOf(found.target);
 
-            return toWordTarget(
-              found.directory,
-              { value: found.target, raw: rawArgs[at] ?? found.target },
-              home,
-            );
+            if (at !== -1) {
+              return toWordTarget(
+                found.directory,
+                { value: found.target, raw: rawArgs[at] ?? found.target },
+                home,
+              );
+            }
+
+            return {
+              written: found.target,
+              path: resolveJoinedTarget(found, args, rawArgs, home),
+            };
           });
 
     const scripted = scripts
@@ -97,4 +105,29 @@ function toWordTarget(
   home: string,
 ): WriteTarget {
   return { written: word.value, path: resolveShellWord(directory, word, home) };
+}
+
+const PLAIN_NAME = /^[\w.@%+,:=-]+$/u;
+
+function resolveJoinedTarget(
+  found: Readonly<{ directory: string | null; target: string }>,
+  args: readonly string[],
+  rawArgs: readonly string[],
+  home: string,
+): string | null {
+  const name = basename(found.target);
+  const directoryWord = found.target.slice(0, -name.length - 1);
+  const at = args.findIndex((arg) => arg.replace(/\/+$/u, '') === directoryWord);
+  const raw = rawArgs[at];
+  const isPlainSource = args.some((arg, index) => basename(arg) === name && rawArgs[index] === arg);
+
+  if (raw === undefined || !PLAIN_NAME.test(name) || !isPlainSource) {
+    return null;
+  }
+
+  return resolveShellWord(
+    found.directory,
+    { value: found.target, raw: `${raw.replace(/\/+$/u, '')}/${name}` },
+    home,
+  );
 }

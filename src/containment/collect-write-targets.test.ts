@@ -113,6 +113,16 @@ test.each([
     { tool: 'Read', cwd: '/home/dev/src/app', input: { file_path: '/etc/hosts' } },
     [],
   ],
+  [
+    'a copy into a single-quoted HOME directory named by -t',
+    { tool: 'Bash', cwd: '/work', input: { command: "cp a.txt -t '$HOME'" } },
+    [{ written: '$HOME/a.txt', path: '/work/$HOME/a.txt' }],
+  ],
+  [
+    'a copy into a directory of a source the shell expands',
+    { tool: 'Bash', cwd: '/work', input: { command: 'cp "$SOURCE" -t out' } },
+    [{ written: 'out/$SOURCE', path: null }],
+  ],
 ])('it collects the targets of %s', (_name, action, expected) => {
   expect(collectWriteTargets(action, '/home/dev')).toStrictEqual(expected);
 });
