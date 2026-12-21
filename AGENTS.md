@@ -84,14 +84,19 @@ Put evaluation reports in the private zgeoff/auto-mode-evals repository, never i
 
 ## Commands
 
-- Locally, run `bun run lint`, which is plain oxlint, then `bun run check:docs` and the tests for
-  the files you touched.
-- Leave the whole-tree checks to CI, and never run them locally, because they need more memory than
-  the host may have. They are `bun run lint:full`, which adds the type-aware pass and the type
-  check, and the other scripts that [`.github/ci.yml`](.github/ci.yml) lists, such as `typecheck`,
-  `deadcode` and the full `test`.
-- lefthook runs the light checks before a commit and a push. Leave the heavier checks to CI, because
-  the host may have little memory.
+- Rerun the test files you're working on by naming them, with the flags that
+  [`project-testing`](.agents/skills/project-testing/SKILL.md) gives for a bare `bun test`. The
+  pre-push hook runs the related tests of the files you push, so don't run `bun run test:related` by
+  hand first. Leave folders, lanes and whole suites, `bun run test` included, to CI, because on a
+  small host they are slow and can time out tests your change didn't break.
+- `bun run format` fixes formatting.
+- lefthook fixes the staged files before a commit. Before a push, it runs the chex baseline, which
+  lints the files you changed, typechecks, runs their related tests and runs the docs checks. Fix
+  what it reports. Run `bun run check:docs` when a skill you load says to.
+- Before a push, you may run `bun run lint` and `bun run typecheck` over the whole repo.
+- Leave `bun run lint:full`, the type-aware lint, and the other scripts that
+  [`.github/ci.yml`](.github/ci.yml) lists, such as `deadcode`, to CI. `lint:full` can run out of
+  memory on a small host.
 - Invoke a gate by its root `package.json` script name, never by re-spelling the command.
 - Pin exact versions, with no `^` or `~` ranges. `bun add` saves exact versions, so the rule covers
   hand-written edits.
