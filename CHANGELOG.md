@@ -1,5 +1,12 @@
 # Changelog
 
+## [4.0.8](https://github.com/zgeoff/auto-mode/compare/auto-mode-v4.0.7...auto-mode-v4.0.8) (2026-12-21)
+
+
+### Bug Fixes
+
+* stop false denies on curl queries and ignored env files ([#654](https://github.com/zgeoff/auto-mode/issues/654)) ([c4c8bba](https://github.com/zgeoff/auto-mode/commit/c4c8bbaad5c992e797b562b8de185588e4c3e847))
+
 ## [4.0.7](https://github.com/zgeoff/auto-mode/compare/auto-mode-v4.0.6...auto-mode-v4.0.7) (2026-12-07)
 
 
