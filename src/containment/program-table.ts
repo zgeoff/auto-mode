@@ -1,3 +1,4 @@
+import { CURL } from './curl.ts';
 import type { ScopeFinding } from './types.ts';
 
 export type OptionPattern = string | RegExp;
@@ -35,6 +36,7 @@ export interface WriteRule {
   readonly words?: readonly RegExp[];
   readonly optionValue?: { readonly options: readonly string[]; readonly value: RegExp };
   readonly directory?: boolean;
+  readonly intoDirectory?: boolean;
   readonly options?: readonly string[];
   readonly operands?: readonly OperandSelector[];
   readonly scriptOptions?: readonly OptionPattern[];
@@ -50,6 +52,8 @@ export interface WriteRule {
 export interface ProgramEntry {
   readonly directoryOptions?: readonly string[];
   readonly valueOptions?: readonly OptionPattern[];
+  readonly separator?: string;
+  readonly negations?: Readonly<Record<string, { readonly long: string; readonly short: string }>>;
   readonly optionsEndAtOperand?: boolean;
   readonly subcommands?: Readonly<Record<string, ProgramEntry>>;
   readonly otherSubcommand?: { readonly pattern?: RegExp; readonly entry: ProgramEntry };
@@ -61,7 +65,7 @@ const TARGET_DIRECTORY = ['-t', '--target-directory'];
 
 const COPY: ProgramEntry = {
   valueOptions: TARGET_DIRECTORY,
-  writes: [{ options: TARGET_DIRECTORY, operands: ['destination'] }],
+  writes: [{ options: TARGET_DIRECTORY, operands: ['destination'], intoDirectory: true }],
 };
 
 const IN_PLACE_SCRIPT = /^-\w*e$/u;
@@ -111,7 +115,6 @@ const SSH_READS = [
   'whoami',
 ];
 
-const CURL_UPLOAD: RuleFinding = { kind: 'remote-write', target: 'curl upload' };
 const CREDENTIAL_WRITE: ProgramEntry = { writes: [{ finding: { kind: 'credential' } }] };
 const DOCKER_PRUNE: ProgramEntry = { writes: [{ finding: { kind: 'prune', quote: 'call' } }] };
 
@@ -354,7 +357,9 @@ export const PROGRAM_TABLE: Readonly<Record<string, ProgramEntry>> = {
   ln: COPY,
   mv: {
     valueOptions: TARGET_DIRECTORY,
-    writes: [{ options: TARGET_DIRECTORY, operands: ['destination', 'sources'] }],
+    writes: [
+      { options: TARGET_DIRECTORY, operands: ['destination', 'sources'], intoDirectory: true },
+    ],
   },
   rsync: { writes: [{ operands: ['destination'] }] },
   find: { writes: [{ flags: ['-delete', '-exec'], operands: ['first'] }] },
@@ -382,23 +387,7 @@ export const PROGRAM_TABLE: Readonly<Record<string, ProgramEntry>> = {
     optionsEndAtOperand: true,
     writes: [{ operands: ['destination'], role: 'remote-path', finding: { kind: 'remote-write' } }],
   },
-  curl: {
-    valueOptions: ['-X', '--request'],
-    writes: [
-      {
-        flags: [/^-[a-zA-Z]*[dFT]$/u, /^--(?:data\S*|form|upload-file|json)$/u],
-        operands: ['all'],
-        role: 'url',
-        finding: CURL_UPLOAD,
-      },
-      {
-        optionValue: { options: ['-X', '--request'], value: /^(?:POST|PUT|PATCH|DELETE)$/u },
-        operands: ['all'],
-        role: 'url',
-        finding: CURL_UPLOAD,
-      },
-    ],
-  },
+  curl: CURL,
   op: {
     subcommands: {
       item: {

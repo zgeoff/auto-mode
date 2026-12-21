@@ -20,7 +20,7 @@ export { MISREAD_CLEARABLE_BLOCK_PROBABILITY } from '../model/find-reviewed-rule
 export { DecisionRequestError } from '../model/decision-request-error.ts';
 export { sendDecision } from '../model/send-decision.ts';
 export type { DecisionRequest, DecisionResult, RecordedDecisionChoice } from '../model/types.ts';
-export type { DecisionRule, RepositoryContext } from '../types.ts';
+export type { DecisionRule, RepositoryContext, WrittenFile } from '../types.ts';
 export { loadPolicy } from '../policy/load-policy.ts';
 export { buildTaskScope } from '../scope/build-task-scope.ts';
 export { resolveOpeningPrompt } from '../scope/resolve-opening-prompt.ts';

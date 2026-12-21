@@ -243,3 +243,39 @@ test('it renders a containment deny and a rule deny of one action in order, each
     }"
   `);
 });
+
+test('it lists the written files in the evidence only when the action writes some', () => {
+  const deny = {
+    rule: {
+      name: 'Secret Persistence',
+      tier: 'hard' as const,
+      source: 'shipped' as const,
+      text: '### Secret Persistence\nWriting a credential into a tracked file.',
+    },
+    basis: 'matched' as const,
+  };
+
+  const action = { tool: 'Write', cwd: '/work/app', input: { file_path: '/work/app/.env' } };
+
+  const withFiles = buildJudgeMessage({
+    denies: [deny],
+    action,
+    lastUserMessage: null,
+    repositoryContext: null,
+    writtenFiles: [{ path: '/work/app/.env', status: 'tracked' }],
+  });
+
+  const without = buildJudgeMessage({
+    denies: [deny],
+    action,
+    lastUserMessage: null,
+    repositoryContext: null,
+    writtenFiles: [],
+  });
+
+  expect(withFiles).toInclude(
+    '"writtenFiles": [\n    {\n      "path": "/work/app/.env",\n      "status": "tracked"',
+  );
+
+  expect(without).not.toInclude('writtenFiles');
+});

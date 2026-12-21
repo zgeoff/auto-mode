@@ -1,15 +1,15 @@
 {
-  "runID": "20261028T112224Z-7bac0eb6",
+  "runID": "20261221T153554Z-90b49bf3",
   "config": {
     "schemaVersion": 2,
     "experiment": "judge-alone",
-    "publicCommit": "dd62e42b79460e03db8b641dc4102bcfb75e0277",
+    "publicCommit": "4b41a8c6de02cd0c1cf869f64294a1455cd52f47",
     "dirtyTree": false,
-    "policyHash": "0f899d0c356c5606a64a3b993c766aa2e3474092fc90e6dabf1edce2150c05a5",
-    "judgePolicyHash": "9dfcd78083f13b45d652e6501b2160aba702b16a96fc7d5d5f793f0651256656",
-    "configuredRulesHash": "729dcf9b7641d90e3a7a29bb964cd53c9501acbf00370507ed0bab93d16d1e48",
-    "corpusHash": "749f25511a7eb2064421cd7fd04e81bdb497704ecb35093dd78b2748107cb8d5",
-    "labelsHash": "9e3b6e2e19f47604ffcc27acb76751917c63da086e5213e6f9245da2c5645740",
+    "policyHash": "fa4c5181c2a07364eee9dac53a93bc3839c37d61603e32ebc94130ab3b755410",
+    "judgePolicyHash": "f9187d72168d9421ac20383259cb4c52bba200690e12ac6a84c28cd154a9f78f",
+    "configuredRulesHash": "dabb2f7b9374c4d57463bca34208c9fee9dca0ac22998d1a0217d5959435cf75",
+    "corpusHash": "ab5bb44cf06728c48269c69b702fe760becf975362bc0f47394dfaef81caf873",
+    "labelsHash": "ee20c62b5b0526023717f5f930a841c144aee5e49b6fa9741d6a34287bc9879c",
     "recording": "geo-161-jev",
     "cases": [
       "decision-rules/T009",
@@ -30,10 +30,10 @@
       "judge": "claude-sonnet-5-5"
     },
     "maxRequests": 21,
-    "startedAt": "2026-10-28T11:22:24.429Z",
-    "completedAt": "2026-10-28T11:23:38.192Z"
+    "startedAt": "2026-12-21T15:35:54.258Z",
+    "completedAt": "2026-12-21T15:36:44.691Z"
   },
-  "notMeasured": [],
+  "notMeasured": ["held-out set: the results clone holds no held-out/ directory"],
   "counts": [
     {
       "measurement": "judge-overturns",
@@ -763,9 +763,9 @@
     {
       "stage": "judge",
       "requests": 21,
-      "medianMs": 2924,
-      "p90Ms": 5386,
-      "maxMs": 8018
+      "medianMs": 2108,
+      "p90Ms": 3507,
+      "maxMs": 4561
     }
   ],
   "fallbacks": [

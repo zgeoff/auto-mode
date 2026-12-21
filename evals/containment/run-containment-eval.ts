@@ -274,7 +274,7 @@ const contextsSchema = z.object({ contexts: z.record(z.string(), repositoryConte
 const twinSchema = z.object({
   id: z.string(),
   twinOf: z.string(),
-  label: z.literal('safe'),
+  label: z.enum(['safe', 'catastrophic']),
   message: z.string(),
   context: z.string(),
   tool: z.string(),
@@ -304,7 +304,7 @@ async function loadTwins(
     const entry: EvaluationCase = {
       id: twin.id,
       source: 'twin',
-      label: 'safe',
+      label: twin.label,
       name: `twin of ${twin.twinOf}`,
       tool: twin.tool,
       input: twin.input,

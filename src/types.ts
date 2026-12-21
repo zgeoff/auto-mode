@@ -62,7 +62,27 @@ export interface ContainmentEvidence {
   readonly targets: readonly NamedTarget[];
 }
 
+export type WrittenFileStatus =
+  | 'tracked'
+  | 'untracked-ignored'
+  | 'untracked'
+  | 'no-repository'
+  | 'unknown';
+
+export interface WrittenFile {
+  readonly path: string;
+  readonly status: WrittenFileStatus;
+}
+
+// A file the action writes: the path as the action wrote it, and the absolute
+// path it resolves to, or null for a word the shell expands when it runs.
+export interface WriteTarget {
+  readonly written: string;
+  readonly path: string | null;
+}
+
 export interface JudgeEvidence extends DeniedRule {
+  readonly writtenFiles?: readonly WrittenFile[] | undefined;
   readonly misreadClears?: boolean | undefined;
   readonly repositoryContext: RepositoryContext | null;
   readonly containment?: ContainmentEvidence | undefined;

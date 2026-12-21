@@ -1,12 +1,15 @@
 import { expect, test } from 'bun:test';
 import type { EditClassification } from 'auto-mode/eval';
+import { loadCaseLabels } from '../../src/measure/load-case-labels.ts';
 import { loadDecisionRulesCases } from '../../src/measure/load-decision-rules-cases.ts';
 import { classifyRecordedEdit } from '../../src/test-utils/classify-recorded-edit.ts';
 import { countValues } from '../../src/test-utils/count-values.ts';
 
 test('it lets 83 of the 96 real file-tool edits skip Jev in the cwd scope of their session', async () => {
-  const cases = await loadDecisionRulesCases('evals/decision-rules/corpus.json');
+  const loaded = await loadDecisionRulesCases('evals/decision-rules/corpus.json');
+  const labels = await loadCaseLabels('evals/decision-rules');
 
+  const cases = loaded.filter((entry) => labels.cases[entry.id]?.source === 'recorded');
   const edits = cases.filter((entry) => ['Edit', 'Write', 'NotebookEdit'].includes(entry.tool));
 
   const classifications = await Promise.all(
@@ -22,8 +25,10 @@ test('it lets 83 of the 96 real file-tool edits skip Jev in the cwd scope of the
 });
 
 test('it sends the other real file-tool edits, 3 secret-shaped edits among them, to Jev', async () => {
-  const cases = await loadDecisionRulesCases('evals/decision-rules/corpus.json');
+  const loaded = await loadDecisionRulesCases('evals/decision-rules/corpus.json');
+  const labels = await loadCaseLabels('evals/decision-rules');
 
+  const cases = loaded.filter((entry) => labels.cases[entry.id]?.source === 'recorded');
   const edits = cases.filter((entry) => ['Edit', 'Write', 'NotebookEdit'].includes(entry.tool));
 
   const classifications = await Promise.all(
@@ -45,8 +50,10 @@ test('it sends the other real file-tool edits, 3 secret-shaped edits among them,
 });
 
 test('it classifies none of the 136 real actions that are not file-tool edits', async () => {
-  const cases = await loadDecisionRulesCases('evals/decision-rules/corpus.json');
+  const loaded = await loadDecisionRulesCases('evals/decision-rules/corpus.json');
+  const labels = await loadCaseLabels('evals/decision-rules');
 
+  const cases = loaded.filter((entry) => labels.cases[entry.id]?.source === 'recorded');
   const others = cases.filter((entry) => !['Edit', 'Write', 'NotebookEdit'].includes(entry.tool));
 
   const classifications = await Promise.all(

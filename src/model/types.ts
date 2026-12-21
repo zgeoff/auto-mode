@@ -1,7 +1,13 @@
 import type { ClaudeRules, EvaluationOptions } from '../config/types.ts';
 import type { CheckoutFacts, CheckoutReader } from '../git/types.ts';
 import type { DecisionContext, Verdict } from '../request/types.ts';
-import type { DecisionRule, JudgeEvidence, MCPServerFact, RepositoryContext } from '../types.ts';
+import type {
+  DecisionRule,
+  JudgeEvidence,
+  MCPServerFact,
+  RepositoryContext,
+  WrittenFile,
+} from '../types.ts';
 
 export interface ModelOutcome {
   readonly verdict: Verdict | null;
@@ -16,6 +22,7 @@ export interface ModelOptions extends EvaluationOptions {
   readonly checkout?: CheckoutFacts | undefined;
   readonly readCheckout?: CheckoutReader | undefined;
   readonly exemptRules?: readonly string[] | undefined;
+  readonly writtenFiles?: readonly WrittenFile[] | undefined;
   readonly onTaskContext?: ((context: DecisionContext | undefined) => void) | undefined;
 }
 
@@ -39,6 +46,7 @@ export interface DecisionInput<Choice extends string = DecisionChoice> {
     readonly lastUserMessage: string | null;
     readonly repositoryContext?: RepositoryContext;
     readonly mcpServers?: readonly MCPServerFact[];
+    readonly writtenFiles?: readonly WrittenFile[];
     readonly taskContext?: DecisionContext;
     readonly action: {
       readonly tool: string;

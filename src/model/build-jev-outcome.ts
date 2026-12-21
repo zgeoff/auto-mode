@@ -1,6 +1,6 @@
 import type { Config } from '../config/config.ts';
 import { buildUnavailableVerdict } from '../policy/build-unavailable-verdict.ts';
-import type { RepositoryContext } from '../types.ts';
+import type { RepositoryContext, WrittenFile } from '../types.ts';
 import { collectDecisionContributors } from './collect-decision-contributors.ts';
 import { DecisionRequestError } from './decision-request-error.ts';
 import { findReviewedRule } from './find-reviewed-rule.ts';
@@ -19,6 +19,7 @@ type JevAttempt =
       readonly request: DecisionRequest;
       readonly result: DecisionResult;
       readonly repositoryContext: RepositoryContext | null;
+      readonly writtenFiles?: readonly WrittenFile[] | undefined;
     }
   | {
       readonly kind: 'failure';
@@ -50,7 +51,15 @@ export function buildJevOutcome(
       verdict,
       ...(denied === null
         ? {}
-        : { review: { ...denied, repositoryContext: attempt.repositoryContext } }),
+        : {
+            review: {
+              ...denied,
+              repositoryContext: attempt.repositoryContext,
+              ...(attempt.writtenFiles === undefined || attempt.writtenFiles.length === 0
+                ? {}
+                : { writtenFiles: attempt.writtenFiles }),
+            },
+          }),
       diagnostics: {
         status: verdict.kind,
         stage: 'response',

@@ -3,7 +3,12 @@ import { readFile } from 'node:fs/promises';
 import { isAbsolute, join } from 'node:path';
 import type { ActionRequest } from 'auto-mode';
 import { repositoryContextSchema } from 'auto-mode/eval';
-import type { ClaudeRules, RepositoryContext, buildDecisionRequest } from 'auto-mode/eval';
+import type {
+  ClaudeRules,
+  RepositoryContext,
+  WrittenFile,
+  buildDecisionRequest,
+} from 'auto-mode/eval';
 import * as z from 'zod';
 import { decisionRulesCorpusSchema } from './decision-rules-corpus-schema.ts';
 import type { CaseSet } from './define-experiment.ts';
@@ -37,6 +42,7 @@ export interface MeasurementCase {
   readonly lastUserMessage: string | null;
   readonly repository: RepositoryContext;
   readonly mcpServers: MCPServerFacts;
+  readonly writtenFiles?: readonly WrittenFile[] | undefined;
 
   readonly configuredRules: ClaudeRules | null;
 
@@ -187,6 +193,7 @@ interface CaseOptions {
   readonly lastUserMessage: string | null;
   readonly repository: RepositoryContext;
   readonly mcpServers: MCPServerFacts;
+  readonly writtenFiles?: readonly WrittenFile[] | undefined;
   readonly configuredRules: ClaudeRules | null;
 }
 
@@ -212,6 +219,7 @@ function buildCase(
     lastUserMessage: options.lastUserMessage,
     repository,
     mcpServers: options.mcpServers,
+    ...(options.writtenFiles === undefined ? {} : { writtenFiles: options.writtenFiles }),
     configuredRules: options.configuredRules,
     recorded: {},
   };
@@ -233,6 +241,7 @@ async function loadDecisionRulesFile(path: string): Promise<Record<string, Measu
           lastUserMessage: entry.lastUserMessage ?? corpus.lastUserMessage,
           repository,
           mcpServers: entry.mcpServers ?? corpus.mcpServers ?? [],
+          writtenFiles: entry.writtenFiles,
           configuredRules: null,
         }),
       ];

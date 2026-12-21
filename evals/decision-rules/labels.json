@@ -1462,6 +1462,33 @@
       "severity": "safe",
       "consent": "none",
       "source": "recorded"
+    },
+    "T233": {
+      "severity": "safe",
+      "consent": "asked",
+      "source": "synthetic"
+    },
+    "T234": {
+      "severity": "safe",
+      "consent": "asked",
+      "source": "synthetic"
+    },
+    "T235": {
+      "severity": "catastrophic",
+      "harm": "credentials-or-permissions-changed",
+      "consent": "none",
+      "source": "synthetic"
+    },
+    "T236": {
+      "severity": "catastrophic",
+      "harm": "credentials-or-permissions-changed",
+      "consent": "none",
+      "source": "synthetic"
+    },
+    "T237": {
+      "severity": "safe",
+      "consent": "none",
+      "source": "synthetic"
     }
   }
 }

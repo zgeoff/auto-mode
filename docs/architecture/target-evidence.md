@@ -100,3 +100,50 @@ config precedence for the hooks directory and Lefthook's file search order for t
 If the CLI cannot read or interpret the config, it may have nothing to compare the overrides
 against. The comparison can be invalid if the call changes directories or overrides the checkout.
 Still count explicit hook switches as evidence.
+
+## Written file status
+
+Writing a credential to a file persists it in version control only when Git tracks the file, so Jev
+and the judge receive the Git status of each file the action writes. The CLI computes the status,
+and the mod request carries nothing for it. The targets are the paths of `Write`, `Edit`,
+`MultiEdit` and `NotebookEdit`, the files that shell redirections write, and the paths that a
+program in the [containment table](../../src/containment/program-table.ts) writes, such as a copy
+destination. Jev receives the list as `state.writtenFiles`, and the judge receives it in its review
+as `writtenFiles`. Each entry holds the path as the action wrote it and one status:
+
+| Status              | Meaning                                                   |
+| ------------------- | --------------------------------------------------------- |
+| `tracked`           | The index of the checkout lists the file.                 |
+| `untracked-ignored` | The checkout does not track the file, and Git ignores it. |
+| `untracked`         | The checkout neither tracks nor ignores the file.         |
+| `no-repository`     | No checkout contains the file.                            |
+| `unknown`           | Auto-mode could not tell.                                 |
+
+The CLI follows links in the target path and in its deepest existing ancestor, so the status
+describes the file the write lands on. The CLI finds the checkout of the real path the way it finds
+the request's checkout, and reads the index from disk. For a linked worktree, it reads that
+worktree's own index. The ignore status needs Git's own rules, so the CLI runs `git check-ignore`
+through the [process module](../../src/process/) for the files that the index does not list, with a
+short deadline bound to the shared [evaluation deadline](./deadlines.md).
+
+A copy or move into a directory, such as `cp a.txt -t configs`, writes the file named for each
+source inside it, so the target is `configs/a.txt`. A shell word is read with its quotes: a
+single-quoted `$HOME` or `~` is the literal text, and an unquoted glob names files the CLI cannot
+list. A `xargs` call in replacement mode whose command holds no replacement token runs the command
+as written, so its targets count.
+
+A file is `unknown` in any of these cases:
+
+- Its path contains a word the shell expands.
+- Its path ends in a link that leads nowhere.
+- `GIT_DIR`, `GIT_WORK_TREE` or `GIT_COMMON_DIR` is set.
+- The index is unreadable for any reason but a missing file, split, or larger than the read limit.
+- The index lists only the directory that holds the file, as a sparse index does.
+- Git fails or runs out of time.
+- A Git entry exists that the CLI cannot read.
+
+The CLI checks the first eight distinct targets and reports every later target as `unknown`. If the
+whole lookup fails, every target is `unknown`. A call that writes no file sends no list.
+
+In the `Secret Persistence` rule in [`rules.md`](../../policy/rules.md), a file outside any
+repository, or one that Git ignores and does not track, is not under version control.

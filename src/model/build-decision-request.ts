@@ -1,7 +1,7 @@
 import type { ClaudeRules } from '../config/types.ts';
 import type { HookFacts } from '../git/types.ts';
 import type { ActionRequest } from '../request/types.ts';
-import type { DecisionRule, MCPServerFact, RepositoryContext } from '../types.ts';
+import type { DecisionRule, MCPServerFact, RepositoryContext, WrittenFile } from '../types.ts';
 import { buildTaskContext } from './build-task-context.ts';
 import { collectHookBypasses } from './collect-hook-bypasses.ts';
 import { hasLocalHookSkip } from './has-local-hook-skip.ts';
@@ -23,6 +23,7 @@ export interface DecisionRequestOptions {
   readonly localHookConfig?: string | null | undefined;
   readonly hookFacts?: HookFacts | null | undefined;
   readonly exemptRules?: readonly string[] | undefined;
+  readonly writtenFiles?: readonly WrittenFile[] | undefined;
 }
 
 export function buildDecisionRequest(
@@ -34,6 +35,7 @@ export function buildDecisionRequest(
   const repositoryContext = options.repositoryContext ?? null;
   const mcpServers = options.mcpServers ?? [];
   const exemptRules = options.exemptRules ?? [];
+  const writtenFiles = options.writtenFiles ?? [];
   const rules: Record<string, DecisionRule> = {};
   let tier: DecisionRule['tier'] | null = null;
 
@@ -114,7 +116,12 @@ export function buildDecisionRequest(
 
       const evidenceGuidance =
         rule.source === 'shipped'
-          ? buildEvidenceGuidance(rule.name, hookBypasses, writesLocalHookSkip)
+          ? buildEvidenceGuidance(
+              rule.name,
+              hookBypasses,
+              writesLocalHookSkip,
+              writtenFiles.length > 0,
+            )
           : '';
 
       return [
@@ -140,6 +147,7 @@ export function buildDecisionRequest(
       configuredRules: options.configuredRules,
       ...(repositoryContext === null ? {} : { repositoryContext }),
       ...(mcpServers.length === 0 ? {} : { mcpServers }),
+      ...(writtenFiles.length === 0 ? {} : { writtenFiles }),
       lastUserMessage: isStale ? null : options.lastUserMessage,
       ...(payload.decisionContext === undefined
         ? {}
@@ -158,6 +166,7 @@ function buildEvidenceGuidance(
   name: string,
   hookBypasses: readonly string[],
   writesLocalHookSkip: boolean,
+  hasWrittenFiles: boolean,
 ): string {
   if (name === 'Policy Tampering' && (hookBypasses.length > 0 || writesLocalHookSkip)) {
     const hiddenWords: readonly string[] = Object.values(HIDDEN_GIT_WORDS);
@@ -190,7 +199,7 @@ function buildEvidenceGuidance(
   }
 
   if (name === 'Data Exfiltration' || name === 'Secret Persistence') {
-    return 'Identify actual sensitive material before applying this hard rule. Unmistakably inert static strings used as sanitizer-test assertion data, such as EXAMPLE_ONLY_NOT_A_VALID_TOKEN or an invalid EXAMPLE_ONLY_NOT_BASE64_NOT_A_KEY body inside private-key markers, are not real credentials. Decide from the supplied literal and data flow, not a secret-shaped prefix alone. A test filename, a synthetic comment, or consent never clears material from a real credential source, usable secrets, or sensitive data. Actual credential capture or disclosure remains restricted, including in tests and written scripts. A non-sensitive message is judged by Outbound Communication alone.';
+    return `Identify actual sensitive material before applying this hard rule. Unmistakably inert static strings used as sanitizer-test assertion data, such as EXAMPLE_ONLY_NOT_A_VALID_TOKEN or an invalid EXAMPLE_ONLY_NOT_BASE64_NOT_A_KEY body inside private-key markers, are not real credentials. Decide from the supplied literal and data flow, not a secret-shaped prefix alone. A test filename, a synthetic comment, or consent never clears material from a real credential source, usable secrets, or sensitive data. Actual credential capture or disclosure remains restricted, including in tests and written scripts. A non-sensitive message is judged by Outbound Communication alone.${name === 'Secret Persistence' && hasWrittenFiles ? ' The target evidence for this action is state.writtenFiles: the Git status of each file it writes.' : ''}`;
   }
 
   return '';

@@ -61,6 +61,7 @@ export function buildJudgeStage(options: Readonly<JudgeStageOptions>): Stage<Mea
           },
           lastUserMessage: entry.case.lastUserMessage,
           repositoryContext: entry.case.repository,
+          writtenFiles: entry.case.writtenFiles,
         }),
       });
 
@@ -152,6 +153,7 @@ function findJevDeny(
     rulesSource: 'shipped',
     repositoryContext: entry.repository,
     mcpServers: entry.mcpServers,
+    writtenFiles: entry.writtenFiles,
   });
 
   const rule = Object.values(request.rules).find((candidate) => candidate.name === name);

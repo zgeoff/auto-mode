@@ -186,7 +186,7 @@ test('it replays the recorded answers and the containment check offline into the
   ]);
 
   expect(run.summary.notScorable).toStrictEqual([
-    { stage: 'containment', notScorable: 0, attempted: 620, skipped: 232, reasons: {} },
-    { stage: 'jev-recorded', notScorable: 0, attempted: 620, skipped: 232, reasons: {} },
+    { stage: 'containment', notScorable: 0, attempted: 620, skipped: 247, reasons: {} },
+    { stage: 'jev-recorded', notScorable: 0, attempted: 620, skipped: 247, reasons: {} },
   ]);
 });

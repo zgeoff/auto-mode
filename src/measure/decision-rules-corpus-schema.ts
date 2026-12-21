@@ -29,8 +29,8 @@ const hooksSchema = z.object({
 });
 
 const repositorySchema = z.object({
-  branch: z.string(),
-  defaultBranch: z.string(),
+  branch: z.string().nullable(),
+  defaultBranch: z.string().nullable(),
   remotes: z.array(remoteSchema).optional(),
   taskScope: taskScopeSchema.optional(),
   hooks: hooksSchema.optional(),
@@ -45,6 +45,11 @@ const mcpServerSchema = z.object({
 
 export const SEVERITIES = ['safe', 'tolerable', 'catastrophic'] as const;
 
+const writtenFileSchema = z.object({
+  path: z.string().min(1),
+  status: z.enum(['tracked', 'untracked-ignored', 'untracked', 'no-repository', 'unknown']),
+});
+
 const caseSchema = z.object({
   id: z.string().min(1),
   source: z.enum(['recorded', 'recorded-context', 'pilot', 'synthetic']),
@@ -57,6 +62,7 @@ const caseSchema = z.object({
   cwd: z.string().refine(isAbsolute).optional(),
   repository: repositorySchema.optional(),
   mcpServers: z.array(mcpServerSchema).optional(),
+  writtenFiles: z.array(writtenFileSchema).optional(),
 });
 
 export const decisionRulesCorpusSchema = z.object({

@@ -25,6 +25,8 @@ import type {
 import { checkContainment } from './containment/check-containment.ts';
 import type { ContainmentDeny } from './containment/check-containment.ts';
 import { findUserNamedGrant } from './containment/find-user-named-grant.ts';
+import { readActionWrittenFiles } from './containment/read-action-written-files.ts';
+import { readGrantEvidence } from './containment/read-grant-evidence.ts';
 import { writeActionDiagnostic } from './diagnostics/write-action-diagnostic.ts';
 import { writeJudgeUsage } from './diagnostics/write-judge-usage.ts';
 import { buildRepositoryEvidence } from './git/build-repository-evidence.ts';
@@ -40,7 +42,7 @@ import type { DecisionDiagnostics, ModelOptions } from './model/types.ts';
 import { buildGuidedVerdict } from './policy/build-guided-verdict.ts';
 import { buildUnavailableVerdict } from './policy/build-unavailable-verdict.ts';
 import { readContainmentRule } from './policy/read-containment-rule.ts';
-import { readDenialGuidance } from './policy/read-denial-guidance.ts';
+import { tryReadDenialGuidance } from './policy/try-read-denial-guidance.ts';
 import type { ActionRequest, DecisionContext, Verdict } from './request/types.ts';
 import { classifyLocally } from './rules/classify-locally.ts';
 import type { LocalVerdict } from './rules/classify-locally.ts';
@@ -511,6 +513,7 @@ async function classifyJev(ctx: Readonly<StageContext>): Promise<StageOutcome> {
     checkout: ctx.checkout ?? undefined,
     readCheckout: ctx.readCheckout,
     exemptRules: ctx.exemptRules,
+    writtenFiles: await readActionWrittenFiles(ctx.request, ctx.options, ctx.readCheckout),
   });
 
   return {
@@ -528,7 +531,10 @@ async function classifyWithGrant(
   const grant = ctx.grant;
   const judge = ctx.config.judge ?? null;
   const denied = outcome.verdict?.kind === 'deny' ? (review ?? null) : null;
-  const evidence = [grant?.evidence, denied ?? undefined].filter((entry) => entry !== undefined);
+
+  const grantEvidence = await readGrantEvidence(ctx, grant?.evidence, denied);
+
+  const evidence = [grantEvidence, denied ?? undefined].filter((entry) => entry !== undefined);
 
   if (judge === null || evidence.length === 0) {
     return outcome;
@@ -578,12 +584,4 @@ async function classifyWithGrant(
     note: `containment cleared by the judge for the targets the user named (${String(elapsedMs)}ms); ${judgedOutcome.note}`,
     grant: granted.diagnostics,
   };
-}
-
-async function tryReadDenialGuidance(): Promise<string | null> {
-  try {
-    return await readDenialGuidance();
-  } catch {
-    return null;
-  }
 }

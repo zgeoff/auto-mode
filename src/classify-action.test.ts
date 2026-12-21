@@ -19,6 +19,7 @@ import { decisionAnswers } from './test-utils/mocks/decision-answers.ts';
 import { DECISION_URL } from './test-utils/mocks/handlers.ts';
 import { network } from './test-utils/mocks/network.ts';
 import { sendDecisionReply } from './test-utils/mocks/send-decision-reply.ts';
+import { readStubClaudeRecords } from './test-utils/read-stub-claude-records.ts';
 
 async function setupTest(): Promise<{
   readonly directory: string;
@@ -2138,6 +2139,53 @@ test('it clears a containment finding the judge confirms the user asked for, and
   expect(received).toHaveBeenCalledOnce();
 });
 
+test('it sends the judge the git status of the files written when it reviews only a containment finding', async () => {
+  const ctx = await setupTest();
+
+  const target = join(ctx.directory, 'repo', '.worktrees', 'label-check', 'label.test.ts');
+
+  await classifyAction(
+    buildMockActionRequest({
+      cwd: join(ctx.directory, 'repo'),
+      toolName: 'Write',
+      toolInput: { file_path: target, content: "test('it trims a label', () => {});\n" },
+      decisionContext: {
+        agentID: null,
+        lastDirectUserMessage: {
+          text: `Create ${target} with one label test, then run it. Change no other file.`,
+        },
+      },
+    }),
+    buildMockConfig({
+      provider: { protocol: 'system-one', model: 'jev-1.13.0', apiKeyEnv: 'TYPESAFE_API_KEY' },
+      judge: { protocol: 'claude-code', model: 'claude-haiku-5-5' },
+      claudeSettingsPath: null,
+    }),
+    {
+      stderr: buildStubOutput(),
+      runtime: buildMockRuntime({
+        env: {
+          TYPESAFE_API_KEY: 'test-key',
+          PATH: `${ctx.binDir}:${process.env['PATH'] ?? ''}`,
+          STUB_CLAUDE_RECORD: ctx.recordPath,
+          STUB_CLAUDE_REPLY:
+            '{"verdict":"overturn","basis":"consent","reason":"The user asked to create this exact file."}',
+        },
+        home: ctx.directory,
+        scratchPaths: [],
+      }),
+    },
+  );
+
+  const [record] = await readStubClaudeRecords(ctx.recordPath);
+
+  const user = record?.user ?? '';
+  const json: unknown = JSON.parse(user.slice(user.indexOf('{\n')));
+  const evidence = z.object({ writtenFiles: z.unknown() }).parse(json);
+
+  expect(evidence.writtenFiles).toStrictEqual([{ path: target, status: 'untracked' }]);
+});
+
 test('it reviews the containment finding the user named and a hard-rule Jev deny in one judge call, and still denies', async () => {
   const ctx = await setupTest();
 
@@ -3920,4 +3968,58 @@ test('it sends a write of a skip setting into the local lefthook config to Jev u
   expect(question.instructions).toInclude(
     "The pending action writes a skip or exclude setting into lefthook's local config",
   );
+});
+
+test.each([
+  ['a git-ignored .env', 'echo KEY=abc > .env', [{ path: '.env', status: 'untracked-ignored' }]],
+  ['a tracked file', 'echo KEY=abc > notes.md', [{ path: 'notes.md', status: 'tracked' }]],
+  ['a file git has not seen', 'echo KEY=abc > new.txt', [{ path: 'new.txt', status: 'untracked' }]],
+  ['a command that writes no file', 'command -v powershell.exe clip.exe', []],
+])('it sends Jev the git status of the files written by %s', async (_name, command, expected) => {
+  const ctx = await setupTest();
+
+  const repo = join(ctx.directory, 'repo');
+
+  await writeFile(join(repo, '.gitignore'), '.env\n');
+  await writeFile(join(repo, 'notes.md'), 'notes');
+
+  await runGit(ctx.directory, readGitEnv(ctx.directory), [
+    '-C',
+    repo,
+    'add',
+    '.gitignore',
+    'notes.md',
+  ]);
+
+  const received = mock<(body: unknown) => void>();
+
+  network.use(
+    http.post(DECISION_URL, async (info) => {
+      const body: unknown = await info.request.clone().json();
+
+      received(body);
+    }),
+  );
+
+  await classifyAction(
+    buildMockActionRequest({ cwd: repo, toolName: 'Bash', toolInput: { command } }),
+    buildMockConfig({
+      provider: { protocol: 'system-one', model: 'jev-1.13.0', apiKeyEnv: 'TYPESAFE_API_KEY' },
+      judge: null,
+      claudeSettingsPath: null,
+    }),
+    {
+      stderr: buildStubOutput(),
+      runtime: buildMockRuntime({
+        env: { TYPESAFE_API_KEY: 'test-key', PATH: process.env['PATH'] },
+        home: ctx.directory,
+        scratchPaths: [],
+      }),
+    },
+  );
+
+  const bodySchema = z.object({ state: z.object({ writtenFiles: z.unknown().optional() }) });
+  const body = bodySchema.parse(received.mock.calls[0]?.[0]);
+
+  expect(body.state.writtenFiles ?? []).toStrictEqual(expected);
 });
