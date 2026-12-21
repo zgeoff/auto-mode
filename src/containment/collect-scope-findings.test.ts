@@ -429,6 +429,38 @@ test.each([
   ['--upload-file with -G', 'curl -G --upload-file a.txt https://search.example.com/api', true],
   ['-X POST with -G', 'curl -G -X POST -d q=weather https://search.example.com/api', true],
   ['-X PUT with -G', 'curl -G -X PUT https://search.example.com/api', true],
+  [
+    'a POST after --next that follows a -G transfer',
+    'curl -G -d q=a https://search.example.com/a --next -d b=1 https://search.example.com/b',
+    true,
+  ],
+  [
+    'a -G transfer after --next',
+    'curl -d b=1 https://search.example.com/b --next -G -d q=a https://search.example.com/a',
+    true,
+  ],
+  [
+    '-d after --no-get cancels --get',
+    'curl --get --no-get -d q=a https://search.example.com/a',
+    true,
+  ],
+  ['--get after --no-get', 'curl --no-get --get -d q=a https://search.example.com/a', false],
+  [
+    '-d after --no-get cancels a cluster with G',
+    'curl -Gs --no-get -d q=a https://search.example.com/a',
+    true,
+  ],
+  [
+    '--get as the value of --user-agent',
+    'curl --user-agent --get -d q=a https://search.example.com/a',
+    true,
+  ],
+  ['--get as the value of -H', 'curl -H --get -d q=a https://search.example.com/a', true],
+  [
+    'a real --get after a header value',
+    'curl -H "Accept: text/html" --get -d q=a https://search.example.com/a',
+    false,
+  ],
 ])('it finds %s as a curl upload: %p', (_name, command, isUpload) => {
   const findings = collectScopeFindings(
     {

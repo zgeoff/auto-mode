@@ -1,8 +1,11 @@
 import { collectShellCommands } from '../shell/collect-shell-commands.ts';
 import { collectShellScripts } from '../shell/collect-shell-scripts.ts';
 import { resolveShellPath } from '../shell/resolve-shell-path.ts';
+import { resolveShellWord } from '../shell/resolve-shell-word.ts';
+import { splitShellCommand } from '../shell/split-shell-command.ts';
 import type { WriteTarget } from '../types.ts';
 import { collectProgramTargets } from './collect-program-targets.ts';
+import { findFixedXargsCommand } from './find-fixed-xargs-command.ts';
 
 interface WriteAction {
   readonly tool: string;
@@ -51,21 +54,34 @@ function collectCommandTargets(
   home: string,
 ): WriteTarget[] {
   const entries = collectShellCommands(command, directory, home);
+  const segments = splitShellCommand(command).segments;
   const scripts = collectShellScripts(command);
 
   return entries.flatMap((entry, index) => {
-    const [name, ...args] = entry.words;
+    const fixed = findFixedXargsCommand(entry.words, segments[index]?.text ?? '');
+    const [name, ...args] = fixed === null ? entry.words : [fixed.name, ...fixed.args];
+    const rawArgs = fixed === null ? entry.rawWords.slice(1) : args;
 
-    const redirected = entry.writeTargets.map((target) =>
-      toWriteTarget(entry.directory, target, home),
+    const redirected = entry.writeTargets.map((target, at) =>
+      toWordTarget(
+        entry.directory,
+        { value: target, raw: entry.rawWriteTargets[at] ?? target },
+        home,
+      ),
     );
 
     const written =
       name === undefined || name === 'cd'
         ? []
-        : collectProgramTargets(name, args, { directory: entry.directory, home }).map((found) =>
-            toWriteTarget(found.directory, found.target, home),
-          );
+        : collectProgramTargets(name, args, { directory: entry.directory, home }).map((found) => {
+            const at = args.indexOf(found.target);
+
+            return toWordTarget(
+              found.directory,
+              { value: found.target, raw: rawArgs[at] ?? found.target },
+              home,
+            );
+          });
 
     const scripted = scripts
       .filter((script) => script.segment === index)
@@ -73,4 +89,12 @@ function collectCommandTargets(
 
     return [redirected, written, scripted].flat();
   });
+}
+
+function toWordTarget(
+  directory: string | null,
+  word: Readonly<{ value: string; raw: string }>,
+  home: string,
+): WriteTarget {
+  return { written: word.value, path: resolveShellWord(directory, word, home) };
 }

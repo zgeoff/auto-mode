@@ -126,11 +126,18 @@ reads the index of the linked worktree for a linked worktree. The ignore status 
 rules, so the CLI runs `git check-ignore` through the process module for the files that the index
 does not list, with a short deadline bound to the shared evaluation deadline.
 
+A copy or move into a directory, such as `cp a.txt -t configs`, writes the file named for each
+source inside it, so the target is `configs/a.txt`. A shell word is read with its quotes: a
+single-quoted `$HOME` or `~` is the literal text, and an unquoted glob names files the CLI cannot
+list. A `xargs` call in replacement mode whose command holds no replacement token runs the command
+as written, so its targets count.
+
 A file is `unknown` when its path contains a word the shell expands, when `GIT_DIR`, `GIT_WORK_TREE`
-or `GIT_COMMON_DIR` is set, when the index is unreadable, split or larger than the read limit, when
-Git fails or runs out of time, and when a Git entry exists that the CLI cannot read. The CLI checks
-the first eight distinct targets and reports every later target as `unknown`. If the whole lookup
-fails, every target is `unknown`. A call that writes no file sends no list.
+or `GIT_COMMON_DIR` is set, when the index is unreadable for any reason but a missing file, split or
+larger than the read limit, when the index lists only the directory that holds the file, as a sparse
+index does, when Git fails or runs out of time, and when a Git entry exists that the CLI cannot
+read. The CLI checks the first eight distinct targets and reports every later target as `unknown`.
+If the whole lookup fails, every target is `unknown`. A call that writes no file sends no list.
 
 The policy reads the status in the `Secret Persistence` rule: a file outside any repository, or one
 that Git ignores and does not track, is not under version control, and a file whose status is

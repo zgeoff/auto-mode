@@ -22,6 +22,14 @@ export function collectAppliedRules(
   program: Readonly<AppliedProgram>,
   start: Readonly<{ directory: string | null; home: string; call: readonly string[] }>,
 ): AppliedRule[] {
+  const separator = program.entry.separator;
+
+  if (separator !== undefined && program.words.includes(separator)) {
+    return splitAtSeparator(program.words, separator).flatMap((words) =>
+      collectAppliedRules({ ...program, words }, start),
+    );
+  }
+
   const call = splitProgramCall(program.entry, program.words, start.directory, start.home);
   const directory = call.directory;
 
@@ -39,6 +47,20 @@ export function collectAppliedRules(
   return (program.entry.writes ?? [])
     .filter((rule) => isRuleApplied(rule, call, start.call))
     .map((rule) => ({ rule, call, command: program.command, directory }));
+}
+
+function splitAtSeparator(words: readonly string[], separator: string): string[][] {
+  const groups: string[][] = [[]];
+
+  for (const word of words) {
+    if (word === separator) {
+      groups.push([]);
+    } else {
+      groups.at(-1)?.push(word);
+    }
+  }
+
+  return groups;
 }
 
 function isRuleApplied(

@@ -26,6 +26,7 @@ import { checkContainment } from './containment/check-containment.ts';
 import type { ContainmentDeny } from './containment/check-containment.ts';
 import { findUserNamedGrant } from './containment/find-user-named-grant.ts';
 import { readActionWrittenFiles } from './containment/read-action-written-files.ts';
+import { readGrantEvidence } from './containment/read-grant-evidence.ts';
 import { writeActionDiagnostic } from './diagnostics/write-action-diagnostic.ts';
 import { writeJudgeUsage } from './diagnostics/write-judge-usage.ts';
 import { buildRepositoryEvidence } from './git/build-repository-evidence.ts';
@@ -530,7 +531,10 @@ async function classifyWithGrant(
   const grant = ctx.grant;
   const judge = ctx.config.judge ?? null;
   const denied = outcome.verdict?.kind === 'deny' ? (review ?? null) : null;
-  const evidence = [grant?.evidence, denied ?? undefined].filter((entry) => entry !== undefined);
+
+  const grantEvidence = await readGrantEvidence(ctx, grant?.evidence, denied);
+
+  const evidence = [grantEvidence, denied ?? undefined].filter((entry) => entry !== undefined);
 
   if (judge === null || evidence.length === 0) {
     return outcome;

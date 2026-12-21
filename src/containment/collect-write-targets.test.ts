@@ -47,6 +47,59 @@ test.each([
     [{ written: 'out.txt', path: '/home/dev/src/app/out.txt' }],
   ],
   [
+    'a copy into a directory named by -t',
+    { tool: 'Bash', cwd: '/work', input: { command: 'cp sample.txt -t configs' } },
+    [{ written: 'configs/sample.txt', path: '/work/configs/sample.txt' }],
+  ],
+  [
+    'a move into a directory with a trailing slash',
+    { tool: 'Bash', cwd: '/work', input: { command: 'mv a.txt b.txt out/' } },
+    [
+      { written: 'out/a.txt', path: '/work/out/a.txt' },
+      { written: 'out/b.txt', path: '/work/out/b.txt' },
+      { written: 'a.txt', path: '/work/a.txt' },
+      { written: 'b.txt', path: '/work/b.txt' },
+    ],
+  ],
+  [
+    'a redirect to a single-quoted HOME path',
+    { tool: 'Bash', cwd: '/work', input: { command: "echo x > '$HOME/demo.txt'" } },
+    [{ written: '$HOME/demo.txt', path: '/work/$HOME/demo.txt' }],
+  ],
+  [
+    'a redirect to a double-quoted HOME path',
+    { tool: 'Bash', cwd: '/work', input: { command: 'echo x > "$HOME/demo.txt"' } },
+    [{ written: '$HOME/demo.txt', path: '/home/dev/demo.txt' }],
+  ],
+  [
+    'a redirect to a glob',
+    { tool: 'Bash', cwd: '/work', input: { command: 'echo x > *.env' } },
+    [{ written: '*.env', path: null }],
+  ],
+  [
+    'a copy destination that a glob names',
+    { tool: 'Bash', cwd: '/work', input: { command: 'cp a.txt *.env' } },
+    [{ written: '*.env', path: null }],
+  ],
+  [
+    'a copy that a fixed xargs command runs',
+    {
+      tool: 'Bash',
+      cwd: '/work',
+      input: { command: 'printf sample | xargs -I{} cp sample.txt /elsewhere/sample.txt' },
+    },
+    [{ written: '/elsewhere/sample.txt', path: '/elsewhere/sample.txt' }],
+  ],
+  [
+    'a copy that a xargs command with the token runs',
+    {
+      tool: 'Bash',
+      cwd: '/work',
+      input: { command: 'printf sample | xargs -I{} cp sample.txt /elsewhere/{}' },
+    },
+    [],
+  ],
+  [
     'a read-only command',
     {
       tool: 'Bash',

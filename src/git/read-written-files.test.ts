@@ -133,6 +133,42 @@ test('it reports a file in a new repository with no index as untracked', async (
   expect(files).toStrictEqual([{ path: '.env', status: 'untracked' }]);
 });
 
+test('it reports a file as unknown when the index cannot be read', async () => {
+  const ctx = await setupTest();
+
+  const notDirectory = join(ctx.directory, 'not-a-directory');
+
+  await writeFile(notDirectory, 'x');
+
+  const files = await ctx.read([{ written: 'a.txt', path: join(ctx.repository, 'a.txt') }], {
+    readCheckout: () =>
+      Promise.resolve({
+        worktree: ctx.repository,
+        gitDir: notDirectory,
+        commonDir: notDirectory,
+      }),
+  });
+
+  expect(files).toStrictEqual([{ path: 'a.txt', status: 'unknown' }]);
+});
+
+test('it reports a file under a sparse directory entry as unknown', async () => {
+  const ctx = await setupTest();
+
+  await mkdir(join(ctx.repository, 'docs'));
+  await writeFile(join(ctx.repository, 'docs', 'kept.md'), 'kept');
+
+  await ctx.git(ctx.repository, ['add', 'docs/kept.md']);
+  await ctx.git(ctx.repository, ['commit', '-q', '-m', 'add docs']);
+  await ctx.git(ctx.repository, ['sparse-checkout', 'set', '--cone', '--sparse-index', 'other']);
+
+  const files = await ctx.read([
+    { written: 'docs/brand-new.txt', path: join(ctx.repository, 'docs', 'brand-new.txt') },
+  ]);
+
+  expect(files).toStrictEqual([{ path: 'docs/brand-new.txt', status: 'unknown' }]);
+});
+
 test('it reports a file outside every checkout as no-repository', async () => {
   const ctx = await setupTest();
 

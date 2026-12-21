@@ -32,16 +32,20 @@ test('it lists the wanted paths that a version 2 index holds', () => {
   const ctx = setupTest();
   const index = ctx.buildIndex(2, ['a.txt', 'src/b.ts']);
 
-  expect(parseTrackedPaths(index, ['src/b.ts', 'c.txt'])).toStrictEqual(new Set(['src/b.ts']));
+  expect(parseTrackedPaths(index, ['src/b.ts', 'c.txt'])).toStrictEqual({
+    tracked: new Set(['src/b.ts']),
+    uncertain: new Set(),
+  });
 });
 
-test('it lists a path under a directory that a sparse index holds as one entry', () => {
+test('it holds a path under a directory that a sparse index holds as one entry uncertain', () => {
   const ctx = setupTest();
   const index = ctx.buildIndex(2, ['docs/']);
 
-  expect(parseTrackedPaths(index, ['docs/a.md', 'other/a.md'])).toStrictEqual(
-    new Set(['docs/a.md']),
-  );
+  expect(parseTrackedPaths(index, ['docs/a.md', 'other/a.md'])).toStrictEqual({
+    tracked: new Set(),
+    uncertain: new Set(['docs/a.md']),
+  });
 });
 
 test('it returns null for bytes that are too short', () => {

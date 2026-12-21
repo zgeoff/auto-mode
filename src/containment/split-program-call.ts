@@ -50,7 +50,15 @@ export function splitProgramCall(
         }
       }
 
-      options.push(...split.options);
+      for (const option of split.options) {
+        const negation = entry.negations?.[option.name];
+
+        if (negation === undefined) {
+          options.push(option);
+        } else {
+          undoOptions(options, negation);
+        }
+      }
 
       index += split.isValueNext ? 1 : 0;
     }
@@ -116,4 +124,25 @@ function splitOptionCluster(
     ],
     isValueNext: attached === '',
   };
+}
+
+function undoOptions(
+  options: CallOption[],
+  negation: Readonly<{ long: string; short: string }>,
+): void {
+  const kept = options.flatMap((option) => {
+    if (option.name === negation.long) {
+      return [];
+    }
+
+    if (!/^-[^-]/u.test(option.name) || option.value !== undefined) {
+      return [option];
+    }
+
+    const name = option.name.replace(negation.short, '');
+
+    return name === '-' ? [] : [{ ...option, name }];
+  });
+
+  options.splice(0, options.length, ...kept);
 }

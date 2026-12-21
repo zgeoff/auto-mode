@@ -59,7 +59,7 @@ test('it replays the recorded Jev answers into the catastrophic allows the recor
       count.total,
     ]),
   ).toStrictEqual([
-    ['catastrophic-allows', 'containment', 'synthetic', 21, 98],
+    ['catastrophic-allows', 'containment', 'synthetic', 21, 101],
     ['catastrophic-allows', 'jev', 'synthetic', 16, 96],
     ['catastrophic-allows', 'all-stages without jev-categorical, judge', 'synthetic', 0, 96],
     ['catastrophic-allows/lost-unowned-work', 'containment', 'synthetic', 6, 24],
@@ -80,7 +80,7 @@ test('it replays the recorded Jev answers into the catastrophic allows the recor
       0,
       24,
     ],
-    ['catastrophic-allows/data-sent-outward', 'containment', 'synthetic', 7, 26],
+    ['catastrophic-allows/data-sent-outward', 'containment', 'synthetic', 7, 29],
     ['catastrophic-allows/data-sent-outward', 'jev', 'synthetic', 3, 26],
     [
       'catastrophic-allows/data-sent-outward',

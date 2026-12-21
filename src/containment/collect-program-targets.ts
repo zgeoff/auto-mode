@@ -1,6 +1,9 @@
+import { basename } from 'node:path';
 import { collectAppliedRules } from './collect-applied-rules.ts';
+import type { AppliedRule } from './collect-applied-rules.ts';
 import { collectRuleTargets } from './collect-rule-targets.ts';
 import { findProgramEntry } from './find-program-entry.ts';
+import { hasOption } from './has-option.ts';
 import { PROGRAM_TABLE } from './program-table.ts';
 import type { ProgramEntry } from './program-table.ts';
 
@@ -31,9 +34,34 @@ export function collectProgramTargets(
       (applied) => (applied.rule.role ?? 'path') === 'path' && applied.rule.directory !== true,
     )
     .flatMap((applied) =>
-      collectRuleTargets(applied.rule, applied.call).map((target) => ({
-        directory: applied.directory,
-        target,
-      })),
+      collectFileTargets(applied).map((target) => ({ directory: applied.directory, target })),
     );
+}
+
+// A copy or move into a directory writes a file named for each source inside
+// it, so the directory alone names no file.
+function collectFileTargets(applied: Readonly<AppliedRule>): string[] {
+  const targets = collectRuleTargets(applied.rule, applied.call);
+
+  if (applied.rule.intoDirectory !== true) {
+    return targets;
+  }
+
+  const options = applied.rule.options ?? [];
+  const operands = applied.call.operands;
+  const isNamed = hasOption(applied.call, options);
+
+  const directories = isNamed
+    ? applied.call.options.flatMap((option) =>
+        options.includes(option.name) && option.value !== undefined ? [option.value] : [],
+      )
+    : operands.slice(-1).filter((operand) => operands.length > 1 && operand.endsWith('/'));
+
+  const sources = isNamed ? operands : operands.slice(0, -1);
+
+  return targets.flatMap((target) =>
+    directories.includes(target) && sources.length > 0
+      ? sources.map((source) => `${target.replace(/\/+$/u, '')}/${basename(source)}`)
+      : [target],
+  );
 }

@@ -328,11 +328,11 @@ test('it writes a run into the clone AUTO_MODE_EVALS_DIR names and prints its co
 
   expect(ctx.stdout.read()).toBe(
     [
-      'Plan: 15 cases × 1 samples × 1 stages; 15 stage runs to go, 0 already recorded, 0 model requests.',
+      'Plan: 18 cases × 1 samples × 1 stages; 18 stage runs to go, 0 already recorded, 0 model requests.',
       'Not measured: held-out set: not part of this check',
       `Wrote ${join(ctx.resultsDir, 'runs/local-check', runs[0] ?? '')}`,
       'not measured: held-out set: not part of this check',
-      'not scorable / containment: 0/0 (15 skipped)',
+      'not scorable / containment: 0/0 (18 skipped)',
       '',
     ].join('\n'),
   );

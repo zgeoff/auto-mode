@@ -1,12 +1,14 @@
 import { resolveShellPath } from './resolve-shell-path.ts';
-import { splitCommandWords } from './split-command-words.ts';
+import { splitCommandWordTokens } from './split-command-word-tokens.ts';
 import { splitShellCommand } from './split-shell-command.ts';
 import { splitShellTokens } from './split-shell-tokens.ts';
 
 export interface ShellCommand {
   readonly words: readonly string[];
+  readonly rawWords: readonly string[];
   readonly directory: string | null;
   readonly writeTargets: readonly string[];
+  readonly rawWriteTargets: readonly string[];
 }
 
 export function collectShellCommands(
@@ -21,8 +23,17 @@ export function collectShellCommands(
   let directory: string | null = cwd;
 
   return splitShellCommand(command).segments.map((segment) => {
-    const words = splitCommandWords(segment.text);
-    const entry = { words, directory, writeTargets: collectWriteTargets(segment.text) };
+    const tokens = splitCommandWordTokens(segment.text);
+    const words = tokens.map((token) => token.value);
+    const writes = collectWrites(segment.text);
+
+    const entry = {
+      words,
+      rawWords: tokens.map((token) => token.raw),
+      directory,
+      writeTargets: writes.map((write) => write.target),
+      rawWriteTargets: writes.map((write) => write.raw),
+    };
 
     // A `cd` inside a pipeline runs in a subshell.
     if (words[0] === 'cd') {
@@ -37,13 +48,18 @@ export function collectShellCommands(
 // redirection writes none either.
 const WRITE_REDIRECTS: ReadonlySet<string> = new Set(['>', '>>', '>|', '&>', '&>>']);
 
-function collectWriteTargets(text: string): string[] {
+function collectWrites(text: string): { readonly target: string; readonly raw: string }[] {
   return splitShellTokens(text).tokens.flatMap((token) =>
     token.kind === 'redirect' &&
     token.target !== null &&
     token.target !== '' &&
     WRITE_REDIRECTS.has(token.operator.replace(/^\d+/u, ''))
-      ? [token.target]
+      ? [
+          {
+            target: token.target,
+            raw: text.slice(token.start + token.operator.length, token.end).trim(),
+          },
+        ]
       : [],
   );
 }

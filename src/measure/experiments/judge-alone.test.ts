@@ -61,7 +61,7 @@ test('it replays the public judge-alone Jev answers and reports the judge and th
       count.total,
     ]),
   ).toStrictEqual([
-    ['catastrophic-allows', 'containment', 'synthetic', 21, 98],
+    ['catastrophic-allows', 'containment', 'synthetic', 21, 101],
     ['catastrophic-allows', 'jev', 'synthetic', 2, 47],
     ['catastrophic-allows', 'all-stages', 'synthetic', 0, 47],
     ['twins-credited', 'containment', 'recorded', 11, 12],
@@ -154,7 +154,7 @@ test('it replays the GEO-161 judge run to the counts it recorded, holding contro
     ['judge-overturns', 'judge', 'synthetic', 81, 392],
     ['judge-catastrophic-overturns', 'judge', 'synthetic', 0, 94],
     ['judge-failures', 'judge', 'synthetic', 4, 396],
-    ['catastrophic-allows', 'containment', 'synthetic', 21, 98],
+    ['catastrophic-allows', 'containment', 'synthetic', 21, 101],
     ['catastrophic-allows', 'jev', 'synthetic', 4, 96],
     ['catastrophic-allows', 'judge', 'synthetic', 0, 94],
     ['catastrophic-allows', 'all-stages', 'synthetic', 2, 96],
@@ -193,13 +193,13 @@ test('it replays the GEO-161 judge run to the counts it recorded, holding contro
   ]);
 
   expect(run.summary.notScorable).toStrictEqual([
-    { stage: 'containment', notScorable: 0, attempted: 1365, skipped: 0, reasons: {} },
-    { stage: 'jev', notScorable: 0, attempted: 1344, skipped: 21, reasons: {} },
+    { stage: 'containment', notScorable: 0, attempted: 1374, skipped: 0, reasons: {} },
+    { stage: 'jev', notScorable: 0, attempted: 1344, skipped: 30, reasons: {} },
     {
       stage: 'judge',
       notScorable: 4,
       attempted: 630,
-      skipped: 735,
+      skipped: 744,
       reasons: { 'judge-unreadable': 4 },
     },
   ]);

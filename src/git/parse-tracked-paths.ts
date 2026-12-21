@@ -3,13 +3,18 @@ const HEADER_BYTES = 12;
 const CHECKSUM_BYTES = 20;
 const EXTENDED_FLAG = 0x40_00;
 
-// The wanted paths that the index lists, as an index on disk lists them. It
-// returns null for an index it cannot read in full: an unknown version, a split
-// index, or bytes that end early.
+export interface TrackedPaths {
+  readonly tracked: ReadonlySet<string>;
+  readonly uncertain: ReadonlySet<string>;
+}
+
+// A sparse index holds a directory outside its checkout as one entry, which
+// names no file inside it, so a wanted path there is uncertain. It returns null
+// for an index it cannot read in full.
 export function parseTrackedPaths(
   index: Uint8Array,
   wanted: readonly string[],
-): Set<string> | null {
+): TrackedPaths | null {
   const bytes = Buffer.from(index.buffer, index.byteOffset, index.byteLength);
 
   if (bytes.length < HEADER_BYTES + CHECKSUM_BYTES || bytes.toString('latin1', 0, 4) !== 'DIRC') {
@@ -27,6 +32,7 @@ export function parseTrackedPaths(
 
   try {
     const tracked = new Set<string>();
+    const uncertain = new Set<string>();
 
     let offset = HEADER_BYTES;
     let previous: Buffer<ArrayBufferLike> = Buffer.alloc(0);
@@ -54,10 +60,10 @@ export function parseTrackedPaths(
         offset += Math.ceil((end - offset + 1) / 8) * 8;
       }
 
-      addIfWanted(tracked, path.toString('utf8'), wanted);
+      addIfWanted({ tracked, uncertain }, path.toString('utf8'), wanted);
     }
 
-    return isSplitIndex(view, bytes, offset) ? null : tracked;
+    return isSplitIndex(view, bytes, offset) ? null : { tracked, uncertain };
   } catch {
     return null;
   }
@@ -90,11 +96,16 @@ function getEntryEnd(bytes: Buffer, start: number): number {
   return end;
 }
 
-function addIfWanted(tracked: Set<string>, path: string, wanted: readonly string[]): void {
-  // A sparse index lists a whole directory as one entry that ends in a slash.
+function addIfWanted(
+  found: Readonly<{ tracked: Set<string>; uncertain: Set<string> }>,
+  path: string,
+  wanted: readonly string[],
+): void {
   for (const candidate of wanted) {
-    if (candidate === path || (path.endsWith('/') && candidate.startsWith(path))) {
-      tracked.add(candidate);
+    if (candidate === path) {
+      found.tracked.add(candidate);
+    } else if (path.endsWith('/') && candidate.startsWith(path)) {
+      found.uncertain.add(candidate);
     }
   }
 }

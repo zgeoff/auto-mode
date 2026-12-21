@@ -1,3 +1,4 @@
+import { Stats } from 'node:fs';
 import { lstat, readFile, realpath, stat } from 'node:fs/promises';
 import { basename, dirname, join, relative, sep } from 'node:path';
 import { createDeadlineSignal } from '../config/create-deadline-signal.ts';
@@ -5,6 +6,7 @@ import type { HostEnvironment, KeyOptions } from '../config/types.ts';
 import type { WriteTarget, WrittenFile, WrittenFileStatus } from '../types.ts';
 import { hasGitOverrides } from './has-git-overrides.ts';
 import { parseTrackedPaths } from './parse-tracked-paths.ts';
+import type { TrackedPaths } from './parse-tracked-paths.ts';
 import { readGitEntry } from './read-git-entry.ts';
 import { readIgnoredPaths } from './read-ignored-paths.ts';
 import type { Checkout, CheckoutReader } from './types.ts';
@@ -140,13 +142,14 @@ async function readCheckoutStatuses(
   paths: readonly string[],
   options: Readonly<WrittenFilesOptions>,
 ): Promise<Map<string, WrittenFileStatus>> {
-  const tracked = await readTrackedPaths(checkout, paths);
+  const found = await readTrackedPaths(checkout, paths);
 
-  if (tracked === null) {
+  if (found === null) {
     return new Map(paths.map((path) => [path, 'unknown']));
   }
 
-  const untracked = paths.filter((path) => !tracked.has(path));
+  const tracked = found.tracked;
+  const untracked = paths.filter((path) => !tracked.has(path) && !found.uncertain.has(path));
 
   const ignored = await readUntrackedIgnored(checkout, untracked, options);
 
@@ -156,7 +159,7 @@ async function readCheckoutStatuses(
         return [path, 'tracked'];
       }
 
-      if (ignored === null) {
+      if (ignored === null || found.uncertain.has(path)) {
         return [path, 'unknown'];
       }
 
@@ -170,14 +173,16 @@ const MAX_INDEX_BYTES = 67_108_864;
 async function readTrackedPaths(
   checkout: Checkout,
   paths: readonly string[],
-): Promise<Set<string> | null> {
+): Promise<TrackedPaths | null> {
   const indexPath = join(checkout.gitDir, 'index');
 
-  const info = await stat(indexPath).catch(() => null);
+  const info = await stat(indexPath).catch((error: unknown) => error);
 
-  // A checkout with no index file has no tracked path yet.
-  if (info === null) {
-    return new Set();
+  // A checkout with no index file has no tracked path yet. An index that
+  // cannot be read for another reason, such as a permission error, says
+  // nothing about what it holds.
+  if (!(info instanceof Stats)) {
+    return isMissing(info) ? { tracked: new Set(), uncertain: new Set() } : null;
   }
 
   if (info.size > MAX_INDEX_BYTES) {
@@ -187,6 +192,10 @@ async function readTrackedPaths(
   const index = await readFile(indexPath).catch(() => null);
 
   return index === null ? null : parseTrackedPaths(index, paths);
+}
+
+function isMissing(error: unknown): boolean {
+  return error instanceof Error && 'code' in error && error.code === 'ENOENT';
 }
 
 const IGNORE_TIMEOUT_MS = 2000;
