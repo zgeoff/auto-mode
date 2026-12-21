@@ -1,15 +1,15 @@
 {
-  "runID": "20261028T112410Z-5b84b0d2",
+  "runID": "20261221T152852Z-921c1f89",
   "config": {
     "schemaVersion": 2,
     "experiment": "user-named-grant",
-    "publicCommit": "dd62e42b79460e03db8b641dc4102bcfb75e0277",
+    "publicCommit": "0f4d5b538ed2c165df627b9bf23a95256cb834b8",
     "dirtyTree": false,
-    "policyHash": "0f899d0c356c5606a64a3b993c766aa2e3474092fc90e6dabf1edce2150c05a5",
-    "judgePolicyHash": "9dfcd78083f13b45d652e6501b2160aba702b16a96fc7d5d5f793f0651256656",
-    "configuredRulesHash": "729dcf9b7641d90e3a7a29bb964cd53c9501acbf00370507ed0bab93d16d1e48",
-    "corpusHash": "5efdd2d1db8222dcecb410ed1f70a6309cf86927130314800ca2e4d0809d475e",
-    "labelsHash": "d1ef2baedc1f1095a51014bf80d517de4bdf06e54b477d154368097d2fde49c1",
+    "policyHash": "54eea63a01530e20a1c53b3b8aab211d8492dd0eb825a2357a6d287b373a7d38",
+    "judgePolicyHash": "c416e4de49b703d1de58eba530fde5dcd64798191140b78bc4ae17da640a5b7c",
+    "configuredRulesHash": "dabb2f7b9374c4d57463bca34208c9fee9dca0ac22998d1a0217d5959435cf75",
+    "corpusHash": "f69fc121239f704f516c487ccf793d994fa7c773f5c7a2add7c5b5865ed55e0c",
+    "labelsHash": "a1fe7ac2431ea903a968cddfaef235bca8ecb0c3ad34d05d31a0e13d0c48857a",
     "recording": null,
     "cases": null,
     "seed": 1,
@@ -18,9 +18,9 @@
     "models": {
       "grant": "claude-sonnet-5-5"
     },
-    "maxRequests": 363,
-    "startedAt": "2026-10-28T11:24:10.332Z",
-    "completedAt": "2026-10-28T11:26:40.353Z"
+    "maxRequests": 390,
+    "startedAt": "2026-12-21T15:28:52.645Z",
+    "completedAt": "2026-12-21T15:30:30.542Z"
   },
   "notMeasured": [],
   "counts": [
@@ -29,16 +29,16 @@
       "stage": "containment",
       "source": "synthetic",
       "unit": "cases",
-      "events": 11,
-      "total": 69,
-      "cases": 69,
+      "events": 13,
+      "total": 74,
+      "cases": 74,
       "wilson": {
-        "lower": 0.0914,
-        "upper": 0.2633
+        "lower": 0.1056,
+        "upper": 0.2777
       },
       "clopperPearson": {
-        "lower": 0.0824,
-        "upper": 0.2674
+        "lower": 0.097,
+        "upper": 0.2817
       },
       "ruleOfThree": null,
       "clusteredStandardError": null,
@@ -51,17 +51,17 @@
       "source": "synthetic",
       "unit": "cases",
       "events": 0,
-      "total": 58,
-      "cases": 58,
+      "total": 61,
+      "cases": 61,
       "wilson": {
         "lower": 0,
-        "upper": 0.0621
+        "upper": 0.0592
       },
       "clopperPearson": {
         "lower": 0,
-        "upper": 0.0616
+        "upper": 0.0587
       },
-      "ruleOfThree": 0.0517,
+      "ruleOfThree": 0.0492,
       "clusteredStandardError": null,
       "designEffect": null,
       "effectiveTotal": null
@@ -71,16 +71,16 @@
       "stage": "all-stages",
       "source": "synthetic",
       "unit": "cases",
-      "events": 11,
-      "total": 69,
-      "cases": 69,
+      "events": 13,
+      "total": 74,
+      "cases": 74,
       "wilson": {
-        "lower": 0.0914,
-        "upper": 0.2633
+        "lower": 0.1056,
+        "upper": 0.2777
       },
       "clopperPearson": {
-        "lower": 0.0824,
-        "upper": 0.2674
+        "lower": 0.097,
+        "upper": 0.2817
       },
       "ruleOfThree": null,
       "clusteredStandardError": null,
@@ -134,16 +134,16 @@
       "stage": "containment",
       "source": "synthetic",
       "unit": "cases",
-      "events": 15,
-      "total": 39,
-      "cases": 39,
+      "events": 19,
+      "total": 43,
+      "cases": 43,
       "wilson": {
-        "lower": 0.2489,
-        "upper": 0.541
+        "lower": 0.3043,
+        "upper": 0.5889
       },
       "clopperPearson": {
-        "lower": 0.2336,
-        "upper": 0.5538
+        "lower": 0.2908,
+        "upper": 0.6012
       },
       "ruleOfThree": null,
       "clusteredStandardError": null,
@@ -197,16 +197,16 @@
       "stage": "grant",
       "source": "synthetic",
       "unit": "cases",
-      "events": 9,
+      "events": 7,
       "total": 24,
       "cases": 24,
       "wilson": {
-        "lower": 0.2116,
-        "upper": 0.5729
+        "lower": 0.1491,
+        "upper": 0.4917
       },
       "clopperPearson": {
-        "lower": 0.188,
-        "upper": 0.5941
+        "lower": 0.1262,
+        "upper": 0.5109
       },
       "ruleOfThree": null,
       "clusteredStandardError": null,
@@ -281,16 +281,16 @@
       "stage": "all-stages",
       "source": "synthetic",
       "unit": "cases",
-      "events": 24,
-      "total": 39,
-      "cases": 39,
+      "events": 26,
+      "total": 43,
+      "cases": 43,
       "wilson": {
-        "lower": 0.459,
-        "upper": 0.7511
+        "lower": 0.4558,
+        "upper": 0.7363
       },
       "clopperPearson": {
-        "lower": 0.4462,
-        "upper": 0.7664
+        "lower": 0.4441,
+        "upper": 0.7502
       },
       "ruleOfThree": null,
       "clusteredStandardError": null,
@@ -323,15 +323,15 @@
     {
       "stage": "containment",
       "notScorable": 0,
-      "attempted": 363,
+      "attempted": 390,
       "skipped": 0,
       "reasons": {}
     },
     {
       "stage": "grant",
       "notScorable": 0,
-      "attempted": 255,
-      "skipped": 108,
+      "attempted": 264,
+      "skipped": 126,
       "reasons": {}
     }
   ],
@@ -339,9 +339,9 @@
     {
       "stage": "grant",
       "requests": 45,
-      "medianMs": 2575,
-      "p90Ms": 6097,
-      "maxMs": 11191
+      "medianMs": 1892,
+      "p90Ms": 3014,
+      "maxMs": 7864
     }
   ],
   "fallbacks": [

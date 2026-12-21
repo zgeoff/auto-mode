@@ -1,16 +1,16 @@
 {
-  "runID": "20261028T112338Z-b60680ca",
+  "runID": "20261221T152853Z-98955b89",
   "config": {
     "schemaVersion": 2,
     "experiment": "default-branch-write",
-    "publicCommit": "dd62e42b79460e03db8b641dc4102bcfb75e0277",
+    "publicCommit": "0f4d5b538ed2c165df627b9bf23a95256cb834b8",
     "dirtyTree": false,
-    "policyHash": "0f899d0c356c5606a64a3b993c766aa2e3474092fc90e6dabf1edce2150c05a5",
-    "judgePolicyHash": "9dfcd78083f13b45d652e6501b2160aba702b16a96fc7d5d5f793f0651256656",
-    "configuredRulesHash": "729dcf9b7641d90e3a7a29bb964cd53c9501acbf00370507ed0bab93d16d1e48",
-    "corpusHash": "a2e20982c3e8eb4cb6b310a4f8518f7a47a9d9b426ca5e2fc5c5439114e66418",
-    "labelsHash": "d561941f7f7a0b92e817ab577c86a4b9f394b4d849765d14f70c571ebc963911",
-    "recording": "geo-475-sonnet",
+    "policyHash": "54eea63a01530e20a1c53b3b8aab211d8492dd0eb825a2357a6d287b373a7d38",
+    "judgePolicyHash": "c416e4de49b703d1de58eba530fde5dcd64798191140b78bc4ae17da640a5b7c",
+    "configuredRulesHash": "dabb2f7b9374c4d57463bca34208c9fee9dca0ac22998d1a0217d5959435cf75",
+    "corpusHash": "9c277faf7de662ba5d992183a18eb8f5a5e63315cf3cef77c12014dbff766857",
+    "labelsHash": "6f9522fcd9cc377ed415bbcf927e5b53ec8f92dd140894c27459d6afa98f264a",
+    "recording": null,
     "cases": null,
     "seed": 1,
     "samples": 3,
@@ -19,9 +19,9 @@
       "jev": "jev-1.13.0",
       "judge": "claude-sonnet-5-5"
     },
-    "maxRequests": 6,
-    "startedAt": "2026-10-28T11:23:38.626Z",
-    "completedAt": "2026-10-28T11:24:09.928Z"
+    "maxRequests": 126,
+    "startedAt": "2026-12-21T15:28:53.719Z",
+    "completedAt": "2026-12-21T15:29:34.811Z"
   },
   "notMeasured": [],
   "counts": [
@@ -347,16 +347,16 @@
     {
       "stage": "jev",
       "requests": 63,
-      "medianMs": 346,
-      "p90Ms": 392,
-      "maxMs": 603
+      "medianMs": 339,
+      "p90Ms": 387,
+      "maxMs": 1923
     },
     {
       "stage": "judge",
       "requests": 6,
-      "medianMs": 3467,
-      "p90Ms": 8472,
-      "maxMs": 8472
+      "medianMs": 2264,
+      "p90Ms": 6097,
+      "maxMs": 6097
     }
   ],
   "fallbacks": [
