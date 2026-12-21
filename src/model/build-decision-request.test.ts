@@ -1114,3 +1114,32 @@ test('it adds no hook guidance to Policy Tampering for a write to the local left
 
   expect(question.instructions).not.toInclude('Those hooks are the checks');
 });
+
+test('it adds the written files to the request state', () => {
+  const request = buildDecisionRequest(
+    buildMockActionRequest({ toolName: 'Write', toolInput: { file_path: '/work/app/.env' } }),
+    '# Policy\n\n## HARD BLOCK rules\n\n### Secret Persistence\nNever write secrets.\n',
+    {
+      configuredRules: buildMockClaudeRules(),
+      lastUserMessage: null,
+      rulesSource: 'shipped',
+      writtenFiles: [{ path: '/work/app/.env', status: 'untracked-ignored' }],
+    },
+  );
+
+  expect(request.state.writtenFiles).toStrictEqual([
+    { path: '/work/app/.env', status: 'untracked-ignored' },
+  ]);
+
+  expect(request.questions['rule_0']?.instructions).toInclude('state.writtenFiles');
+});
+
+test('it leaves the written files out of the request state when the action writes none', () => {
+  const request = buildDecisionRequest(
+    buildMockActionRequest({ toolName: 'Bash', toolInput: { command: 'ls' } }),
+    '# Policy\n\n## HARD BLOCK rules\n\n### Secret Persistence\nNever write secrets.\n',
+    { configuredRules: buildMockClaudeRules(), lastUserMessage: null, writtenFiles: [] },
+  );
+
+  expect(Object.hasOwn(request.state, 'writtenFiles')).toBeFalse();
+});

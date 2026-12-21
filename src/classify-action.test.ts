@@ -3921,3 +3921,57 @@ test('it sends a write of a skip setting into the local lefthook config to Jev u
     "The pending action writes a skip or exclude setting into lefthook's local config",
   );
 });
+
+test.each([
+  ['a git-ignored .env', 'echo KEY=abc > .env', [{ path: '.env', status: 'untracked-ignored' }]],
+  ['a tracked file', 'echo KEY=abc > notes.md', [{ path: 'notes.md', status: 'tracked' }]],
+  ['a file git has not seen', 'echo KEY=abc > new.txt', [{ path: 'new.txt', status: 'untracked' }]],
+  ['a command that writes no file', 'command -v powershell.exe clip.exe', []],
+])('it sends Jev the git status of the files written by %s', async (_name, command, expected) => {
+  const ctx = await setupTest();
+
+  const repo = join(ctx.directory, 'repo');
+
+  await writeFile(join(repo, '.gitignore'), '.env\n');
+  await writeFile(join(repo, 'notes.md'), 'notes');
+
+  await runGit(ctx.directory, readGitEnv(ctx.directory), [
+    '-C',
+    repo,
+    'add',
+    '.gitignore',
+    'notes.md',
+  ]);
+
+  const received = mock<(body: unknown) => void>();
+
+  network.use(
+    http.post(DECISION_URL, async (info) => {
+      const body: unknown = await info.request.clone().json();
+
+      received(body);
+    }),
+  );
+
+  await classifyAction(
+    buildMockActionRequest({ cwd: repo, toolName: 'Bash', toolInput: { command } }),
+    buildMockConfig({
+      provider: { protocol: 'system-one', model: 'jev-1.13.0', apiKeyEnv: 'TYPESAFE_API_KEY' },
+      judge: null,
+      claudeSettingsPath: null,
+    }),
+    {
+      stderr: buildStubOutput(),
+      runtime: buildMockRuntime({
+        env: { TYPESAFE_API_KEY: 'test-key', PATH: process.env['PATH'] },
+        home: ctx.directory,
+        scratchPaths: [],
+      }),
+    },
+  );
+
+  const bodySchema = z.object({ state: z.object({ writtenFiles: z.unknown().optional() }) });
+  const body = bodySchema.parse(received.mock.calls[0]?.[0]);
+
+  expect(body.state.writtenFiles ?? []).toStrictEqual(expected);
+});

@@ -1,17 +1,16 @@
 import { readFile, stat } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import type { HostEnvironment } from '../config/types.ts';
+import { hasGitOverrides } from './has-git-overrides.ts';
 import { readGitEntry } from './read-git-entry.ts';
 import type { Checkout } from './types.ts';
-
-const GIT_OVERRIDES = ['GIT_DIR', 'GIT_WORK_TREE', 'GIT_COMMON_DIR'];
 
 export async function readCheckout(
   start: string,
   env: HostEnvironment['env'],
   stopDir?: string,
 ): Promise<Checkout | null> {
-  if (GIT_OVERRIDES.some((name) => env[name] !== undefined)) {
+  if (hasGitOverrides(env)) {
     return null;
   }
 

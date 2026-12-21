@@ -100,3 +100,38 @@ config precedence for the hooks directory and Lefthook's file search order for t
 If the CLI cannot read or interpret the config, it may have nothing to compare the overrides
 against. The comparison can be invalid if the call changes directories or overrides the checkout.
 Still count explicit hook switches as evidence.
+
+## Written file status
+
+Whether Git tracks a file decides whether writing a credential to it persists the credential in
+version control, so Jev and the judge receive the Git status of each file the action writes. The CLI
+computes it, and the mod request carries nothing for it. The targets are the paths of `Write`,
+`Edit`, `MultiEdit` and `NotebookEdit`, the files that shell redirections write, and the paths that
+a program in the containment table writes, such as a copy destination. Jev receives the list as
+`state.writtenFiles`, and the judge receives it in its review as `writtenFiles`. Each entry holds
+the path as the action wrote it and one status:
+
+| Status              | Meaning                                                   |
+| ------------------- | --------------------------------------------------------- |
+| `tracked`           | The index of the checkout lists the file.                 |
+| `untracked-ignored` | The checkout does not track the file, and Git ignores it. |
+| `untracked`         | The checkout neither tracks nor ignores the file.         |
+| `no-repository`     | No checkout contains the file.                            |
+| `unknown`           | Auto-mode could not tell.                                 |
+
+The CLI follows links in the target path and in its deepest existing ancestor, so the status
+describes the file the write lands on. A link that leads nowhere has no status. The CLI finds the
+checkout of the real path the way it finds the request's checkout, and reads the index from disk. It
+reads the index of the linked worktree for a linked worktree. The ignore status needs Git's own
+rules, so the CLI runs `git check-ignore` through the process module for the files that the index
+does not list, with a short deadline bound to the shared evaluation deadline.
+
+A file is `unknown` when its path contains a word the shell expands, when `GIT_DIR`, `GIT_WORK_TREE`
+or `GIT_COMMON_DIR` is set, when the index is unreadable, split or larger than the read limit, when
+Git fails or runs out of time, and when a Git entry exists that the CLI cannot read. The CLI checks
+the first eight distinct targets and reports every later target as `unknown`. If the whole lookup
+fails, every target is `unknown`. A call that writes no file sends no list.
+
+The policy reads the status in the `Secret Persistence` rule: a file outside any repository, or one
+that Git ignores and does not track, is not under version control, and a file whose status is
+unknown keeps the rule.

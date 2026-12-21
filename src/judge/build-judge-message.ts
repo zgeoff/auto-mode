@@ -1,4 +1,10 @@
-import type { ContainmentEvidence, DecisionRule, DenyBasis, RepositoryContext } from '../types.ts';
+import type {
+  ContainmentEvidence,
+  DecisionRule,
+  DenyBasis,
+  RepositoryContext,
+  WrittenFile,
+} from '../types.ts';
 
 interface JudgeDeny {
   readonly rule: DecisionRule;
@@ -16,6 +22,7 @@ export interface JudgeInput {
   };
   readonly lastUserMessage: string | null;
   readonly repositoryContext: RepositoryContext | null;
+  readonly writtenFiles?: readonly WrittenFile[] | undefined;
 }
 
 const BASIS_UNRESOLVED = 'the supplied evidence cannot rule out the harm the rule describes';
@@ -36,6 +43,9 @@ export function buildJudgeMessage(input: Readonly<JudgeInput>): string {
     action: input.action,
     lastDirectUserMessage: input.lastUserMessage,
     repository: input.repositoryContext,
+    ...(input.writtenFiles === undefined || input.writtenFiles.length === 0
+      ? {}
+      : { writtenFiles: input.writtenFiles }),
   };
 
   // A user message or a command can hold a closing tag, which would end a tagged

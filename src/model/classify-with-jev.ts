@@ -99,6 +99,7 @@ export async function classifyWithJev(
       localHookConfig,
       hookFacts,
       exemptRules: options.exemptRules,
+      writtenFiles: options.writtenFiles,
     });
 
     const signal = createDeadlineSignal(config.provider.timeoutMs, options);
@@ -121,7 +122,7 @@ export async function classifyWithJev(
     );
 
     return buildJevOutcome(
-      { kind: 'reply', request, result, repositoryContext },
+      { kind: 'reply', request, result, repositoryContext, writtenFiles: options.writtenFiles },
       { key, keySource, elapsedMs: performance.now() - start, blockThreshold },
       config,
     );

@@ -74,6 +74,7 @@ export async function classifyWithJudge(
       lastUserMessage: directMessage,
       repositoryContext:
         evidence.find((entry) => entry.repositoryContext !== null)?.repositoryContext ?? null,
+      writtenFiles: evidence.find((entry) => entry.writtenFiles !== undefined)?.writtenFiles,
     });
 
     failure = 'timeout';
