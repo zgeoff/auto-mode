@@ -50,7 +50,7 @@ export async function readWrittenFiles(
       const [first] = inWorktree;
 
       return first === undefined
-        ? new Map<string, WrittenFileStatus>()
+        ? Promise.resolve(new Map<string, WrittenFileStatus>())
         : readCheckoutStatuses(
             first.checkout,
             inWorktree.map((entry) => entry.relativePath),

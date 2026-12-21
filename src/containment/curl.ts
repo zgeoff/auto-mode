@@ -9,7 +9,7 @@ const CURL_GET_FLAGS: readonly OptionPattern[] = ['--get', /^-[^-AbcCdDeEFHKmoPQ
 
 // A value such as `--get` after `--user-agent` is the value, not a flag.
 const CURL_VALUE_OPTIONS = [
-  ...[...'AbcCdDeEFHKmoPQrtTuUwxXyYz'].map((letter) => `-${letter}`),
+  ...'AbcCdDeEFHKmoPQrtTuUwxXyYz'.split('').map((letter) => `-${letter}`),
   ...[
     'user-agent',
     'cookie',

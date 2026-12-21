@@ -35,12 +35,12 @@ export function parseTrackedPaths(
     const uncertain = new Set<string>();
 
     let offset = HEADER_BYTES;
-    let previous: Buffer<ArrayBufferLike> = Buffer.alloc(0);
+    let previous: Buffer = Buffer.alloc(0);
 
     for (let entry = 0; entry < count; entry += 1) {
       const isExtended = version >= 3 && (view.getUint16(offset + 60) & EXTENDED_FLAG) !== 0;
       const start = offset + (isExtended ? 64 : 62);
-      let path: Buffer<ArrayBufferLike>;
+      let path: Buffer;
 
       if (version === MAX_VERSION) {
         const strip = parseOffsetVarint(view, start);
