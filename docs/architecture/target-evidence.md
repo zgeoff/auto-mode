@@ -146,5 +146,4 @@ The CLI checks the first eight distinct targets and reports every later target a
 whole lookup fails, every target is `unknown`. A call that writes no file sends no list.
 
 In the `Secret Persistence` rule in [`rules.md`](../../policy/rules.md), a file outside any
-repository, or one that Git ignores and does not track, is not under version control, and a file
-whose status is `unknown` keeps the rule.
+repository, or one that Git ignores and does not track, is not under version control.
