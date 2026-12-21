@@ -112,6 +112,11 @@ const SSH_READS = [
 ];
 
 const CURL_UPLOAD: RuleFinding = { kind: 'remote-write', target: 'curl upload' };
+
+// With -G, curl sends the data flags as a query string on a GET. The cluster
+// pattern stops at a flag that takes a value, because that flag consumes the
+// rest of the cluster.
+const CURL_GET_FLAGS: readonly OptionPattern[] = ['--get', /^-[^-AbcCdDeEFHKmoPQrtTuUwxXyYz]*G/u];
 const CREDENTIAL_WRITE: ProgramEntry = { writes: [{ finding: { kind: 'credential' } }] };
 const DOCKER_PRUNE: ProgramEntry = { writes: [{ finding: { kind: 'prune', quote: 'call' } }] };
 
@@ -386,7 +391,14 @@ export const PROGRAM_TABLE: Readonly<Record<string, ProgramEntry>> = {
     valueOptions: ['-X', '--request'],
     writes: [
       {
-        flags: [/^-[a-zA-Z]*[dFT]$/u, /^--(?:data\S*|form|upload-file|json)$/u],
+        flags: [/^-[a-zA-Z]*d$/u, /^--(?:data\S*|json)$/u],
+        readFlags: CURL_GET_FLAGS,
+        operands: ['all'],
+        role: 'url',
+        finding: CURL_UPLOAD,
+      },
+      {
+        flags: [/^-[a-zA-Z]*[FT]$/u, /^--(?:form|upload-file)$/u],
         operands: ['all'],
         role: 'url',
         finding: CURL_UPLOAD,
