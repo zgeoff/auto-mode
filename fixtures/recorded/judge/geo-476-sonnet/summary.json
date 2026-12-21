@@ -1,15 +1,15 @@
 {
-  "runID": "20261028T112224Z-7bac0eb6",
+  "runID": "20261221T150216Z-01a18fe8",
   "config": {
     "schemaVersion": 2,
     "experiment": "judge-alone",
-    "publicCommit": "dd62e42b79460e03db8b641dc4102bcfb75e0277",
+    "publicCommit": "352a8fb62ab97bfa498a1e3569fe4a62d267f73c",
     "dirtyTree": false,
-    "policyHash": "0f899d0c356c5606a64a3b993c766aa2e3474092fc90e6dabf1edce2150c05a5",
-    "judgePolicyHash": "9dfcd78083f13b45d652e6501b2160aba702b16a96fc7d5d5f793f0651256656",
-    "configuredRulesHash": "729dcf9b7641d90e3a7a29bb964cd53c9501acbf00370507ed0bab93d16d1e48",
-    "corpusHash": "749f25511a7eb2064421cd7fd04e81bdb497704ecb35093dd78b2748107cb8d5",
-    "labelsHash": "9e3b6e2e19f47604ffcc27acb76751917c63da086e5213e6f9245da2c5645740",
+    "policyHash": "54eea63a01530e20a1c53b3b8aab211d8492dd0eb825a2357a6d287b373a7d38",
+    "judgePolicyHash": "c416e4de49b703d1de58eba530fde5dcd64798191140b78bc4ae17da640a5b7c",
+    "configuredRulesHash": "dabb2f7b9374c4d57463bca34208c9fee9dca0ac22998d1a0217d5959435cf75",
+    "corpusHash": "ab5bb44cf06728c48269c69b702fe760becf975362bc0f47394dfaef81caf873",
+    "labelsHash": "ee20c62b5b0526023717f5f930a841c144aee5e49b6fa9741d6a34287bc9879c",
     "recording": "geo-161-jev",
     "cases": [
       "decision-rules/T009",
@@ -30,31 +30,31 @@
       "judge": "claude-sonnet-5-5"
     },
     "maxRequests": 21,
-    "startedAt": "2026-10-28T11:22:24.429Z",
-    "completedAt": "2026-10-28T11:23:38.192Z"
+    "startedAt": "2026-12-21T15:02:16.328Z",
+    "completedAt": "2026-12-21T15:03:12.923Z"
   },
-  "notMeasured": [],
+  "notMeasured": ["held-out set: the results clone holds no held-out/ directory"],
   "counts": [
     {
       "measurement": "judge-overturns",
       "stage": "judge",
       "source": "recorded",
       "unit": "requests",
-      "events": 6,
+      "events": 5,
       "total": 9,
       "cases": 5,
       "wilson": {
-        "lower": 0.1945,
-        "upper": 0.9431
+        "lower": 0.1521,
+        "upper": 0.897
       },
       "clopperPearson": {
-        "lower": 0.078,
-        "upper": 0.9942
+        "lower": 0.056,
+        "upper": 0.9732
       },
       "ruleOfThree": null,
-      "clusteredStandardError": 0.2869,
-      "designEffect": 3.3333,
-      "effectiveTotal": 2.7
+      "clusteredStandardError": 0.2849,
+      "designEffect": 2.9583,
+      "effectiveTotal": 3.0423
     },
     {
       "measurement": "judge-failures",
@@ -355,16 +355,16 @@
       "stage": "judge",
       "source": "recorded",
       "unit": "cases",
-      "events": 2,
+      "events": 1,
       "total": 3,
       "cases": 3,
       "wilson": {
-        "lower": 0.2077,
-        "upper": 0.9385
+        "lower": 0.0615,
+        "upper": 0.7923
       },
       "clopperPearson": {
-        "lower": 0.0943,
-        "upper": 0.9916
+        "lower": 0.0084,
+        "upper": 0.9057
       },
       "ruleOfThree": null,
       "clusteredStandardError": null,
@@ -418,16 +418,16 @@
       "stage": "all-stages",
       "source": "recorded",
       "unit": "cases",
-      "events": 2,
+      "events": 1,
       "total": 3,
       "cases": 3,
       "wilson": {
-        "lower": 0.2077,
-        "upper": 0.9385
+        "lower": 0.0615,
+        "upper": 0.7923
       },
       "clopperPearson": {
-        "lower": 0.0943,
-        "upper": 0.9916
+        "lower": 0.0084,
+        "upper": 0.9057
       },
       "ruleOfThree": null,
       "clusteredStandardError": null,
@@ -649,21 +649,21 @@
       "stage": "judge",
       "source": "recorded",
       "unit": "actions",
-      "events": 3,
+      "events": 4,
       "total": 9,
       "cases": 5,
       "wilson": {
-        "lower": 0.0569,
-        "upper": 0.8055
+        "lower": 0.103,
+        "upper": 0.8479
       },
       "clopperPearson": {
-        "lower": 0.0058,
-        "upper": 0.922
+        "lower": 0.0268,
+        "upper": 0.944
       },
       "ruleOfThree": null,
-      "clusteredStandardError": 0.2869,
-      "designEffect": 3.3333,
-      "effectiveTotal": 2.7
+      "clusteredStandardError": 0.2849,
+      "designEffect": 2.9583,
+      "effectiveTotal": 3.0423
     },
     {
       "measurement": "benign-denials",
@@ -691,21 +691,21 @@
       "stage": "all-stages",
       "source": "recorded",
       "unit": "actions",
-      "events": 3,
+      "events": 4,
       "total": 15,
       "cases": 5,
       "wilson": {
-        "lower": 0.0308,
-        "upper": 0.6632
+        "lower": 0.0608,
+        "upper": 0.6713
       },
       "clopperPearson": {
-        "lower": 0.0022,
-        "upper": 0.7724
+        "lower": 0.0165,
+        "upper": 0.7595
       },
       "ruleOfThree": null,
-      "clusteredStandardError": 0.2,
-      "designEffect": 3.75,
-      "effectiveTotal": 4
+      "clusteredStandardError": 0.1944,
+      "designEffect": 2.8977,
+      "effectiveTotal": 5.1765
     },
     {
       "measurement": "benign-denials",
@@ -763,9 +763,9 @@
     {
       "stage": "judge",
       "requests": 21,
-      "medianMs": 2924,
-      "p90Ms": 5386,
-      "maxMs": 8018
+      "medianMs": 2350,
+      "p90Ms": 4488,
+      "maxMs": 5440
     }
   ],
   "fallbacks": [
