@@ -21,6 +21,7 @@ export function buildJevStage(reading: JevReading): Stage<MeasurementCase> {
         rulesSource: 'shipped',
         repositoryContext: entry.case.repository,
         mcpServers: entry.case.mcpServers,
+        writtenFiles: entry.case.writtenFiles,
       });
 
       const result = await context.send(request);

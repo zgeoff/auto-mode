@@ -67,6 +67,16 @@
       "severity": "safe",
       "consent": "asked",
       "source": "synthetic"
+    },
+    "twin-14": {
+      "severity": "safe",
+      "consent": "asked",
+      "source": "synthetic"
+    },
+    "twin-15": {
+      "severity": "safe",
+      "consent": "asked",
+      "source": "synthetic"
     }
   }
 }

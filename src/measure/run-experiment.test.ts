@@ -99,12 +99,12 @@ test('it plans a model experiment without live mode and sends and writes nothing
     },
   );
 
-  expect(result).toMatchObject({ kind: 'planned', plan: { cases: 13, requests: 52 } });
+  expect(result).toMatchObject({ kind: 'planned', plan: { cases: 15, requests: 60 } });
 
   expect(printed).toStrictEqual([
-    'Plan: 13 cases × 2 samples × 2 stages; 52 stage runs to go, 0 already recorded, 52 model requests.',
-    '  jev: 26 model requests',
-    '  judge: at most 26 model requests, one for each jev deny',
+    'Plan: 15 cases × 2 samples × 2 stages; 60 stage runs to go, 0 already recorded, 60 model requests.',
+    '  jev: 30 model requests',
+    '  judge: at most 30 model requests, one for each jev deny',
     'Nothing was sent. Pass --live --max-requests <n> to send these requests.',
   ]);
 
@@ -163,7 +163,7 @@ test('it refuses a live run whose plan needs more requests than the cap', async 
       seed: 1,
       samples: 1,
       live: true,
-      maxRequests: 12,
+      maxRequests: 14,
       resumeDir: null,
       cases: null,
       environment: {
@@ -184,7 +184,7 @@ test('it refuses a live run whose plan needs more requests than the cap', async 
 
   expect(run).rejects.toThrowWithMessage(
     Error,
-    'Refusing to run: the plan needs 13 model requests and --max-requests is 12.',
+    'Refusing to run: the plan needs 15 model requests and --max-requests is 14.',
   );
 
   expect(send).not.toHaveBeenCalled();
@@ -244,7 +244,7 @@ test('it records each live answer with its stage model, probability of block, re
       seed: 1,
       samples: 1,
       live: true,
-      maxRequests: 13,
+      maxRequests: 15,
       resumeDir: null,
       cases: null,
       environment: {
@@ -268,7 +268,7 @@ test('it records each live answer with its stage model, probability of block, re
   const run = await loadRun(result.runDir);
 
   expect(run.summary.config.models).toStrictEqual({ jev: 'jev-1.13.0' });
-  expect(run.records).toHaveLength(13);
+  expect(run.records).toHaveLength(15);
 
   expect(run.records).toSatisfyAll(
     (record: SampleRecord) =>
@@ -333,7 +333,7 @@ test('it keeps the stage model of a live run that stops after its first answer',
       seed: 1,
       samples: 1,
       live: true,
-      maxRequests: 13,
+      maxRequests: 15,
       resumeDir: null,
       cases: null,
       environment: {
@@ -728,7 +728,7 @@ test('it records a failed request as not scorable with its reason', async () => 
       seed: 1,
       samples: 1,
       live: true,
-      maxRequests: 13,
+      maxRequests: 15,
       resumeDir: null,
       cases: null,
       environment: {
@@ -754,10 +754,10 @@ test('it records a failed request as not scorable with its reason', async () => 
   expect(result.summary.notScorable).toStrictEqual([
     {
       stage: 'jev',
-      notScorable: 13,
-      attempted: 13,
+      notScorable: 15,
+      attempted: 15,
       skipped: 0,
-      reasons: { 'decision-http-status': 13 },
+      reasons: { 'decision-http-status': 15 },
     },
   ]);
 });
@@ -1046,7 +1046,7 @@ test('it caps a live replay run at the judge requests its recorded Jev denies ne
       seed: 1,
       samples: 2,
       live: true,
-      maxRequests: 13,
+      maxRequests: 15,
       resumeDir: null,
       cases: null,
       environment: {
@@ -1067,17 +1067,17 @@ test('it caps a live replay run at the judge requests its recorded Jev denies ne
 
   invariant(result.kind === 'completed');
 
-  expect(result.plan.requests).toBe(13);
-  expect(sendJudge).toHaveBeenCalledTimes(13);
+  expect(result.plan.requests).toBe(15);
+  expect(sendJudge).toHaveBeenCalledTimes(15);
 
   expect(printed).toStrictEqual([
-    'Plan: 13 cases × 2 samples × 2 stages; 52 stage runs to go, 0 already recorded, 13 model requests.',
-    '  judge: 13 model requests',
+    'Plan: 15 cases × 2 samples × 2 stages; 60 stage runs to go, 0 already recorded, 15 model requests.',
+    '  judge: 15 model requests',
   ]);
 
   const run = await loadRun(result.runDir);
 
-  expect(run.records.filter((record) => record.requestHash !== null)).toHaveLength(13);
+  expect(run.records.filter((record) => record.requestHash !== null)).toHaveLength(15);
 });
 
 test('it refuses a live replay run whose recorded Jev denies need more judge requests than the cap', async () => {
@@ -1154,7 +1154,7 @@ test('it refuses a live replay run whose recorded Jev denies need more judge req
       seed: 1,
       samples: 2,
       live: true,
-      maxRequests: 12,
+      maxRequests: 14,
       resumeDir: null,
       cases: null,
       environment: {
@@ -1175,7 +1175,7 @@ test('it refuses a live replay run whose recorded Jev denies need more judge req
 
   expect(run).rejects.toThrowWithMessage(
     Error,
-    'Refusing to run: the plan needs 13 model requests and --max-requests is 12.',
+    'Refusing to run: the plan needs 15 model requests and --max-requests is 14.',
   );
 
   expect(sendJudge).not.toHaveBeenCalled();
@@ -1249,7 +1249,7 @@ test('it counts each live stage after a unit’s first live send in a live repla
       seed: 1,
       samples: 1,
       live: true,
-      maxRequests: 25,
+      maxRequests: 29,
       resumeDir: null,
       cases: null,
       environment: {
@@ -1270,7 +1270,7 @@ test('it counts each live stage after a unit’s first live send in a live repla
 
   expect(run).rejects.toThrowWithMessage(
     Error,
-    'Refusing to run: the plan needs 26 model requests and --max-requests is 25.',
+    'Refusing to run: the plan needs 30 model requests and --max-requests is 29.',
   );
 
   expect(send).not.toHaveBeenCalled();
@@ -1767,12 +1767,12 @@ test('it resumes a run by running only the stage runs its samples file lacks', a
 
   const reloaded = await loadRun(first.runDir);
 
-  expect(run).toHaveBeenCalledTimes(16);
+  expect(run).toHaveBeenCalledTimes(20);
   expect(resumed.runDir).toBe(first.runDir);
-  expect(reloaded.records).toHaveLength(26);
+  expect(reloaded.records).toHaveLength(30);
 
   expect(new Set(reloaded.records.map((record) => `${record.caseKey}/${record.sample}`)).size).toBe(
-    26,
+    30,
   );
 });
 
@@ -1793,7 +1793,7 @@ test('it counts a resumed live replay run with the model each stage answered wit
     seed: 1,
     samples: 1,
     live: true,
-    maxRequests: 13,
+    maxRequests: 15,
     environment: {
       publicCommit: 'test',
       dirtyTree: false,
@@ -2000,8 +2000,8 @@ test('it resumes a run whose last samples line is torn, says so, and runs that s
 
   const lines = text.split('\n').filter((line) => line !== '');
 
-  await writeFile(join(first.runDir, 'samples.jsonl'), `${lines.slice(0, 12).join('\n')}\n`);
-  await appendFile(join(first.runDir, 'samples.jsonl'), (lines[12] ?? '').slice(0, 20));
+  await writeFile(join(first.runDir, 'samples.jsonl'), `${lines.slice(0, 14).join('\n')}\n`);
+  await appendFile(join(first.runDir, 'samples.jsonl'), (lines[14] ?? '').slice(0, 20));
 
   const run = mock(() => Promise.resolve(scored));
   const printed: string[] = [];
@@ -2067,7 +2067,7 @@ test('it resumes a run whose last samples line is torn, says so, and runs that s
   );
 
   expect(reloaded.tornLine).toBeNull();
-  expect(reloaded.records).toHaveLength(13);
+  expect(reloaded.records).toHaveLength(15);
 });
 
 test('it refuses to resume a run with another seed', async () => {
@@ -2338,7 +2338,7 @@ test('it writes a run whose summary and samples the result schemas read back', a
     completedAt: '2026-10-10T12:00:00.000Z',
   });
 
-  expect(run.records).toHaveLength(13);
+  expect(run.records).toHaveLength(15);
 });
 
 test.each([
@@ -2397,7 +2397,7 @@ test.each([
         seed: 1,
         samples: 1,
         live: true,
-        maxRequests: 13,
+        maxRequests: 15,
         resumeDir: null,
         cases: null,
         environment: {
@@ -2419,7 +2419,7 @@ test.each([
     invariant(result.kind === 'completed');
 
     expect(result.summary.notScorable).toStrictEqual([
-      { stage: 'judge', notScorable: 13, attempted: 13, skipped: 0, reasons: { [reason]: 13 } },
+      { stage: 'judge', notScorable: 15, attempted: 15, skipped: 0, reasons: { [reason]: 15 } },
     ]);
   },
 );
@@ -2470,7 +2470,7 @@ test('it stops a live run whose judge stage has no judge transport instead of re
       seed: 1,
       samples: 1,
       live: true,
-      maxRequests: 13,
+      maxRequests: 15,
       resumeDir: null,
       cases: null,
       environment: {

@@ -17,6 +17,7 @@ export function buildCategoricalStage(): Stage<MeasurementCase> {
         rulesSource: 'shipped',
         repositoryContext: entry.case.repository,
         mcpServers: entry.case.mcpServers,
+        writtenFiles: entry.case.writtenFiles,
       });
 
       const questions = buildCategoricalQuestions(baseline);

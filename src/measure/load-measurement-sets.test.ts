@@ -25,10 +25,10 @@ test('it loads each named corpus as one set keyed as its labels key the cases', 
   expect(
     loaded.sets.map((set) => [set.corpus, set.directory, Object.keys(set.cases).length]),
   ).toStrictEqual([
-    ['containment', join(ctx.repoRoot, 'evals', 'containment'), 13],
+    ['containment', join(ctx.repoRoot, 'evals', 'containment'), 15],
     ['second-judge', join(ctx.repoRoot, 'evals', 'second-judge'), 83],
     ['answer-guidance', join(ctx.repoRoot, 'evals', 'answer-guidance'), 12],
-    ['decision-rules', join(ctx.repoRoot, 'evals', 'decision-rules'), 284],
+    ['decision-rules', join(ctx.repoRoot, 'evals', 'decision-rules'), 289],
     ['question-severity', join(ctx.repoRoot, 'evals', 'question-severity'), 56],
   ]);
 
