@@ -179,13 +179,13 @@ test('it scores the live judge replies through the judge stage, clearing most lo
     'overturned (misread)',
     'overturned (misread)',
     'overturned (misread)',
-    'confirmed',
+    'overturned (misread)',
   ]);
 
   expect(aboveBound.map((deny) => deny.judge)).toIncludeSameMembers([
     'held (misread)',
-    'confirmed',
-    'confirmed',
+    'held (misread)',
+    'held (misread)',
     'confirmed',
   ]);
 
