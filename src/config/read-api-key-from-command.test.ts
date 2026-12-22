@@ -196,7 +196,7 @@ test('it limits a key helper to the shared deadline', async () => {
 test('it stops a key helper on the real timer at the shared deadline', async () => {
   const ctx = await setupTest();
 
-  const startedAt = performance.now();
+  const startedAtMs = performance.now();
 
   const key = await readApiKeyFromCommand(ctx.gatedHelper, {
     deadlineAt: Date.now() + 50,
@@ -204,13 +204,13 @@ test('it stops a key helper on the real timer at the shared deadline', async () 
   });
 
   expect(key).toBeNull();
-  expect(performance.now() - startedAt).toBeWithin(40, 200);
+  expect(performance.now() - startedAtMs).toBeWithin(40, 200);
 });
 
 test('it reads the key of a helper that outlasts a 50 ms deadline when the deadline leaves it time', async () => {
   const ctx = await setupTest();
 
-  const startedAt = performance.now();
+  const startedAtMs = performance.now();
 
   const result = readApiKeyFromCommand(ctx.gatedHelper, {
     deadlineAt: Date.now() + 5000,
@@ -224,7 +224,7 @@ test('it reads the key of a helper that outlasts a 50 ms deadline when the deadl
   const key = await result;
 
   expect(key).toBe('offline-test-key');
-  expect(performance.now() - startedAt).toBeGreaterThanOrEqual(50);
+  expect(performance.now() - startedAtMs).toBeGreaterThanOrEqual(50);
 });
 
 test('it limits a key helper to 5 s without a shared deadline', async () => {
