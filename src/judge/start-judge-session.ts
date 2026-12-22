@@ -6,6 +6,7 @@ import type {
   SDKResultMessage,
   SDKUserMessage,
 } from '@anthropic-ai/claude-agent-sdk';
+import { createBackgroundWork, ignoreRejection } from '@zgeoff/std';
 import { match } from 'ts-pattern';
 import * as z from 'zod';
 import { resolveExecutable } from '../process/resolve-executable.ts';
@@ -104,12 +105,17 @@ export function startJudgeSession(env: Readonly<Record<string, string | undefine
 
         return await runReview(target, request, signal);
       } finally {
-        void waitThenRelease(previous, turn.resolve);
+        // The next review waits for the one before this one too, which this one
+        // may have stopped waiting for at its deadline.
+        turn.resolve(previous);
       }
     },
     stop,
   };
 }
+
+// Closing the stream ends the read at once.
+const READ_STOP_LIMIT_MS = 1000;
 
 // Claude Code writes each reply as one stream-json line.
 const MAX_LINE_BYTES = 1024 * 1024;
@@ -164,6 +170,12 @@ function startLiveProcess(
     },
   });
 
+  const reading = createBackgroundWork({
+    onError: () => {
+      stopProcess();
+    },
+  });
+
   const stopProcess = (): void => {
     if (closed) {
       return;
@@ -179,6 +191,8 @@ function startLiveProcess(
     child?.kill('SIGTERM');
     waiter?.reject(new Error('the judge process closed'));
     waiter = null;
+
+    ignoreRejection(reading.stop(READ_STOP_LIMIT_MS), 'stop never rejects');
   };
 
   const onMessage = (message: SDKMessage): void => {
@@ -219,7 +233,11 @@ function startLiveProcess(
     }
   };
 
-  void readMessages(stream, onMessage, stopProcess);
+  reading.run('read the judge replies', async () => {
+    await readMessages(stream, onMessage);
+
+    stopProcess();
+  });
 
   return {
     key,
@@ -350,15 +368,10 @@ function buildChildEnv(
 async function readMessages(
   stream: Query,
   onMessage: (message: SDKMessage) => void,
-  onEnd: () => void,
 ): Promise<void> {
-  try {
-    for await (const message of stream) {
-      onMessage(message);
-    }
-  } catch {}
-
-  onEnd();
+  for await (const message of stream) {
+    onMessage(message);
+  }
 }
 
 async function sendClear(
@@ -414,36 +427,25 @@ function isFallbackReply(
   );
 }
 
-function waitUnlessAborted(
+async function waitUnlessAborted(
   previous: Readonly<Promise<void>>,
   signal: Readonly<AbortSignal>,
 ): Promise<void> {
-  return new Promise((resolve, reject) => {
-    const onAbort = (): void => {
-      reject(new DOMException('Judge review aborted', 'AbortError'));
-    };
+  const aborted = Promise.withResolvers<never>();
 
-    if (signal.aborted) {
-      onAbort();
+  const onAbort = (): void => {
+    aborted.reject(new DOMException('Judge review aborted', 'AbortError'));
+  };
 
-      return;
-    }
+  if (signal.aborted) {
+    throw new DOMException('Judge review aborted', 'AbortError');
+  }
 
-    signal.addEventListener('abort', onAbort, { once: true });
+  signal.addEventListener('abort', onAbort, { once: true });
 
-    void waitThenRelease(previous, () => {
-      signal.removeEventListener('abort', onAbort);
-
-      resolve();
-    });
-  });
-}
-
-async function waitThenRelease(
-  previous: Readonly<Promise<void>>,
-  release: () => void,
-): Promise<void> {
-  await previous;
-
-  release();
+  try {
+    await Promise.race([previous, aborted.promise]);
+  } finally {
+    signal.removeEventListener('abort', onAbort);
+  }
 }

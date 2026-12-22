@@ -1,6 +1,6 @@
-import { expect, onTestFinished, test } from 'bun:test';
+import { expect, onTestFinished, spyOn, test } from 'bun:test';
 import { existsSync } from 'node:fs';
-import { mkdir, mkdtemp, readFile, rm, stat, writeFile } from 'node:fs/promises';
+import { chmod, mkdir, mkdtemp, readFile, rm, stat, writeFile } from 'node:fs/promises';
 import { connect } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -454,4 +454,86 @@ test('it closes and removes its socket once it has been idle for the idle period
   await server.closed;
 
   expect(existsSync(ctx.socketPath)).toBeFalse();
+});
+
+test('it rejects closed when it cannot remove its socket', async () => {
+  const ctx = await setupTest();
+
+  // Its own folder, so the cleanup can make it writable again before it removes it.
+  const runDir = await mkdtemp(join(tmpdir(), 'auto-mode-judge-locked-'));
+
+  onTestFinished(async () => {
+    await chmod(runDir, 0o700);
+    await rm(runDir, { recursive: true, force: true });
+  });
+
+  const server = await startJudgeServer({
+    socketPath: join(runDir, 'judge.sock'),
+    env: { PATH: ctx.binDir },
+    idleMs: 60_000,
+  });
+
+  invariant(server);
+
+  await chmod(runDir, 0o500);
+
+  server.stop();
+
+  await expect(server.closed).rejects.toMatchObject({ code: 'EACCES' });
+});
+
+test('it closes the connection of a review that fails outside the judge, and answers the next', async () => {
+  const ctx = await setupTest();
+
+  // The published CLI runs under node, whose AbortSignal.timeout refuses a delay
+  // over 32 bits. Bun accepts one, so the test gives it node's behaviour.
+  const createTimeout = AbortSignal.timeout.bind(AbortSignal);
+
+  const timeout = spyOn(AbortSignal, 'timeout').mockImplementation((delayMs) => {
+    if (delayMs > 4_294_967_295) {
+      throw new RangeError('The value of "delay" is out of range.');
+    }
+
+    return createTimeout(delayMs);
+  });
+
+  onTestFinished(() => {
+    timeout.mockRestore();
+  });
+
+  const logged = spyOn(console, 'error').mockImplementation(() => {});
+
+  onTestFinished(() => {
+    logged.mockRestore();
+  });
+
+  const server = await startJudgeServer({
+    socketPath: ctx.socketPath,
+    env: { PATH: ctx.binDir },
+    idleMs: 60_000,
+  });
+
+  invariant(server);
+
+  onTestFinished(() => {
+    server.stop();
+  });
+
+  const refused = connect(ctx.socketPath);
+
+  refused.write(
+    `${JSON.stringify({ model: 'claude-haiku-5-5', endpoint: { kind: 'login' }, timeoutMs: 1e15, system: 'the judge policy', user: 'the evidence' })}\n`,
+  );
+
+  const unanswered = await text(refused);
+
+  const next = connect(ctx.socketPath);
+
+  next.write('{}\n');
+
+  const answer = await text(next);
+
+  expect(unanswered).toBe('');
+  expect(JSON.parse(answer)).toMatchObject({ kind: 'failure', message: 'malformed request' });
+  expect(logged).toHaveBeenCalledOnce();
 });

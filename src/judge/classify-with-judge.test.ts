@@ -1,5 +1,6 @@
 import { expect, mock, onTestFinished, test } from 'bun:test';
 import { mkdtemp, readFile, rm } from 'node:fs/promises';
+import { createServer } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { waitFor } from '@zgeoff/testing';
@@ -14,6 +15,7 @@ import { buildMockProviderConfig } from '../test-utils/factories/build-mock-prov
 import { buildMockRuntime } from '../test-utils/factories/build-mock-runtime.ts';
 import { readStubClaudeRecords } from '../test-utils/read-stub-claude-records.ts';
 import { classifyWithJudge } from './classify-with-judge.ts';
+import { makeJudgeServerSession } from './make-judge-server-session.ts';
 
 async function setupTest() {
   const directory = await mkdtemp(join(tmpdir(), 'auto-mode-classify-with-judge-'));
@@ -1210,5 +1212,54 @@ test('it sends the targets of a containment deny with the words that name them t
       },
     ],
     lastDirectUserMessage: 'Write a.ts in other.',
+  });
+});
+
+test('it keeps the deny when the judge server drops the connection unanswered', async () => {
+  const ctx = await setupTest();
+
+  const socketPath = join(ctx.directory, 'judge.sock');
+
+  const server = createServer((socket) => {
+    socket.once('data', () => {
+      socket.destroy();
+    });
+  });
+
+  const listening = Promise.withResolvers<void>();
+
+  server.listen(socketPath, listening.resolve);
+
+  await listening.promise;
+
+  onTestFinished(() => {
+    server.close();
+  });
+
+  const [outcome] = await classifyWithJudge(
+    buildMockActionRequest({ toolName: 'Bash', toolInput: { command: 'git push origin main' } }),
+    [
+      {
+        rule: buildMockDecisionRule({ name: 'Default Branch Write', tier: 'soft' }),
+        basis: 'matched',
+        repositoryContext: null,
+      },
+    ],
+    buildMockProviderConfig({ protocol: 'claude-code', model: 'claude-haiku-5-5' }),
+    {
+      overturns: 'consent',
+      judgeSession: makeJudgeServerSession({
+        socketPath,
+        command: [process.execPath],
+        env: { PATH: ctx.binDir },
+        timeoutMs: 10_000,
+      }),
+      runtime: buildMockRuntime({ env: { PATH: ctx.binDir }, home: ctx.directory }),
+    },
+  );
+
+  expect(outcome).toMatchObject({
+    verdict: { kind: 'deny' },
+    diagnostics: { failureReason: 'request' },
   });
 });
