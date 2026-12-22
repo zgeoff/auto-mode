@@ -217,14 +217,14 @@ test('it reads the key of a helper that outlasts a 50 ms deadline when the deadl
     runtime: buildMockRuntime({ env: { PATH: process.env['PATH'] } }),
   });
 
-  await once(AbortSignal.timeout(50), 'abort');
+  await once(AbortSignal.timeout(500), 'abort');
 
   await ctx.gate.write('offline-test-key\n');
 
   const key = await result;
 
   expect(key).toBe('offline-test-key');
-  expect(performance.now() - startedAtMs).toBeGreaterThanOrEqual(50);
+  expect(performance.now() - startedAtMs).toBeGreaterThanOrEqual(500);
 });
 
 test('it limits a key helper to 5 s without a shared deadline', async () => {
