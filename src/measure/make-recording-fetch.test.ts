@@ -43,7 +43,7 @@ test('it reports each attempt before it goes out', async () => {
   expect(sent).toHaveBeenCalledOnce();
 });
 
-test('it sends nothing when the attempt report refuses the attempt', () => {
+test('it sends nothing when the attempt report refuses the attempt', async () => {
   const reached = mock();
 
   network.use(
@@ -62,10 +62,9 @@ test('it sends nothing when the attempt report refuses the attempt', () => {
     },
   });
 
-  expect(sendFetch('https://recording.test/send', { method: 'POST' })).rejects.toThrowWithMessage(
-    Error,
-    /^The request allocation is spent\.$/u,
-  );
+  await expect(
+    sendFetch('https://recording.test/send', { method: 'POST' }),
+  ).rejects.toThrowWithMessage(Error, /^The request allocation is spent\.$/u);
 
   expect(reached).not.toHaveBeenCalled();
 });
@@ -94,7 +93,7 @@ test('it returns a redirect unfollowed when redirects are manual', async () => {
   expect(followed).not.toHaveBeenCalled();
 });
 
-test('it fails a redirect when redirects are errors', () => {
+test('it fails a redirect when redirects are errors', async () => {
   network.use(
     http.post(
       'https://recording.test/send',
@@ -105,5 +104,5 @@ test('it fails a redirect when redirects are errors', () => {
 
   const sendFetch = makeRecordingFetch(fetch, { redirect: 'error', responses: [] });
 
-  expect(sendFetch('https://recording.test/send', { method: 'POST' })).rejects.toThrow();
+  await expect(sendFetch('https://recording.test/send', { method: 'POST' })).rejects.toThrow();
 });

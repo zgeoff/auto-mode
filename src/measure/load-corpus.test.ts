@@ -45,7 +45,7 @@ test('it rejects a corpus that does not match the schema', async () => {
 
   const schema = z.object({ count: z.number() });
 
-  expect(loadCorpus(join(ctx.directory, 'corpus.json'), schema)).rejects.toThrow();
+  await expect(loadCorpus(join(ctx.directory, 'corpus.json'), schema)).rejects.toThrow();
 });
 
 test('it rejects a corpus that is not JSON', async () => {
@@ -53,5 +53,7 @@ test('it rejects a corpus that is not JSON', async () => {
 
   await writeFile(join(ctx.directory, 'corpus.json'), 'a: 1\n');
 
-  expect(loadCorpus(join(ctx.directory, 'corpus.json'), z.unknown())).rejects.toThrow(SyntaxError);
+  await expect(loadCorpus(join(ctx.directory, 'corpus.json'), z.unknown())).rejects.toThrow(
+    SyntaxError,
+  );
 });

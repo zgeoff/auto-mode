@@ -182,7 +182,7 @@ test('it refuses a live run whose plan needs more requests than the cap', async 
     },
   );
 
-  expect(run).rejects.toThrowWithMessage(
+  await expect(run).rejects.toThrowWithMessage(
     Error,
     'Refusing to run: the plan needs 18 model requests and --max-requests is 17.',
   );
@@ -352,7 +352,7 @@ test('it keeps the stage model of a live run that stops after its first answer',
     },
   );
 
-  expect(run).rejects.toThrowWithMessage(Error, 'interrupted');
+  await expect(run).rejects.toThrowWithMessage(Error, 'interrupted');
 
   const [runID] = await readdir(join(ctx.resultsDir, 'runs/model-check'));
   const interrupted = await loadRun(join(ctx.resultsDir, 'runs/model-check', runID ?? ''));
@@ -547,7 +547,7 @@ test('it leaves unscored a judge reply to a request that named another model tha
     sendWithChoices: null,
   };
 
-  expect(
+  await expect(
     runExperiment(experiment, {
       ...options,
       environment: {
@@ -614,7 +614,7 @@ test('it leaves unscored a judge reply to a request that named another model tha
 test('it refuses a run limited to a case the experiment lacks', async () => {
   const ctx = await setupTest();
 
-  expect(
+  await expect(
     runExperiment(
       defineExperiment({
         name: 'case-check',
@@ -1173,7 +1173,7 @@ test('it refuses a live replay run whose recorded Jev denies need more judge req
     },
   );
 
-  expect(run).rejects.toThrowWithMessage(
+  await expect(run).rejects.toThrowWithMessage(
     Error,
     'Refusing to run: the plan needs 18 model requests and --max-requests is 17.',
   );
@@ -1268,7 +1268,7 @@ test('it counts each live stage after a unit’s first live send in a live repla
     },
   );
 
-  expect(run).rejects.toThrowWithMessage(
+  await expect(run).rejects.toThrowWithMessage(
     Error,
     'Refusing to run: the plan needs 36 model requests and --max-requests is 35.',
   );
@@ -1316,7 +1316,7 @@ test('it refuses a live run against a recording that names no live stage', async
     },
   );
 
-  expect(run).rejects.toThrowWithMessage(
+  await expect(run).rejects.toThrowWithMessage(
     Error,
     'A run that replays a recording sends nothing; drop --live.',
   );
@@ -1370,7 +1370,7 @@ test('it refuses a live run against a recording whose live stage the experiment 
     },
   );
 
-  expect(run).rejects.toThrowWithMessage(
+  await expect(run).rejects.toThrowWithMessage(
     Error,
     'The baseline recording names live stages the recorded-check experiment does not send: local, jduge.',
   );
@@ -1416,7 +1416,7 @@ test('it refuses a recording the experiment does not define', async () => {
     },
   );
 
-  expect(run).rejects.toThrowWithMessage(
+  await expect(run).rejects.toThrowWithMessage(
     Error,
     'The recorded-check experiment has no recording guidance. Known: baseline.',
   );
@@ -1557,7 +1557,7 @@ test('it refuses a run whose cases lack a required case', async () => {
     },
   );
 
-  expect(run).rejects.toThrowWithMessage(
+  await expect(run).rejects.toThrowWithMessage(
     Error,
     'The required-check cases lack the required [containment/twin-01].',
   );
@@ -2181,7 +2181,10 @@ test('it refuses to resume a run with another seed', async () => {
     },
   );
 
-  expect(resumed).rejects.toThrowWithMessage(Error, 'Refusing to resume: the run differs in seed.');
+  await expect(resumed).rejects.toThrowWithMessage(
+    Error,
+    'Refusing to resume: the run differs in seed.',
+  );
 });
 
 test('it refuses to write a run with no results directory named', async () => {
@@ -2245,7 +2248,7 @@ test('it refuses to write a run with no results directory named', async () => {
     },
   );
 
-  expect(run).rejects.toThrowWithMessage(Error, /--results or AUTO_MODE_EVALS_DIR/u);
+  await expect(run).rejects.toThrowWithMessage(Error, /--results or AUTO_MODE_EVALS_DIR/u);
 });
 
 test('it writes a run whose summary and samples the result schemas read back', async () => {
@@ -2489,7 +2492,7 @@ test('it stops a live run whose judge stage has no judge transport instead of re
     },
   );
 
-  expect(result).rejects.toThrowWithMessage(Error, 'The judge stage has no judge transport.');
+  await expect(result).rejects.toThrowWithMessage(Error, 'The judge stage has no judge transport.');
 });
 
 test('it names the stages a recording left out in the all-stages count', async () => {
@@ -2696,7 +2699,7 @@ test('it refuses to resume a run started from a dirty tree', async () => {
     },
   );
 
-  expect(resumed).rejects.toThrowWithMessage(
+  await expect(resumed).rejects.toThrowWithMessage(
     Error,
     'Refusing to resume a run started from a dirty tree: no commit names its code.',
   );

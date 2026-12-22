@@ -198,7 +198,7 @@ test('it rejects an unparseable samples line that a newline ends', async () => {
 
   await writeFile(join(ctx.directory, 'samples.jsonl'), '{"caseKey":"decision-rules/T0\n');
 
-  expect(loadRun(ctx.directory)).rejects.toThrow();
+  await expect(loadRun(ctx.directory)).rejects.toThrow();
 });
 
 test('it rejects a samples line that is not a sample record', async () => {
@@ -237,5 +237,5 @@ test('it rejects a samples line that is not a sample record', async () => {
 
   await writeFile(join(ctx.directory, 'samples.jsonl'), '{"caseKey":"T001"}\n');
 
-  expect(loadRun(ctx.directory)).rejects.toThrow();
+  await expect(loadRun(ctx.directory)).rejects.toThrow();
 });

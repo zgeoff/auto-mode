@@ -192,7 +192,7 @@ test('it rejects a folder that is not a known corpus', async () => {
 
   await mkdir(join(ctx.directory, 'recorded'));
 
-  expect(loadCaseKeys(join(ctx.directory, 'recorded'))).rejects.toThrowWithMessage(
+  await expect(loadCaseKeys(join(ctx.directory, 'recorded'))).rejects.toThrowWithMessage(
     Error,
     'No case keys are defined for the corpus recorded.',
   );

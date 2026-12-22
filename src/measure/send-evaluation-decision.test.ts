@@ -41,7 +41,7 @@ test('it sends the request through the fetch it is given', async () => {
   );
 });
 
-test('it aborts a request that outlasts the provider timeout', () => {
+test('it aborts a request that outlasts the provider timeout', async () => {
   network.use(
     http.post(DECISION_URL, async () => {
       await delay('infinite');
@@ -56,6 +56,13 @@ test('it aborts a request that outlasts the provider timeout', () => {
     buildMockDecisionRequest(),
   );
 
-  expect(response).rejects.toThrowWithMessage(DecisionRequestError, /^Decision request aborted$/u);
-  expect(response).rejects.toMatchObject({ reason: 'aborted', cause: { name: 'TimeoutError' } });
+  await expect(response).rejects.toThrowWithMessage(
+    DecisionRequestError,
+    /^Decision request aborted$/u,
+  );
+
+  await expect(response).rejects.toMatchObject({
+    reason: 'aborted',
+    cause: { name: 'TimeoutError' },
+  });
 });

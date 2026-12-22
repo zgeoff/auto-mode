@@ -119,7 +119,7 @@ test('it refuses a recording that answers one sample two ways', async () => {
 
   await writeFile(join(ctx.repoRoot, 'release.json'), JSON.stringify(report));
 
-  expect(
+  await expect(
     loadRecordedAnswers(
       { kind: 'release', root: 'repo', path: 'release.json' },
       { repoRoot: ctx.repoRoot, resultsDir: null },
@@ -251,7 +251,7 @@ test('it refuses a run directory whose summary names no model for the stage', as
   await mkdir(join(ctx.repoRoot, 'run'));
   await writeFile(join(ctx.repoRoot, 'run', 'summary.json'), JSON.stringify(summary));
 
-  expect(
+  await expect(
     loadRecordedAnswers(
       { kind: 'run', root: 'repo', path: 'run', stage: 'judge', corpus: 'second-judge' },
       { repoRoot: ctx.repoRoot, resultsDir: null },

@@ -566,7 +566,7 @@ test('it rejects an aborted review with an abort error', async () => {
 
   controller.abort();
 
-  expect(review).rejects.toMatchObject({ name: 'AbortError' });
+  await expect(review).rejects.toMatchObject({ name: 'AbortError' });
 });
 
 test('it stops the judge process when a review aborts mid-turn', async () => {
@@ -599,7 +599,7 @@ test('it stops the judge process when a review aborts mid-turn', async () => {
 
   controller.abort();
 
-  expect(review).rejects.toMatchObject({ name: 'AbortError' });
+  await expect(review).rejects.toMatchObject({ name: 'AbortError' });
 
   const alive = await waitFor(
     () => {
@@ -657,7 +657,7 @@ test('it rejects a review before it starts a process when the signal has already
     STUB_CLAUDE_REPLY: '{"verdict":"confirm","basis":null,"reason":"It force-pushes."}',
   });
 
-  expect(
+  await expect(
     session.review(
       { model: 'claude-sonnet-5-5', endpoint: { kind: 'login' } },
       { system: 'the judge policy', user: 'the evidence' },
@@ -666,10 +666,10 @@ test('it rejects a review before it starts a process when the signal has already
   ).rejects.toMatchObject({ name: 'AbortError' });
 });
 
-test('it rejects a review when no claude is on the PATH', () => {
+test('it rejects a review when no claude is on the PATH', async () => {
   const session = startJudgeSession({ PATH: '/nonexistent-auto-mode-bin' });
 
-  expect(
+  await expect(
     session.review(
       { model: 'claude-sonnet-5-5', endpoint: { kind: 'login' } },
       { system: 'the judge policy', user: 'the evidence' },

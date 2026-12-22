@@ -92,7 +92,7 @@ test('it fails on a version 5 record without an agent hash, naming the field', a
     `${JSON.stringify(buildMockActionLogRecord({ schemaVersion: 5, judge: null }))}\n`,
   );
 
-  expect(loadActionLog(ctx.path, null)).rejects.toThrow(
+  await expect(loadActionLog(ctx.path, null)).rejects.toThrow(
     'Record 1 of the action log is not a valid version 5 record: agentHash.',
   );
 });
@@ -184,7 +184,7 @@ test('it fails on a version 3 record of the wrong shape, naming only the field',
     `${JSON.stringify(buildMockActionLogRecord({ sessionHash: 'private-session-canary' }))}\n`,
   );
 
-  expect(loadActionLog(ctx.path, null)).rejects.toThrow(
+  await expect(loadActionLog(ctx.path, null)).rejects.toThrow(
     'Record 1 of the action log is not a valid version 3 record: sessionHash.',
   );
 });
@@ -197,7 +197,7 @@ test('it fails on a version 4 record of the wrong shape, naming its version and 
     `${JSON.stringify(buildMockActionLogRecord({ schemaVersion: 4, sessionHash: 'private-session-canary' }))}\n`,
   );
 
-  expect(loadActionLog(ctx.path, null)).rejects.toThrow(
+  await expect(loadActionLog(ctx.path, null)).rejects.toThrow(
     'Record 1 of the action log is not a valid version 4 record: sessionHash.',
   );
 });
@@ -210,7 +210,7 @@ test('it fails on a version 3 record with an unknown field, without naming the f
     `${JSON.stringify({ ...buildMockActionLogRecord(), private_canary: 1 })}\n`,
   );
 
-  expect(loadActionLog(ctx.path, null)).rejects.toThrow(
+  await expect(loadActionLog(ctx.path, null)).rejects.toThrow(
     'Record 1 of the action log is not a valid version 3 record: an unknown field.',
   );
 });

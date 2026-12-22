@@ -653,7 +653,7 @@ test('it records a timeout without starting claude when the deadline has already
     diagnostics: { failureReason: 'timeout' },
   });
 
-  expect(readFile(ctx.recordPath, 'utf8')).rejects.toMatchObject({ code: 'ENOENT' });
+  await expect(readFile(ctx.recordPath, 'utf8')).rejects.toMatchObject({ code: 'ENOENT' });
 });
 
 test('it keeps the template deny and records an unreadable reply', async () => {

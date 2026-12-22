@@ -119,7 +119,7 @@ test('it refuses settings it cannot read', async () => {
 
   await mkdir(ctx.path);
 
-  expect(
+  await expect(
     loadClaudeRules(ctx.path, buildMockHostEnvironment({ env: {}, home: ctx.directory })),
   ).rejects.toThrowWithMessage(Error, 'Claude settings unreadable');
 });
@@ -129,7 +129,7 @@ test('it refuses settings that are not JSON', async () => {
 
   await writeFile(ctx.path, '{');
 
-  expect(
+  await expect(
     loadClaudeRules(ctx.path, buildMockHostEnvironment({ env: {}, home: ctx.directory })),
   ).rejects.toThrowWithMessage(Error, 'Claude settings contain invalid JSON');
 });
@@ -149,7 +149,7 @@ test('it refuses autoMode settings whose allow entries are not a list', async ()
     }),
   );
 
-  expect(
+  await expect(
     loadClaudeRules(ctx.path, buildMockHostEnvironment({ env: {}, home: ctx.directory })),
   ).rejects.toThrowWithMessage(Error, 'Claude autoMode settings are invalid');
 });

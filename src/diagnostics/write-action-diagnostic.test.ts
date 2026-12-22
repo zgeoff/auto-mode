@@ -677,7 +677,7 @@ test('it writes nothing when the diagnostics path is empty', async () => {
     warnings,
   );
 
-  expect(
+  await expect(
     readFile(join(ctx.directory, 'state', 'auto-mode', 'actions.jsonl'), 'utf8'),
   ).rejects.toMatchObject({ code: 'ENOENT' });
 

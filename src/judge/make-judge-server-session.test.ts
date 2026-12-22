@@ -95,7 +95,7 @@ test('it rejects with an AbortError when the server reports an aborted review', 
     server.stop();
   });
 
-  expect(
+  await expect(
     makeJudgeServerSession({
       socketPath: ctx.socketPath,
       command: [process.execPath],
@@ -126,7 +126,7 @@ test('it rejects with the server’s message when the review fails', async () =>
     server.stop();
   });
 
-  expect(
+  await expect(
     makeJudgeServerSession({
       socketPath: ctx.socketPath,
       command: [process.execPath],
@@ -143,7 +143,7 @@ test('it rejects with the server’s message when the review fails', async () =>
 test('it stops waiting for a server that never starts when the caller aborts', async () => {
   const ctx = await setupTest();
 
-  expect(
+  await expect(
     makeJudgeServerSession({
       socketPath: ctx.socketPath,
       command: [process.execPath, '--eval', ''],

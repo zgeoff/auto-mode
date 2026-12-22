@@ -29,5 +29,5 @@ test('it settles the waited signal at the first wait', async () => {
 
   await clock.wait(10);
 
-  expect(clock.waited).resolves.toBeUndefined();
+  await expect(clock.waited).resolves.toBeUndefined();
 });

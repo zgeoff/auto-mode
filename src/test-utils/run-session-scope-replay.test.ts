@@ -386,7 +386,7 @@ test('it places every checkout of a scope file in the action repository', async 
 test('it rejects a recording that names a case the corpus lacks', async () => {
   const ctx = await setupTest();
 
-  expect(
+  await expect(
     runSessionScopeReplay({
       recording: buildMockTaskScopeSessions({
         sessions: [{ name: 'one', entries: [{ case: 'R9' }] }],

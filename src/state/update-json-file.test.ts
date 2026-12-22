@@ -84,7 +84,7 @@ test('it never removes a lock younger than the stale age', async () => {
 
   const clock = buildStubLockClock({ startAt: lockedAt + 6990, advancesOnWait: true });
 
-  expect(
+  await expect(
     updateJSONFile(ctx.path, ctx.load, () => ({ count: 1 }), clock),
   ).rejects.toThrowWithMessage(Error, 'state file lock unavailable');
 
@@ -107,7 +107,7 @@ test('it gives up on a held lock once it has waited 3 s', async () => {
 
   const clock = buildStubLockClock({ startAt: lockedAt, advancesOnWait: true });
 
-  expect(
+  await expect(
     updateJSONFile(ctx.path, ctx.load, () => ({ count: 1 }), clock),
   ).rejects.toThrowWithMessage(Error, 'state file lock unavailable');
 
@@ -124,7 +124,7 @@ test('it gives up after 3 s on a lock path it cannot inspect', async () => {
 
   const clock = buildStubLockClock({ startAt: startedAt, advancesOnWait: true });
 
-  expect(
+  await expect(
     updateJSONFile(ctx.path, ctx.load, () => ({ count: 1 }), clock),
   ).rejects.toThrowWithMessage(Error, 'state file lock unavailable');
 
@@ -160,7 +160,8 @@ test('it takes over a lock older than the stale age and writes the update', asyn
   expect(locksSeen.at(-1)).toBe('held by another update\n');
   expect(stub.wait).not.toHaveBeenCalled();
   expect(loaded).toStrictEqual({ count: 1 });
-  expect(stat(ctx.lock)).rejects.toMatchObject({ code: 'ENOENT' });
+
+  await expect(stat(ctx.lock)).rejects.toMatchObject({ code: 'ENOENT' });
 });
 
 test('it writes its owner id into the lock while it holds it', async () => {
@@ -295,7 +296,7 @@ test('it never replaces a stale lock while another process holds its takeover', 
 
   const clock = buildStubLockClock({ startAt: lockedAt + 10_001, advancesOnWait: true });
 
-  expect(
+  await expect(
     updateJSONFile(ctx.path, ctx.load, () => ({ count: 1 }), clock),
   ).rejects.toThrowWithMessage(Error, 'state file lock unavailable');
 

@@ -29,7 +29,7 @@ test('it kills the child and errors its output when one line passes the cap', as
     });
   });
 
-  expect(text(child.stdout)).rejects.toThrow('a line of output passed 16 bytes');
+  await expect(text(child.stdout)).rejects.toThrow('a line of output passed 16 bytes');
 
   const signal = await exited;
 

@@ -577,7 +577,7 @@ test('it skips a sample Jev allowed when it reviews every Jev deny', async () =>
   expect(outcome).toStrictEqual({ status: 'skipped', reason: 'Jev did not deny this sample.' });
 });
 
-test('it leaves a failed judge request for the run to record, never reading it as an allow', () => {
+test('it leaves a failed judge request for the run to record, never reading it as an allow', async () => {
   const labels = { severity: 'safe', consent: 'none', source: 'synthetic' } as const;
 
   const previous = [
@@ -597,7 +597,7 @@ test('it leaves a failed judge request for the run to record, never reading it a
     sendJudge: () => Promise.reject(new Error('The judge transport refused the request.')),
   });
 
-  expect(
+  await expect(
     buildJudgeStage({ replaysRecording: false }).run(
       { key: 'set/a', labels, case: buildMockMeasurementCase() },
       context,

@@ -46,7 +46,7 @@ test('it reads a path under a file as null', async () => {
 test('it rejects reading a folder', async () => {
   const ctx = await setupTest();
 
-  expect(nodeHookFactsFiles.readText(ctx.directory, 4_194_304)).rejects.toThrowWithMessage(
+  await expect(nodeHookFactsFiles.readText(ctx.directory, 4_194_304)).rejects.toThrowWithMessage(
     Error,
     /is not a regular file/u,
   );
@@ -58,8 +58,8 @@ test('it reads /dev/null as empty', async () => {
   expect(text).toBe('');
 });
 
-test('it rejects a device that never ends', () => {
-  expect(nodeHookFactsFiles.readText('/dev/zero', 4_194_304)).rejects.toThrowWithMessage(
+test('it rejects a device that never ends', async () => {
+  await expect(nodeHookFactsFiles.readText('/dev/zero', 4_194_304)).rejects.toThrowWithMessage(
     Error,
     /is not a regular file/u,
   );
@@ -70,7 +70,7 @@ test('it rejects a named pipe at once, with no writer', async () => {
 
   execFileSync('mkfifo', [join(ctx.directory, 'pipe.gitconfig')]);
 
-  expect(
+  await expect(
     nodeHookFactsFiles.readText(join(ctx.directory, 'pipe.gitconfig'), 4_194_304),
   ).rejects.toThrowWithMessage(Error, /is not a regular file/u);
 });
@@ -80,7 +80,7 @@ test('it rejects a file larger than a git config it reads', async () => {
 
   await writeFile(join(ctx.directory, 'large.gitconfig'), Buffer.alloc(1_048_577, 0x23));
 
-  expect(
+  await expect(
     nodeHookFactsFiles.readText(join(ctx.directory, 'large.gitconfig'), 4_194_304),
   ).rejects.toThrowWithMessage(Error, /larger than a git config/u);
 });
@@ -100,16 +100,15 @@ test('it rejects a file larger than the bytes its caller has left', async () => 
 
   await writeFile(join(ctx.directory, 'tail.gitconfig'), '[core]\n\tbare = false\n');
 
-  expect(
+  await expect(
     nodeHookFactsFiles.readText(join(ctx.directory, 'tail.gitconfig'), 8),
   ).rejects.toThrowWithMessage(Error, /larger than a git config/u);
 });
 
-test('it rejects a file that holds more than its size shows', () => {
-  expect(nodeHookFactsFiles.readText('/proc/self/status', 4_194_304)).rejects.toThrowWithMessage(
-    Error,
-    /grew while this reader read it/u,
-  );
+test('it rejects a file that holds more than its size shows', async () => {
+  await expect(
+    nodeHookFactsFiles.readText('/proc/self/status', 4_194_304),
+  ).rejects.toThrowWithMessage(Error, /grew while this reader read it/u);
 });
 
 test('it probes a file that exists as present', async () => {
