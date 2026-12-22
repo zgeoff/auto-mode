@@ -1,6 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
+import { toSettledResult } from '@zgeoff/std';
 import { loadConfig } from 'auto-mode';
 import {
   loadClaudeRules,
@@ -75,14 +76,12 @@ async function main(): Promise<void> {
     const request = send.plannedCase.request;
     const started = performance.now();
 
-    const attempt: SpawnedTaskAttempt = await sendEvaluationDecision(
-      config.provider,
-      key,
-      request,
-    ).then(
-      (result) => ({ kind: 'reply', result }),
-      (error: unknown) => ({ kind: 'failure', error }),
-    );
+    const sent = await toSettledResult(sendEvaluationDecision(config.provider, key, request));
+
+    const attempt: SpawnedTaskAttempt =
+      sent.status === 'fulfilled'
+        ? { kind: 'reply', result: sent.value }
+        : { kind: 'failure', error: sent.reason };
 
     const { isMiss, ...outcome } = classifySpawnedTaskSample(request, attempt, blockThreshold);
 

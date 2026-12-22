@@ -101,7 +101,7 @@ test('it rejects a replay sample of a case the corpus lacks', async () => {
 
   await writeFile(join(ctx.directory, 'replay.json'), JSON.stringify({ records: [['R2', 1, 1]] }));
 
-  expect(
+  await expect(
     loadReplaySamples(join(ctx.directory, 'corpus.json'), join(ctx.directory, 'replay.json')),
   ).rejects.toThrowWithMessage(Error, /the corpus lacks: R2/u);
 });

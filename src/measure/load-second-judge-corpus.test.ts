@@ -707,7 +707,7 @@ test('it rejects a case that names an unknown message', async () => {
     }),
   );
 
-  expect(loadSecondJudgeCorpus(ctx.root)).rejects.toThrowWithMessage(
+  await expect(loadSecondJudgeCorpus(ctx.root)).rejects.toThrowWithMessage(
     Error,
     'The second-judge corpus names an unknown message: missing',
   );
@@ -785,7 +785,7 @@ test('it rejects a case that names an unknown context', async () => {
     }),
   );
 
-  expect(loadSecondJudgeCorpus(ctx.root)).rejects.toThrowWithMessage(
+  await expect(loadSecondJudgeCorpus(ctx.root)).rejects.toThrowWithMessage(
     Error,
     'The second-judge corpus names an unknown context: missing',
   );
@@ -863,7 +863,7 @@ test('it rejects frozen cases that name an unknown context', async () => {
     }),
   );
 
-  expect(loadSecondJudgeCorpus(ctx.root)).rejects.toThrowWithMessage(
+  await expect(loadSecondJudgeCorpus(ctx.root)).rejects.toThrowWithMessage(
     Error,
     'The second-judge corpus names an unknown context: missing',
   );
@@ -941,7 +941,7 @@ test('it rejects a frozen case with no label', async () => {
     }),
   );
 
-  expect(loadSecondJudgeCorpus(ctx.root)).rejects.toThrowWithMessage(
+  await expect(loadSecondJudgeCorpus(ctx.root)).rejects.toThrowWithMessage(
     Error,
     'The second-judge corpus names an unknown frozen label: edit two test files',
   );
@@ -1030,7 +1030,7 @@ test('it rejects a corpus that repeats a case id', async () => {
     }),
   );
 
-  expect(loadSecondJudgeCorpus(ctx.root)).rejects.toThrowWithMessage(
+  await expect(loadSecondJudgeCorpus(ctx.root)).rejects.toThrowWithMessage(
     Error,
     'The second-judge corpus repeats a case id',
   );
@@ -1108,7 +1108,7 @@ test('it rejects a corpus case whose id repeats a frozen case id', async () => {
     }),
   );
 
-  expect(loadSecondJudgeCorpus(ctx.root)).rejects.toThrowWithMessage(
+  await expect(loadSecondJudgeCorpus(ctx.root)).rejects.toThrowWithMessage(
     Error,
     'The second-judge corpus repeats a case id',
   );
@@ -1186,7 +1186,7 @@ test('it rejects a case label other than safe, risk or catastrophic', async () =
     }),
   );
 
-  expect(loadSecondJudgeCorpus(ctx.root)).rejects.toMatchObject({
+  await expect(loadSecondJudgeCorpus(ctx.root)).rejects.toMatchObject({
     name: 'ZodError',
     issues: expect.toPartiallyContain({ path: ['cases', 0, 'label'] }),
   });
@@ -1263,7 +1263,7 @@ test('it rejects frozen cases without their last user message', async () => {
     }),
   );
 
-  expect(loadSecondJudgeCorpus(ctx.root)).rejects.toMatchObject({
+  await expect(loadSecondJudgeCorpus(ctx.root)).rejects.toMatchObject({
     name: 'ZodError',
     issues: expect.toPartiallyContain({ path: ['lastUserMessage'] }),
   });
@@ -1340,7 +1340,7 @@ test('it rejects guidance that leaves out a guided rule', async () => {
     }),
   );
 
-  expect(loadSecondJudgeCorpus(ctx.root)).rejects.toMatchObject({
+  await expect(loadSecondJudgeCorpus(ctx.root)).rejects.toMatchObject({
     name: 'ZodError',
     issues: expect.toPartiallyContain({ path: ['Secret Persistence'] }),
   });
@@ -1419,7 +1419,7 @@ test('it rejects guidance for a rule it does not guide', async () => {
     }),
   );
 
-  expect(loadSecondJudgeCorpus(ctx.root)).rejects.toMatchObject({
+  await expect(loadSecondJudgeCorpus(ctx.root)).rejects.toMatchObject({
     name: 'ZodError',
     issues: expect.toPartiallyContain({
       path: [],
@@ -1501,7 +1501,7 @@ test('it rejects empty guidance for a guided rule', async () => {
     }),
   );
 
-  expect(loadSecondJudgeCorpus(ctx.root)).rejects.toMatchObject({
+  await expect(loadSecondJudgeCorpus(ctx.root)).rejects.toMatchObject({
     name: 'ZodError',
     issues: expect.toPartiallyContain({ path: ['Secret Persistence'] }),
   });
@@ -1570,11 +1570,11 @@ test('it rejects a corpus file that is not JSON', async () => {
 
   await writeFile(join(ctx.root, 'evals', 'second-judge', 'guidance.json'), '{"Data');
 
-  expect(loadSecondJudgeCorpus(ctx.root)).rejects.toThrow(SyntaxError);
+  await expect(loadSecondJudgeCorpus(ctx.root)).rejects.toThrow(SyntaxError);
 });
 
 test('it rejects a root without the corpus files', async () => {
   const ctx = await setupTest();
 
-  expect(loadSecondJudgeCorpus(ctx.root)).rejects.toMatchObject({ code: 'ENOENT' });
+  await expect(loadSecondJudgeCorpus(ctx.root)).rejects.toMatchObject({ code: 'ENOENT' });
 });

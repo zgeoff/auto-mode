@@ -2,6 +2,7 @@ import { expect, onTestFinished, test } from 'bun:test';
 import { mkdtemp, readFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { toSettledResult } from '@zgeoff/std';
 import * as z from 'zod';
 import { buildStubEditFileReader } from './build-stub-edit-file-reader.ts';
 
@@ -55,10 +56,10 @@ test('it places no directory in a checkout when none is given', async () => {
   expect(checkout).toBeNull();
 });
 
-test('it fails every checkout lookup with the checkout error given', () => {
+test('it fails every checkout lookup with the checkout error given', async () => {
   const reader = buildStubEditFileReader({ checkout: '/w/app', checkoutError: 'git failed' });
 
-  expect(reader.readCheckout('/w/app', {})).rejects.toThrowWithMessage(Error, 'git failed');
+  await expect(reader.readCheckout('/w/app', {})).rejects.toThrowWithMessage(Error, 'git failed');
 });
 
 test('it reads a listed file', async () => {
@@ -82,20 +83,20 @@ test('it fails to read a file that is not listed as a read of a missing file fai
     files: { [join(ctx.directory, 'a.ts')]: 'export const a = 1;\n' },
   });
 
-  const failure = await readFile(missing, 'utf8').then(
-    () => null,
-    (error: unknown) => error,
-  );
+  const failure = await toSettledResult(readFile(missing, 'utf8'));
 
   const real = z
     .object({
-      message: z.string(),
-      errno: z.number(),
-      code: z.string(),
-      syscall: z.string(),
-      path: z.string(),
+      status: z.literal('rejected'),
+      reason: z.object({
+        message: z.string(),
+        errno: z.number(),
+        code: z.string(),
+        syscall: z.string(),
+        path: z.string(),
+      }),
     })
     .parse(failure);
 
-  expect(reader.readFile(missing)).rejects.toMatchObject(real);
+  await expect(reader.readFile(missing)).rejects.toMatchObject(real.reason);
 });

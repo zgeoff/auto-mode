@@ -80,7 +80,7 @@ test('it rejects a recorded review without a process ID', async () => {
     })}\n`,
   );
 
-  expect(readStubClaudeRecords(ctx.recordPath)).rejects.toMatchObject({
+  await expect(readStubClaudeRecords(ctx.recordPath)).rejects.toMatchObject({
     issues: [expect.objectContaining({ path: ['pid'] })],
   });
 });

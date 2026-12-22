@@ -29,10 +29,10 @@ test('it applies overrides on top of the defaults', () => {
   });
 });
 
-test('it rejects a judge request the test did not wire', () => {
+test('it rejects a judge request the test did not wire', async () => {
   const context = buildMockStageContext();
 
-  expect(context.sendJudge({ user: 'Review this deny.' })).rejects.toThrowWithMessage(
+  await expect(context.sendJudge({ user: 'Review this deny.' })).rejects.toThrowWithMessage(
     Error,
     'The stage sent a judge request.',
   );

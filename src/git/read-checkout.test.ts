@@ -123,13 +123,13 @@ test('it finds no checkout when the nearest .git file names no git directory', a
   await mkdir(join(ctx.directory, 'app', 'lib'));
   await writeFile(join(ctx.directory, 'app', 'lib', '.git'), 'not a link\n');
 
-  expect(readCheckout(join(ctx.directory, 'app', 'lib'), {})).resolves.toBeNull();
+  await expect(readCheckout(join(ctx.directory, 'app', 'lib'), {})).resolves.toBeNull();
 });
 
-test('it finds no checkout when the walk reaches the root without a .git', () => {
+test('it finds no checkout when the walk reaches the root without a .git', async () => {
   // A sandbox can place a .git above the system temp directory, so the walk
   // starts at the root, the one directory every host shares.
-  expect(readCheckout('/', {})).resolves.toBeNull();
+  await expect(readCheckout('/', {})).resolves.toBeNull();
 });
 
 test('it finds no checkout above the stop directory', async () => {
@@ -138,7 +138,7 @@ test('it finds no checkout above the stop directory', async () => {
   await runGit(ctx.directory, readGitEnv(ctx.directory), ['init', '--quiet', 'app']);
   await mkdir(join(ctx.directory, 'app', 'notes', 'drafts'), { recursive: true });
 
-  expect(
+  await expect(
     readCheckout(
       join(ctx.directory, 'app', 'notes', 'drafts'),
       {},
@@ -173,7 +173,7 @@ test.each([['GIT_DIR'], ['GIT_WORK_TREE'], ['GIT_COMMON_DIR']])(
 
     await runGit(ctx.directory, readGitEnv(ctx.directory), ['init', '--quiet', 'app']);
 
-    expect(
+    await expect(
       readCheckout(join(ctx.directory, 'app'), { [name]: '/elsewhere/.git' }),
     ).resolves.toBeNull();
   },

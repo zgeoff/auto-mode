@@ -110,7 +110,7 @@ test('#loadConfig refuses a config file it cannot read', async () => {
 
   await mkdir(ctx.configFile);
 
-  expect(
+  await expect(
     loadConfig(ctx.configFile, buildMockHostEnvironment({ env: {}, home: ctx.directory })),
   ).rejects.toThrowWithMessage(Error, 'auto-mode configuration unreadable');
 });
@@ -120,7 +120,7 @@ test('#loadConfig refuses a config that is not JSON', async () => {
 
   await writeFile(ctx.configFile, 'oops {');
 
-  expect(
+  await expect(
     loadConfig(ctx.configFile, buildMockHostEnvironment({ env: {}, home: ctx.directory })),
   ).rejects.toThrowWithMessage(Error, `${ctx.configFile} is not valid JSON`);
 });
@@ -130,7 +130,7 @@ test('#loadConfig refuses a config that is not an object', async () => {
 
   await writeFile(ctx.configFile, '[]');
 
-  expect(
+  await expect(
     loadConfig(ctx.configFile, buildMockHostEnvironment({ env: {}, home: ctx.directory })),
   ).rejects.toThrowWithMessage(
     Error,
@@ -143,7 +143,7 @@ test('#loadConfig names the built-in kinds when a role names one that is not', a
 
   await writeFile(ctx.configFile, JSON.stringify({ decision: { classifier: 'gpt' } }));
 
-  expect(
+  await expect(
     loadConfig(ctx.configFile, buildMockHostEnvironment({ env: {}, home: ctx.directory })),
   ).rejects.toThrowWithMessage(
     Error,
@@ -383,7 +383,7 @@ test('#loadConfig refuses a judgeOverturns value other than consent or any', asy
 
   await writeFile(ctx.configFile, JSON.stringify({ decision: { judgeOverturns: 'misread' } }));
 
-  expect(
+  await expect(
     loadConfig(ctx.configFile, buildMockHostEnvironment({ env: {}, home: ctx.directory })),
   ).rejects.toThrowWithMessage(Error, /→ at decision\.judgeOverturns$/u);
 });
@@ -393,7 +393,7 @@ test('#loadConfig refuses a classifier of the claude-code kind, which only judge
 
   await writeFile(ctx.configFile, JSON.stringify({ decision: { classifier: 'claude-code' } }));
 
-  expect(
+  await expect(
     loadConfig(ctx.configFile, buildMockHostEnvironment({ env: {}, home: ctx.directory })),
   ).rejects.toThrowWithMessage(
     Error,
@@ -406,7 +406,7 @@ test('#loadConfig refuses a classifier of a Messages API kind, which only judges
 
   await writeFile(ctx.configFile, JSON.stringify({ decision: { classifier: 'glm' } }));
 
-  expect(
+  await expect(
     loadConfig(ctx.configFile, buildMockHostEnvironment({ env: {}, home: ctx.directory })),
   ).rejects.toThrowWithMessage(
     Error,
@@ -419,7 +419,7 @@ test('#loadConfig refuses a judge of the jev kind, which cannot write a reason',
 
   await writeFile(ctx.configFile, JSON.stringify({ decision: { judge: 'jev' } }));
 
-  expect(
+  await expect(
     loadConfig(ctx.configFile, buildMockHostEnvironment({ env: {}, home: ctx.directory })),
   ).rejects.toThrowWithMessage(
     Error,
@@ -552,7 +552,7 @@ test('#loadConfig refuses a decision role that names a dropped entry', async () 
     JSON.stringify({ classifiers: { mine: { kind: 'gpt' } }, decision: { classifier: 'mine' } }),
   );
 
-  expect(
+  await expect(
     loadConfig(ctx.configFile, buildMockHostEnvironment({ env: {}, home: ctx.directory })),
   ).rejects.toThrowWithMessage(
     Error,
@@ -565,7 +565,7 @@ test('#loadConfig refuses a decision role that names no entry and no built-in ki
 
   await writeFile(ctx.configFile, JSON.stringify({ decision: { judge: 'nobody' } }));
 
-  expect(
+  await expect(
     loadConfig(ctx.configFile, buildMockHostEnvironment({ env: {}, home: ctx.directory })),
   ).rejects.toThrowWithMessage(
     Error,
@@ -587,7 +587,7 @@ test.each([
 
   await writeFile(ctx.configFile, JSON.stringify({ [key]: value }));
 
-  expect(
+  await expect(
     loadConfig(ctx.configFile, buildMockHostEnvironment({ env: {}, home: ctx.directory })),
   ).rejects.toThrowWithMessage(
     Error,
@@ -600,7 +600,7 @@ test('#loadConfig refuses the retired decision.minConfidence key and names it', 
 
   await writeFile(ctx.configFile, JSON.stringify({ decision: { minConfidence: 0.8 } }));
 
-  expect(
+  await expect(
     loadConfig(ctx.configFile, buildMockHostEnvironment({ env: {}, home: ctx.directory })),
   ).rejects.toThrowWithMessage(
     Error,
@@ -616,7 +616,7 @@ test.each([
 
   await writeFile(ctx.configFile, JSON.stringify({ decision: { blockThreshold } }));
 
-  expect(
+  await expect(
     loadConfig(ctx.configFile, buildMockHostEnvironment({ env: {}, home: ctx.directory })),
   ).rejects.toThrowWithMessage(Error, /→ at decision\.blockThreshold$/u);
 });
@@ -696,7 +696,7 @@ test('#loadConfig rejects an empty protected branch pattern', async () => {
 
   await writeFile(ctx.configFile, JSON.stringify({ protectedBranches: [''] }));
 
-  expect(
+  await expect(
     loadConfig(ctx.configFile, buildMockHostEnvironment({ env: {}, home: ctx.directory })),
   ).rejects.toThrow('is not a valid config');
 });
@@ -738,7 +738,7 @@ test('#loadConfig refuses the old capture folder key and names capture.directory
 
   await writeFile(ctx.configFile, '{"capture":{"enabled":true,"dir":"/var/captures"}}');
 
-  expect(
+  await expect(
     loadConfig(ctx.configFile, buildMockHostEnvironment({ env: {}, home: ctx.directory })),
   ).rejects.toThrowWithMessage(
     Error,
@@ -751,7 +751,7 @@ test('#loadConfig refuses a capture block with a key it does not know', async ()
 
   await writeFile(ctx.configFile, JSON.stringify({ capture: { enabled: true, path: '/x' } }));
 
-  expect(
+  await expect(
     loadConfig(ctx.configFile, buildMockHostEnvironment({ env: {}, home: ctx.directory })),
   ).rejects.toThrowWithMessage(Error, /capture/u);
 });
@@ -820,7 +820,7 @@ test.each([
       `{"classifiers":{"${id}":{"kind":"gpt"}},"decision":{"classifier":"${id}"}}`,
     );
 
-    expect(
+    await expect(
       loadConfig(ctx.configFile, buildMockHostEnvironment({ env: {}, home: ctx.directory })),
     ).rejects.toThrowWithMessage(Error, `${ctx.configFile}: decision.classifier ${refusal}`);
   },

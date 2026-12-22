@@ -51,7 +51,7 @@ test('it throws on a stat line without a start time', async () => {
   await mkdir(join(ctx.directory, '42'));
   await writeFile(join(ctx.directory, '42', 'stat'), '42 (sleep) S 1\n');
 
-  expect(loadProcessState(42, ctx.directory)).rejects.toThrowWithMessage(
+  await expect(loadProcessState(42, ctx.directory)).rejects.toThrowWithMessage(
     Error,
     'unreadable process stat for 42',
   );
@@ -62,7 +62,7 @@ test('it rethrows a read failure other than a missing process', async () => {
 
   await mkdir(join(ctx.directory, '42', 'stat'), { recursive: true });
 
-  expect(loadProcessState(42, ctx.directory)).rejects.toMatchObject({ code: 'EISDIR' });
+  await expect(loadProcessState(42, ctx.directory)).rejects.toMatchObject({ code: 'EISDIR' });
 });
 
 test('it reads nothing for a process that exits while its stat file is read', async () => {

@@ -52,7 +52,7 @@ test('it finds no entry above the stop directory', async () => {
   await mkdir(join(ctx.directory, '.git'));
   await mkdir(join(ctx.directory, 'notes'));
 
-  expect(
+  await expect(
     readGitEntry(join(ctx.directory, 'notes'), join(ctx.directory, 'notes')),
   ).resolves.toBeNull();
 });
@@ -62,5 +62,7 @@ test('it finds no entry when the start sits below a file', async () => {
 
   await writeFile(join(ctx.directory, 'blocker'), '');
 
-  expect(readGitEntry(join(ctx.directory, 'blocker', 'inner'), ctx.directory)).resolves.toBeNull();
+  await expect(
+    readGitEntry(join(ctx.directory, 'blocker', 'inner'), ctx.directory),
+  ).resolves.toBeNull();
 });

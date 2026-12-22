@@ -118,7 +118,7 @@ test.each([
       probabilities: { allow: 0.1, block: 0.1, ask: 0.8 },
     },
   ],
-])('it rejects an answer with %s as a malformed response', (_label, answer) => {
+])('it rejects an answer with %s as a malformed response', async (_label, answer) => {
   network.use(
     http.post(DECISION_URL, () =>
       HttpResponse.json({
@@ -136,12 +136,12 @@ test.each([
     { fetch, signal: new AbortController().signal },
   );
 
-  expect(response).rejects.toThrowWithMessage(
+  await expect(response).rejects.toThrowWithMessage(
     DecisionRequestError,
     /^Decision API returned a malformed response$/u,
   );
 
-  expect(response).rejects.toMatchObject({
+  await expect(response).rejects.toMatchObject({
     reason: 'invalid-response',
     requestBytes: expect.toBePositive(),
   });
@@ -150,36 +150,39 @@ test.each([
 test.each([
   ['no answer', []],
   ['an extra answer', ['rule_0', 'extra']],
-] as const)('it rejects %s for one question as an incomplete answer set', (_label, answerIDs) => {
-  network.use(
-    http.post(DECISION_URL, () =>
-      HttpResponse.json<DecisionResponse>({
-        model: 'jev-1.13.0',
-        answers: Object.fromEntries(answerIDs.map((id) => [id, buildMockDecisionAnswer()])),
-        usage: { input_tokens: 400 },
-      }),
-    ),
-  );
+] as const)(
+  'it rejects %s for one question as an incomplete answer set',
+  async (_label, answerIDs) => {
+    network.use(
+      http.post(DECISION_URL, () =>
+        HttpResponse.json<DecisionResponse>({
+          model: 'jev-1.13.0',
+          answers: Object.fromEntries(answerIDs.map((id) => [id, buildMockDecisionAnswer()])),
+          usage: { input_tokens: 400 },
+        }),
+      ),
+    );
 
-  const response = sendDecision(
-    buildMockProviderConfig(),
-    'test-key',
-    buildMockDecisionRequest({ rules: { rule_0: buildMockDecisionRule() } }),
-    { fetch, signal: new AbortController().signal },
-  );
+    const response = sendDecision(
+      buildMockProviderConfig(),
+      'test-key',
+      buildMockDecisionRequest({ rules: { rule_0: buildMockDecisionRule() } }),
+      { fetch, signal: new AbortController().signal },
+    );
 
-  expect(response).rejects.toThrowWithMessage(
-    DecisionRequestError,
-    /^Decision API returned an incomplete answer set$/u,
-  );
+    await expect(response).rejects.toThrowWithMessage(
+      DecisionRequestError,
+      /^Decision API returned an incomplete answer set$/u,
+    );
 
-  expect(response).rejects.toMatchObject({
-    reason: 'invalid-response',
-    requestBytes: expect.toBePositive(),
-  });
-});
+    await expect(response).rejects.toMatchObject({
+      reason: 'invalid-response',
+      requestBytes: expect.toBePositive(),
+    });
+  },
+);
 
-test('it rejects an answer filed under a question it was not asked', () => {
+test('it rejects an answer filed under a question it was not asked', async () => {
   network.use(
     http.post(DECISION_URL, () =>
       HttpResponse.json<DecisionResponse>({
@@ -199,12 +202,12 @@ test('it rejects an answer filed under a question it was not asked', () => {
     { fetch, signal: new AbortController().signal },
   );
 
-  expect(response).rejects.toThrowWithMessage(
+  await expect(response).rejects.toThrowWithMessage(
     DecisionRequestError,
     /^Decision API omitted a requested answer$/u,
   );
 
-  expect(response).rejects.toMatchObject({
+  await expect(response).rejects.toMatchObject({
     reason: 'invalid-response',
     requestBytes: expect.toBePositive(),
   });
@@ -218,7 +221,7 @@ test.each([
   ['another winner at a sum of 0.99', { allow: 0.18, block: 0.81 }],
 ])(
   'it rejects probabilities with %s rather than turning them into an allow',
-  (_label, probabilities) => {
+  async (_label, probabilities) => {
     decisionAnswers.set(
       'rule_0',
       buildMockDecisionAnswer({ choice: 'allow', confidence: 0.8, probabilities }),
@@ -231,19 +234,19 @@ test.each([
       { fetch, signal: new AbortController().signal },
     );
 
-    expect(response).rejects.toThrowWithMessage(
+    await expect(response).rejects.toThrowWithMessage(
       DecisionRequestError,
       /^Decision API returned invalid probabilities$/u,
     );
 
-    expect(response).rejects.toMatchObject({
+    await expect(response).rejects.toMatchObject({
       reason: 'invalid-response',
       requestBytes: expect.toBePositive(),
     });
   },
 );
 
-test('it aborts a request when its signal fires and reports the request size', () => {
+test('it aborts a request when its signal fires and reports the request size', async () => {
   const timer = new AbortController();
 
   network.use(
@@ -261,16 +264,19 @@ test('it aborts a request when its signal fires and reports the request size', (
     signal: timer.signal,
   });
 
-  expect(response).rejects.toThrowWithMessage(DecisionRequestError, /^Decision request aborted$/u);
+  await expect(response).rejects.toThrowWithMessage(
+    DecisionRequestError,
+    /^Decision request aborted$/u,
+  );
 
-  expect(response).rejects.toMatchObject({
+  await expect(response).rejects.toMatchObject({
     reason: 'aborted',
     requestBytes: expect.toBePositive(),
     cause: { name: 'AbortError' },
   });
 });
 
-test('it aborts a request when its signal fires while the response body is read', () => {
+test('it aborts a request when its signal fires while the response body is read', async () => {
   const timer = new AbortController();
 
   network.use(
@@ -291,16 +297,19 @@ test('it aborts a request when its signal fires while the response body is read'
     signal: timer.signal,
   });
 
-  expect(response).rejects.toThrowWithMessage(DecisionRequestError, /^Decision request aborted$/u);
+  await expect(response).rejects.toThrowWithMessage(
+    DecisionRequestError,
+    /^Decision request aborted$/u,
+  );
 
-  expect(response).rejects.toMatchObject({
+  await expect(response).rejects.toMatchObject({
     reason: 'aborted',
     requestBytes: expect.toBePositive(),
     cause: { name: 'AbortError' },
   });
 });
 
-test('it reports a failed connection as a network failure', () => {
+test('it reports a failed connection as a network failure', async () => {
   network.use(http.post(DECISION_URL, () => HttpResponse.error()));
 
   const response = sendDecision(buildMockProviderConfig(), 'test-key', buildMockDecisionRequest(), {
@@ -308,18 +317,18 @@ test('it reports a failed connection as a network failure', () => {
     signal: new AbortController().signal,
   });
 
-  expect(response).rejects.toThrowWithMessage(
+  await expect(response).rejects.toThrowWithMessage(
     DecisionRequestError,
     /^Decision API request failed$/u,
   );
 
-  expect(response).rejects.toMatchObject({
+  await expect(response).rejects.toMatchObject({
     reason: 'network',
     requestBytes: expect.toBePositive(),
   });
 });
 
-test('it refuses oversized input before a request without truncating it', () => {
+test('it refuses oversized input before a request without truncating it', async () => {
   const requested = mock();
 
   network.use(
@@ -342,12 +351,12 @@ test('it refuses oversized input before a request without truncating it', () => 
     { fetch, signal: new AbortController().signal },
   );
 
-  expect(response).rejects.toThrowWithMessage(
+  await expect(response).rejects.toThrowWithMessage(
     DecisionRequestError,
     /^Decision input exceeds 100000 bytes; refusing to truncate the action or user message$/u,
   );
 
-  expect(response).rejects.toMatchObject({
+  await expect(response).rejects.toMatchObject({
     reason: 'request-too-large',
     requestBytes: expect.toBeWithin(100_001, Infinity),
   });
@@ -355,7 +364,7 @@ test('it refuses oversized input before a request without truncating it', () => 
   expect(requested).not.toHaveBeenCalled();
 });
 
-test('it omits the response body from an HTTP error', () => {
+test('it omits the response body from an HTTP error', async () => {
   network.use(
     http.post(DECISION_URL, () => HttpResponse.text('private request content', { status: 401 })),
   );
@@ -365,18 +374,18 @@ test('it omits the response body from an HTTP error', () => {
     signal: new AbortController().signal,
   });
 
-  expect(response).rejects.toThrowWithMessage(
+  await expect(response).rejects.toThrowWithMessage(
     DecisionRequestError,
     /^Decision API returned HTTP 401$/u,
   );
 
-  expect(response).rejects.toMatchObject({
+  await expect(response).rejects.toMatchObject({
     reason: 'http-status',
     requestBytes: expect.toBePositive(),
   });
 });
 
-test('it discards a malformed JSON body instead of exposing credential fragments', () => {
+test('it discards a malformed JSON body instead of exposing credential fragments', async () => {
   network.use(http.post(DECISION_URL, () => HttpResponse.text('test-secret-prefix {')));
 
   const response = sendDecision(
@@ -386,12 +395,12 @@ test('it discards a malformed JSON body instead of exposing credential fragments
     { fetch, signal: new AbortController().signal },
   );
 
-  expect(response).rejects.toThrowWithMessage(
+  await expect(response).rejects.toThrowWithMessage(
     DecisionRequestError,
     /^Decision API returned invalid JSON$/u,
   );
 
-  expect(response).rejects.toMatchObject({
+  await expect(response).rejects.toMatchObject({
     reason: 'invalid-response',
     requestBytes: expect.toBePositive(),
   });
@@ -544,7 +553,7 @@ test('it reads answers over the choice set its caller names', async () => {
   });
 });
 
-test('it rejects an answer over choices outside the set its caller names', () => {
+test('it rejects an answer over choices outside the set its caller names', async () => {
   const response = sendDecision(
     buildMockProviderConfig(),
     'test-key',
@@ -561,7 +570,7 @@ test('it rejects an answer over choices outside the set its caller names', () =>
     { fetch, signal: new AbortController().signal, choices: ['rule_0', 'none', 'unclear'] },
   );
 
-  expect(response).rejects.toThrowWithMessage(
+  await expect(response).rejects.toThrowWithMessage(
     DecisionRequestError,
     /^Decision API returned a malformed response$/u,
   );
@@ -585,7 +594,7 @@ test('it sends the request through the fetch its caller supplies', async () => {
   expect(result.model).toBe('jev-1.13.0');
 });
 
-test('it reports a request its timeout signal ends as aborted', () => {
+test('it reports a request its timeout signal ends as aborted', async () => {
   const timer = new AbortController();
 
   network.use(
@@ -603,16 +612,19 @@ test('it reports a request its timeout signal ends as aborted', () => {
     signal: timer.signal,
   });
 
-  expect(response).rejects.toThrowWithMessage(DecisionRequestError, /^Decision request aborted$/u);
+  await expect(response).rejects.toThrowWithMessage(
+    DecisionRequestError,
+    /^Decision request aborted$/u,
+  );
 
-  expect(response).rejects.toMatchObject({
+  await expect(response).rejects.toMatchObject({
     reason: 'aborted',
     requestBytes: expect.toBePositive(),
     cause: { name: 'TimeoutError' },
   });
 });
 
-test('it reports the HTTP status when Jev rejects a request with no question as invalid', () => {
+test('it reports the HTTP status when Jev rejects a request with no question as invalid', async () => {
   const response = sendDecision(
     buildMockProviderConfig(),
     'test-key',
@@ -620,12 +632,12 @@ test('it reports the HTTP status when Jev rejects a request with no question as 
     { fetch, signal: new AbortController().signal },
   );
 
-  expect(response).rejects.toThrowWithMessage(
+  await expect(response).rejects.toThrowWithMessage(
     DecisionRequestError,
     /^Decision API returned HTTP 422$/u,
   );
 
-  expect(response).rejects.toMatchObject({
+  await expect(response).rejects.toMatchObject({
     reason: 'http-status',
     requestBytes: expect.toBePositive(),
   });

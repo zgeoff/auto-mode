@@ -61,12 +61,12 @@ test.each([
     'a retargeted command loses the branch evidence',
     "do not apply the original checkout's branch evidence to that target",
   ],
-])('it keeps the guidance that %s in the decision framework', (_label, guidance) => {
-  expect(loadPolicy({}, 'decision.md')).resolves.toInclude(guidance);
+])('it keeps the guidance that %s in the decision framework', async (_label, guidance) => {
+  await expect(loadPolicy({}, 'decision.md')).resolves.toInclude(guidance);
 });
 
-test('it keeps the verified feature worktree requirement out of the decision framework', () => {
-  expect(loadPolicy({}, 'decision.md')).resolves.not.toInclude('verified feature worktree');
+test('it keeps the verified feature worktree requirement out of the decision framework', async () => {
+  await expect(loadPolicy({}, 'decision.md')).resolves.not.toInclude('verified feature worktree');
 });
 
 test('it puts the rules where the marker was', async () => {
@@ -89,7 +89,7 @@ test('it refuses a classifier file that has nowhere to put the rules', async () 
   await writeFile(ctx.classifierPath, 'no marker here');
   await writeFile(ctx.rulesPath, 'RULES');
 
-  expect(
+  await expect(
     loadPolicy({ classifierPath: ctx.classifierPath, rulesPath: ctx.rulesPath }, 'decision.md'),
   ).rejects.toThrowWithMessage(Error, /has no <rules> line/u);
 });

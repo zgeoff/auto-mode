@@ -23,13 +23,13 @@ test('it loads the scope a session has recorded', async () => {
 
   await writeFile(ctx.path, JSON.stringify(recorded));
 
-  expect(loadSessionScope(ctx.path)).resolves.toStrictEqual(recorded);
+  await expect(loadSessionScope(ctx.path)).resolves.toStrictEqual(recorded);
 });
 
 test('it loads an empty scope for a session that has recorded nothing yet', async () => {
   const ctx = await setupTest();
 
-  expect(loadSessionScope(ctx.path)).resolves.toStrictEqual({
+  await expect(loadSessionScope(ctx.path)).resolves.toStrictEqual({
     worktrees: [],
     branches: [],
     pullRequests: [],
@@ -41,7 +41,7 @@ test('it loads an empty scope from a path it cannot read as a file', async () =>
 
   await mkdir(ctx.path);
 
-  expect(loadSessionScope(ctx.path)).resolves.toStrictEqual({
+  await expect(loadSessionScope(ctx.path)).resolves.toStrictEqual({
     worktrees: [],
     branches: [],
     pullRequests: [],
@@ -53,7 +53,7 @@ test('it loads an empty scope from a file that is not JSON', async () => {
 
   await writeFile(ctx.path, '{"worktrees": [');
 
-  expect(loadSessionScope(ctx.path)).resolves.toStrictEqual({
+  await expect(loadSessionScope(ctx.path)).resolves.toStrictEqual({
     worktrees: [],
     branches: [],
     pullRequests: [],
@@ -170,7 +170,7 @@ test.each([
 
   await writeFile(ctx.path, JSON.stringify(recorded));
 
-  expect(loadSessionScope(ctx.path)).resolves.toStrictEqual({
+  await expect(loadSessionScope(ctx.path)).resolves.toStrictEqual({
     worktrees: [],
     branches: [],
     pullRequests: [],

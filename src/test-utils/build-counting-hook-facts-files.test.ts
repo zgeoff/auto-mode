@@ -32,10 +32,9 @@ test('it passes on the rejection of the wrapped files', async () => {
 
   const counting = buildCountingHookFactsFiles(nodeHookFactsFiles);
 
-  expect(counting.files.readText(join(ctx.directory, 'config'), 8)).rejects.toThrowWithMessage(
-    Error,
-    /larger than a git config/u,
-  );
+  await expect(
+    counting.files.readText(join(ctx.directory, 'config'), 8),
+  ).rejects.toThrowWithMessage(Error, /larger than a git config/u);
 });
 
 test('it probes through the wrapped files', async () => {

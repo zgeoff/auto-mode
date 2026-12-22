@@ -12,5 +12,6 @@ if (!existsSync(artifact)) {
     stderr: 'inherit',
   });
 
-  process.exitCode = built.exitCode;
+  // exitCode is null when a signal ended the build, which would exit 0.
+  process.exitCode = built.exitCode ?? 1;
 }

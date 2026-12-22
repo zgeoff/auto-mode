@@ -6,11 +6,13 @@ import type {
   SDKResultMessage,
   SDKUserMessage,
 } from '@anthropic-ai/claude-agent-sdk';
+import { ignoreRejection } from '@zgeoff/std';
 import { match } from 'ts-pattern';
 import * as z from 'zod';
 import { resolveExecutable } from '../process/resolve-executable.ts';
 import { startCappedProcess } from '../process/start-capped-process.ts';
 import type { CappedProcess } from '../process/start-capped-process.ts';
+import { startJudgeReader } from './start-judge-reader.ts';
 import type { JudgeMessageReply, JudgeSession, JudgeTarget, ModelRequest } from './types.ts';
 
 interface Turn {
@@ -104,7 +106,9 @@ export function startJudgeSession(env: Readonly<Record<string, string | undefine
 
         return await runReview(target, request, signal);
       } finally {
-        void waitThenRelease(previous, turn.resolve);
+        // The next review waits for the one before this one too, which this one
+        // may have stopped waiting for at its deadline.
+        turn.resolve(previous);
       }
     },
     stop,
@@ -164,7 +168,7 @@ function startLiveProcess(
     },
   });
 
-  const stopProcess = (): void => {
+  const closeProcess = (): void => {
     if (closed) {
       return;
     }
@@ -219,7 +223,12 @@ function startLiveProcess(
     }
   };
 
-  void readMessages(stream, onMessage, stopProcess);
+  const reader = startJudgeReader({ messages: stream, onMessage, onEnd: closeProcess });
+
+  const stopProcess = (): void => {
+    closeProcess();
+    ignoreRejection(reader.stop(), 'stopping background work never rejects');
+  };
 
   return {
     key,
@@ -347,20 +356,6 @@ function buildChildEnv(
     .exhaustive();
 }
 
-async function readMessages(
-  stream: Query,
-  onMessage: (message: SDKMessage) => void,
-  onEnd: () => void,
-): Promise<void> {
-  try {
-    for await (const message of stream) {
-      onMessage(message);
-    }
-  } catch {}
-
-  onEnd();
-}
-
 async function sendClear(
   send: (text: string) => Promise<Readonly<Turn>>,
   stop: () => void,
@@ -414,36 +409,25 @@ function isFallbackReply(
   );
 }
 
-function waitUnlessAborted(
+async function waitUnlessAborted(
   previous: Readonly<Promise<void>>,
   signal: Readonly<AbortSignal>,
 ): Promise<void> {
-  return new Promise((resolve, reject) => {
-    const onAbort = (): void => {
-      reject(new DOMException('Judge review aborted', 'AbortError'));
-    };
+  const aborted = Promise.withResolvers<never>();
 
-    if (signal.aborted) {
-      onAbort();
+  const onAbort = (): void => {
+    aborted.reject(new DOMException('Judge review aborted', 'AbortError'));
+  };
 
-      return;
-    }
+  if (signal.aborted) {
+    throw new DOMException('Judge review aborted', 'AbortError');
+  }
 
-    signal.addEventListener('abort', onAbort, { once: true });
+  signal.addEventListener('abort', onAbort, { once: true });
 
-    void waitThenRelease(previous, () => {
-      signal.removeEventListener('abort', onAbort);
-
-      resolve();
-    });
-  });
-}
-
-async function waitThenRelease(
-  previous: Readonly<Promise<void>>,
-  release: () => void,
-): Promise<void> {
-  await previous;
-
-  release();
+  try {
+    await Promise.race([previous, aborted.promise]);
+  } finally {
+    signal.removeEventListener('abort', onAbort);
+  }
 }

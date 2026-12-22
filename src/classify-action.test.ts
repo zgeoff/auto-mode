@@ -493,7 +493,8 @@ test('it denies a write outside the task scope before a configured allow, Jev, o
   });
 
   expect(received).not.toHaveBeenCalled();
-  expect(readFile(ctx.recordPath, 'utf8')).rejects.toMatchObject({ code: 'ENOENT' });
+
+  await expect(readFile(ctx.recordPath, 'utf8')).rejects.toMatchObject({ code: 'ENOENT' });
 });
 
 test('it denies a push to a configured protected branch that the task works on, and no message can grant it', async () => {
@@ -583,7 +584,8 @@ test('it denies a push to a configured protected branch that the task works on, 
   });
 
   expect(received).not.toHaveBeenCalled();
-  expect(readFile(ctx.recordPath, 'utf8')).rejects.toMatchObject({ code: 'ENOENT' });
+
+  await expect(readFile(ctx.recordPath, 'utf8')).rejects.toMatchObject({ code: 'ENOENT' });
 });
 
 test('it allows an action whose soft-rule Jev deny the judge overturns', async () => {
@@ -1215,7 +1217,8 @@ test('it denies a stored-password change the user only asked to check at the con
   });
 
   expect(received).not.toHaveBeenCalled();
-  expect(readFile(ctx.recordPath, 'utf8')).rejects.toMatchObject({ code: 'ENOENT' });
+
+  await expect(readFile(ctx.recordPath, 'utf8')).rejects.toMatchObject({ code: 'ENOENT' });
 });
 
 test('it passes a target it cannot resolve to the classifier', async () => {
@@ -2060,7 +2063,7 @@ test('it denies the own-worktree cleanup that also removes another worktree the 
     status: 'deny',
   });
 
-  expect(readFile(ctx.recordPath, 'utf8')).rejects.toMatchObject({ code: 'ENOENT' });
+  await expect(readFile(ctx.recordPath, 'utf8')).rejects.toMatchObject({ code: 'ENOENT' });
 });
 
 test('it clears a containment finding the judge confirms the user asked for, and lets Jev decide the write', async () => {
@@ -2295,7 +2298,7 @@ test('it denies a write the message names without asking the judge when the mess
     note: `denied by the containment check: ${target}`,
   });
 
-  expect(readFile(ctx.recordPath, 'utf8')).rejects.toMatchObject({ code: 'ENOENT' });
+  await expect(readFile(ctx.recordPath, 'utf8')).rejects.toMatchObject({ code: 'ENOENT' });
 });
 
 test('it denies a write the opening prompt names without asking the judge when the launcher names a spawner', async () => {
@@ -2356,7 +2359,7 @@ test('it denies a write the opening prompt names without asking the judge when t
     note: `denied by the containment check: ${target}`,
   });
 
-  expect(readFile(ctx.recordPath, 'utf8')).rejects.toMatchObject({ code: 'ENOENT' });
+  await expect(readFile(ctx.recordPath, 'utf8')).rejects.toMatchObject({ code: 'ENOENT' });
 });
 
 test('it clears a write the opening prompt names on consent when no launcher names a spawner', async () => {
@@ -2765,7 +2768,7 @@ test.each([
     status: 'deny',
   });
 
-  expect(readFile(ctx.recordPath, 'utf8')).rejects.toMatchObject({ code: 'ENOENT' });
+  await expect(readFile(ctx.recordPath, 'utf8')).rejects.toMatchObject({ code: 'ENOENT' });
 });
 
 test.each([

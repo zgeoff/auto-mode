@@ -36,7 +36,8 @@ test('it stalls on the second read and reports the stall', async () => {
   await stalled.promise;
 
   expect(onStall).toHaveBeenCalledOnce();
-  expect(Promise.race([second, Promise.resolve('pending')])).resolves.toBe('pending');
+
+  await expect(Promise.race([second, Promise.resolve('pending')])).resolves.toBe('pending');
 });
 
 test('it fails a stalled read with the abort reason of its signal', async () => {
@@ -48,7 +49,7 @@ test('it fails a stalled read with the abort reason of its signal', async () => 
 
   await reader.read();
 
-  expect(reader.read()).rejects.toMatchObject({ name: 'AbortError' });
+  await expect(reader.read()).rejects.toMatchObject({ name: 'AbortError' });
 });
 
 test('it lets fetch resolve through MSW and fails the body parse when the request aborts', async () => {
@@ -68,7 +69,7 @@ test('it lets fetch resolve through MSW and fails the body parse when the reques
 
   const response = await fetch('https://stub.test/body', { signal: controller.signal });
 
-  expect(response.json()).rejects.toMatchObject({ name: 'AbortError' });
+  await expect(response.json()).rejects.toMatchObject({ name: 'AbortError' });
 });
 
 test('it relies on a real transport failing a stalled body parse with an AbortError', async () => {
@@ -102,5 +103,5 @@ test('it relies on a real transport failing a stalled body parse with an AbortEr
 
   controller.abort();
 
-  expect(parsed).rejects.toMatchObject({ name: 'AbortError' });
+  await expect(parsed).rejects.toMatchObject({ name: 'AbortError' });
 });

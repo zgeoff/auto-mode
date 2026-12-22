@@ -27,7 +27,7 @@ test('it reads a file as UTF-8 text', async () => {
 test('it rejects with the error code of a missing file', async () => {
   const ctx = await setupTest();
 
-  expect(readTextFile(join(ctx.directory, 'missing.json'))).rejects.toMatchObject({
+  await expect(readTextFile(join(ctx.directory, 'missing.json'))).rejects.toMatchObject({
     code: 'ENOENT',
   });
 });

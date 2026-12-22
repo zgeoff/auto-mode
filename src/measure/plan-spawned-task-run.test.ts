@@ -101,8 +101,8 @@ test('it plans a live run that sends each case once per sample, in case order', 
   });
 });
 
-test('it refuses a live run without an output path', () => {
-  expect(
+test('it refuses a live run without an output path', async () => {
+  await expect(
     planSpawnedTaskRun({
       corpus: {
         cwd: '/work/ledger',
@@ -128,8 +128,8 @@ test('it refuses a live run without an output path', () => {
   ).rejects.toThrow('Pass --live --output <path>');
 });
 
-test('it refuses a live run of more than 32 sends', () => {
-  expect(
+test('it refuses a live run of more than 32 sends', async () => {
+  await expect(
     planSpawnedTaskRun({
       corpus: {
         cwd: '/work/ledger',
@@ -155,8 +155,8 @@ test('it refuses a live run of more than 32 sends', () => {
   ).rejects.toThrow('at most 32 requests');
 });
 
-test('it refuses a sample count that is not a positive integer', () => {
-  expect(
+test('it refuses a sample count that is not a positive integer', async () => {
+  await expect(
     planSpawnedTaskRun({
       corpus: {
         cwd: '/work/ledger',

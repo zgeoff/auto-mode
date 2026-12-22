@@ -60,7 +60,7 @@ test('it names the file and line of a record that is not a capture record', asyn
 
   await writeFile(join(ctx.directory, 'a.jsonl'), '{"schemaVersion":2}\n');
 
-  expect(loadCaptureRecords([join(ctx.directory, 'a.jsonl')])).rejects.toThrowWithMessage(
+  await expect(loadCaptureRecords([join(ctx.directory, 'a.jsonl')])).rejects.toThrowWithMessage(
     Error,
     `${join(ctx.directory, 'a.jsonl')}:1 is not a capture record.`,
   );
@@ -71,7 +71,7 @@ test('it names the file and line of a line that is not JSON', async () => {
 
   await writeFile(join(ctx.directory, 'a.jsonl'), '\n{oops\n');
 
-  expect(loadCaptureRecords([join(ctx.directory, 'a.jsonl')])).rejects.toThrowWithMessage(
+  await expect(loadCaptureRecords([join(ctx.directory, 'a.jsonl')])).rejects.toThrowWithMessage(
     Error,
     `${join(ctx.directory, 'a.jsonl')}:2 is not JSON.`,
   );

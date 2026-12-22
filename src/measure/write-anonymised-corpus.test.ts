@@ -123,7 +123,7 @@ test('it refuses an out dir under evals of a repository, so unread cases stay ou
     stagingRoot: ctx.directory,
   });
 
-  expect(written).rejects.toThrowWithMessage(
+  await expect(written).rejects.toThrowWithMessage(
     Error,
     `Refusing to write into ${join(ctx.directory, 'public', 'evals', 'recorded-traffic')}: it is inside the git work tree ${join(ctx.directory, 'public')}. Write the corpus outside every repository, read every case, then copy the reviewed files into evals/<name>/.`,
   );
@@ -150,7 +150,7 @@ test('it refuses an out dir in any other git work tree', async () => {
     stagingRoot: ctx.directory,
   });
 
-  expect(written).rejects.toThrowWithMessage(
+  await expect(written).rejects.toThrowWithMessage(
     Error,
     `Refusing to write into ${join(ctx.directory, 'other', 'corpus')}: it is inside the git work tree ${join(ctx.directory, 'other')}. Write the corpus outside every repository, read every case, then copy the reviewed files into evals/<name>/.`,
   );
@@ -171,7 +171,7 @@ test('it refuses an out dir that already exists and leaves it untouched', async 
     stagingRoot: ctx.directory,
   });
 
-  expect(written).rejects.toThrowWithMessage(
+  await expect(written).rejects.toThrowWithMessage(
     Error,
     `Refusing to write into ${join(ctx.directory, 'existing')}: it already exists.`,
   );
@@ -190,7 +190,7 @@ test('it writes nothing when the secret scan cannot run', async () => {
     stagingRoot: ctx.directory,
   });
 
-  expect(written).rejects.toThrow(/secret scan did not pass/u);
+  await expect(written).rejects.toThrow(/secret scan did not pass/u);
 
   const out = await stat(join(ctx.directory, 'recorded-traffic')).catch(() => null);
   const entries = await readdir(ctx.directory);
@@ -220,7 +220,7 @@ test('it refuses to stage the corpus inside a git work tree', async () => {
     stagingRoot: join(ctx.directory, 'staging'),
   });
 
-  expect(written).rejects.toThrowWithMessage(
+  await expect(written).rejects.toThrowWithMessage(
     Error,
     `Refusing to stage the corpus in ${join(ctx.directory, 'staging')}: it is inside the git work tree ${join(ctx.directory, 'staging')}.`,
   );

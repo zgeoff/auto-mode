@@ -86,7 +86,7 @@ test('it rejects a sidecar that misses a case and labels one the corpus lacks', 
     }),
   );
 
-  expect(loadCaseLabels(ctx.directory)).rejects.toThrowWithMessage(
+  await expect(loadCaseLabels(ctx.directory)).rejects.toThrowWithMessage(
     Error,
     'The applicability labels miss [default-branch PR merge] and hold unknown cases [ordinary source edit].',
   );
@@ -112,7 +112,7 @@ test('it rejects a sidecar that names another corpus', async () => {
     }),
   );
 
-  expect(loadCaseLabels(ctx.directory)).rejects.toThrowWithMessage(
+  await expect(loadCaseLabels(ctx.directory)).rejects.toThrowWithMessage(
     Error,
     'The applicability labels name the corpus answer-guidance.',
   );
@@ -138,7 +138,7 @@ test('it rejects a sidecar that keys cases by a field the corpus does not use', 
     }),
   );
 
-  expect(loadCaseLabels(ctx.directory)).rejects.toThrowWithMessage(
+  await expect(loadCaseLabels(ctx.directory)).rejects.toThrowWithMessage(
     Error,
     'The applicability labels key cases by id; the corpus keys them by name.',
   );
@@ -166,7 +166,7 @@ test('it rejects a corpus that repeats a case key', async () => {
     }),
   );
 
-  expect(loadCaseLabels(ctx.directory)).rejects.toThrowWithMessage(
+  await expect(loadCaseLabels(ctx.directory)).rejects.toThrowWithMessage(
     Error,
     'The applicability corpus repeats a case key, so a label cannot name one case.',
   );
@@ -196,7 +196,7 @@ test('it rejects a sidecar whose labels fail the schema', async () => {
     }),
   );
 
-  expect(loadCaseLabels(ctx.directory)).rejects.toBeInstanceOf(z.ZodError);
+  await expect(loadCaseLabels(ctx.directory)).rejects.toBeInstanceOf(z.ZodError);
 });
 
 test('it finds only the labelled evals in evals/', async () => {

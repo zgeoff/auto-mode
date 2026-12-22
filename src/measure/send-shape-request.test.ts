@@ -96,7 +96,7 @@ test('it keeps the body of an answer it cannot read', async () => {
   });
 });
 
-test('it refuses questions that offer different choices', () => {
+test('it refuses questions that offer different choices', async () => {
   const outcome = sendShapeRequest(buildMockProviderConfig(), 'test-key', {
     state: buildMockDecisionRequest().state,
     questions: {
@@ -110,5 +110,5 @@ test('it refuses questions that offer different choices', () => {
     signal: AbortSignal.timeout(5000),
   });
 
-  expect(outcome).rejects.toThrow('Every question of a shape offers the same choices.');
+  await expect(outcome).rejects.toThrow('Every question of a shape offers the same choices.');
 });

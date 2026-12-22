@@ -158,8 +158,8 @@ test('it rounds a fractional output budget up to a whole token count', async () 
   ]);
 });
 
-test('it refuses a Messages API judge without an API key', () => {
-  expect(
+test('it refuses a Messages API judge without an API key', async () => {
+  await expect(
     sendJudgeMessage(
       buildMockProviderConfig({ protocol: 'messages', baseURL: 'https://gateway.test' }),
       { system: 'the judge policy', user: 'the evidence' },
@@ -169,8 +169,8 @@ test('it refuses a Messages API judge without an API key', () => {
   ).rejects.toThrowWithMessage(Error, 'no API key for the judge');
 });
 
-test('it refuses a Jev judge, which returns typed answers and no reason', () => {
-  expect(
+test('it refuses a Jev judge, which returns typed answers and no reason', async () => {
+  await expect(
     sendJudgeMessage(
       buildMockProviderConfig({ protocol: 'system-one' }),
       { system: 'the judge policy', user: 'the evidence' },

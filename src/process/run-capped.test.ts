@@ -36,8 +36,8 @@ async function setupTest() {
   return { directory, socketPath, report: report.promise };
 }
 
-test('it returns the output and the exit code of the child', () => {
-  expect(
+test('it returns the output and the exit code of the child', async () => {
+  await expect(
     runCapped('/bin/sh', ['-c', 'printf "the output"; exit 3'], {
       signal: AbortSignal.timeout(10_000),
       maxOutputBytes: 1024,
@@ -50,8 +50,8 @@ test('it returns the output and the exit code of the child', () => {
   });
 });
 
-test('it gives the child the input on stdin', () => {
-  expect(
+test('it gives the child the input on stdin', async () => {
+  await expect(
     runCapped('/bin/sh', ['-c', 'cat'], {
       signal: AbortSignal.timeout(10_000),
       maxOutputBytes: 1024,
@@ -80,8 +80,8 @@ test('it runs the child in the given directory with the given environment alone'
   expect(result.stdout).toBe(`${directory}|given|`);
 });
 
-test('it stops a child whose output passes the cap and returns none of it', () => {
-  expect(
+test('it stops a child whose output passes the cap and returns none of it', async () => {
+  await expect(
     runCapped('/bin/sh', ['-c', 'head -c 2048 /dev/zero; sleep 30'], {
       signal: AbortSignal.timeout(10_000),
       maxOutputBytes: 1024,
@@ -98,8 +98,8 @@ test('it keeps output that reaches the cap exactly', async () => {
   expect(result.stdout).toHaveLength(1024);
 });
 
-test('it stops a child at once when the signal has already aborted', () => {
-  expect(
+test('it stops a child at once when the signal has already aborted', async () => {
+  await expect(
     runCapped('/bin/sh', ['-c', 'sleep 30; printf late'], {
       signal: AbortSignal.abort(),
       maxOutputBytes: 1024,
@@ -152,7 +152,7 @@ test('it settles at the abort when the child has exited and a process outside it
 
   controller.abort();
 
-  expect(result).resolves.toStrictEqual({
+  await expect(result).resolves.toStrictEqual({
     exitCode: 0,
     stdout: '',
     stopped: true,
@@ -163,7 +163,7 @@ test('it settles at the abort when the child has exited and a process outside it
 test('it reports a child that cannot start', async () => {
   const ctx = await setupTest();
 
-  expect(
+  await expect(
     runCapped(join(ctx.directory, 'missing'), [], {
       signal: AbortSignal.timeout(10_000),
       maxOutputBytes: 1024,

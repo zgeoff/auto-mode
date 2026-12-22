@@ -91,7 +91,7 @@ test('it refuses a clone of another repository', async () => {
     'https://github.com/zgeoff/auto-mode-evals-fork.git',
   ]);
 
-  expect(requireResultsClone(ctx.directory, ctx.publicRoot)).rejects.toThrowWithMessage(
+  await expect(requireResultsClone(ctx.directory, ctx.publicRoot)).rejects.toThrowWithMessage(
     Error,
     `The results directory is not a clone of zgeoff/auto-mode-evals: ${ctx.directory}`,
   );
@@ -104,7 +104,7 @@ test('it refuses a directory outside any git clone', async () => {
 
   const directory = await realpath(tempDir);
 
-  expect(
+  await expect(
     requireResultsClone(directory, resolve(import.meta.dirname, '../..')),
   ).rejects.toThrowWithMessage(Error, `The results directory is not in a git clone: ${directory}`);
 });
@@ -112,7 +112,7 @@ test('it refuses a directory outside any git clone', async () => {
 test('it refuses a directory that does not exist', async () => {
   const ctx = await setupTest();
 
-  expect(
+  await expect(
     requireResultsClone(join(ctx.directory, 'missing'), ctx.publicRoot),
   ).rejects.toThrowWithMessage(
     Error,
@@ -132,7 +132,7 @@ test('it refuses a directory inside the public repository whose name starts with
 
   await mkdir(join(ctx.directory, '..results'));
 
-  expect(
+  await expect(
     requireResultsClone(join(ctx.directory, '..results'), ctx.directory),
   ).rejects.toThrowWithMessage(
     Error,
@@ -150,7 +150,7 @@ test.each([
 
     await runGit(ctx.directory, readGitEnv(ctx.directory), ['remote', 'add', 'origin', url]);
 
-    expect(requireResultsClone(ctx.directory, ctx.publicRoot)).rejects.toThrowWithMessage(
+    await expect(requireResultsClone(ctx.directory, ctx.publicRoot)).rejects.toThrowWithMessage(
       Error,
       `The results directory is not a clone of zgeoff/auto-mode-evals: ${ctx.directory}`,
     );
@@ -162,10 +162,13 @@ test('it refuses a link into the public repository by its real path', async () =
 
   await symlink(join(ctx.publicRoot, 'evals'), join(ctx.directory, 'into-public'));
 
-  expect(
+  // Read before the call under test, so nothing waits between its rejection and the assertion.
+  const real = await realpath(join(ctx.publicRoot, 'evals'));
+
+  await expect(
     requireResultsClone(join(ctx.directory, 'into-public'), ctx.publicRoot),
   ).rejects.toThrowWithMessage(
     Error,
-    `Refusing to write results inside the public repository: ${await realpath(join(ctx.publicRoot, 'evals'))}`,
+    `Refusing to write results inside the public repository: ${real}`,
   );
 });

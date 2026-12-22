@@ -3,6 +3,7 @@ import { chmod, mkdir, rename, rm, stat } from 'node:fs/promises';
 import { connect, createServer } from 'node:net';
 import type { Server, Socket } from 'node:net';
 import { dirname, join } from 'node:path';
+import { createBackgroundWork } from '@zgeoff/std';
 import type * as z from 'zod';
 import { judgeServerRequestSchema } from './judge-server-request-schema.ts';
 import type { judgeServerResponseSchema } from './judge-server-response-schema.ts';
@@ -19,6 +20,9 @@ export interface JudgeServerOptions {
   readonly env: Readonly<Record<string, string | undefined>>;
   readonly idleMs: number;
 }
+
+// Every connection has closed by the time the server stops its work.
+const STOP_LIMIT_MS = 1000;
 
 export async function startJudgeServer(
   options: Readonly<JudgeServerOptions>,
@@ -39,6 +43,22 @@ export async function startJudgeServer(
   let active = 0;
   let stopped = false;
 
+  const background = createBackgroundWork({
+    onError: (error, label) => {
+      console.error(`auto-mode: ${label} failed`, error);
+    },
+  });
+
+  const closeSocket = async (): Promise<void> => {
+    const outcome = await background.stop(STOP_LIMIT_MS);
+
+    if (outcome.unfinished.length > 0) {
+      console.error('auto-mode: the judge server stopped with work unfinished', outcome.unfinished);
+    }
+
+    await removeOwnSocket(options.socketPath, ownIno);
+  };
+
   const stop = (): void => {
     if (stopped) {
       return;
@@ -53,7 +73,8 @@ export async function startJudgeServer(
     session.stop();
 
     server.close(() => {
-      void removeOwnSocket(options.socketPath, ownIno, closed.resolve);
+      // Resolving with the removal rejects `closed` when the removal fails.
+      closed.resolve(closeSocket());
     });
   };
 
@@ -72,17 +93,23 @@ export async function startJudgeServer(
       idleTimer = null;
     }
 
-    await runReview(socket, session);
+    try {
+      await runReview(socket, session);
+    } catch (error) {
+      // Closing without an answer fails the client's review, which keeps its deny.
+      socket.destroy();
+      throw error;
+    } finally {
+      active -= 1;
 
-    active -= 1;
-
-    if (active === 0) {
-      waitIdle();
+      if (active === 0) {
+        waitIdle();
+      }
     }
   };
 
   server.on('connection', (socket) => {
-    void runConnection(socket);
+    background.run('answer a judge review', () => runConnection(socket));
   });
 
   // A Unix socket path has a short length limit, and a rename replaces the path
@@ -127,18 +154,12 @@ function isAnswering(socketPath: string): Promise<boolean> {
   });
 }
 
-async function removeOwnSocket(
-  socketPath: string,
-  ino: number | null,
-  onRemoved: () => void,
-): Promise<void> {
+async function removeOwnSocket(socketPath: string, ino: number | null): Promise<void> {
   const current = await stat(socketPath).catch(() => null);
 
   if (ino !== null && current?.ino === ino) {
     await rm(socketPath, { force: true });
   }
-
-  onRemoved();
 }
 
 const MAX_REQUEST_BYTES = 4_194_304;

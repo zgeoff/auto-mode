@@ -57,7 +57,7 @@ test('it reads the time of the first reflog line, which records the creation', a
     ].join('\n'),
   );
 
-  expect(readBranchCreatedAt(ctx.commonDir, 'feat/a')).resolves.toBe(1_767_225_600_000);
+  await expect(readBranchCreatedAt(ctx.commonDir, 'feat/a')).resolves.toBe(1_767_225_600_000);
 });
 
 test('it reads nothing from a reflog that starts with an update of a branch that already existed', async () => {
@@ -72,13 +72,13 @@ test('it reads nothing from a reflog that starts with an update of a branch that
     '1111111111111111111111111111111111111111 2222222222222222222222222222222222222222 dev <dev@example.com> 1767229200 -0500\tcommit: next\n',
   );
 
-  expect(readBranchCreatedAt(ctx.commonDir, 'feat')).resolves.toBeNull();
+  await expect(readBranchCreatedAt(ctx.commonDir, 'feat')).resolves.toBeNull();
 });
 
 test('it reads nothing for a branch with no reflog', async () => {
   const ctx = await setupTest();
 
-  expect(readBranchCreatedAt(ctx.commonDir, 'feat/a')).resolves.toBeNull();
+  await expect(readBranchCreatedAt(ctx.commonDir, 'feat/a')).resolves.toBeNull();
 });
 
 test('it reads nothing from a reflog line that is not in git format', async () => {
@@ -89,7 +89,7 @@ test('it reads nothing from a reflog line that is not in git format', async () =
   await mkdir(dirname(log), { recursive: true });
   await writeFile(log, '0000000000000000000000000000000000000000 created yesterday\n');
 
-  expect(readBranchCreatedAt(ctx.commonDir, 'feat')).resolves.toBeNull();
+  await expect(readBranchCreatedAt(ctx.commonDir, 'feat')).resolves.toBeNull();
 });
 
 test.each([['../../../../outside'], ['feat/../../../../../outside']])(
@@ -102,7 +102,7 @@ test.each([['../../../../outside'], ['feat/../../../../../outside']])(
       '0000000000000000000000000000000000000000 1111111111111111111111111111111111111111 dev <dev@example.com> 1767225600 +0000\tbranch: Created from HEAD\n',
     );
 
-    expect(readBranchCreatedAt(ctx.commonDir, branch)).resolves.toBeNull();
+    await expect(readBranchCreatedAt(ctx.commonDir, branch)).resolves.toBeNull();
   },
 );
 
@@ -120,6 +120,6 @@ test.each([['feat a'], ['feat;a'], ['feat~a']])(
       '0000000000000000000000000000000000000000 1111111111111111111111111111111111111111 dev <dev@example.com> 1767225600 +0000\tbranch: Created from HEAD\n',
     );
 
-    expect(readBranchCreatedAt(ctx.commonDir, branch)).resolves.toBeNull();
+    await expect(readBranchCreatedAt(ctx.commonDir, branch)).resolves.toBeNull();
   },
 );

@@ -278,8 +278,8 @@ test('it reads no hook facts from a config that includes itself', async () => {
   expect(facts).toBeNull();
 });
 
-test('it rejects when a git config file cannot be read', () => {
-  expect(
+test('it rejects when a git config file cannot be read', async () => {
+  await expect(
     readHookFacts(
       { worktree: '/srv/harbor', gitDir: '/srv/harbor/.git', commonDir: '/srv/harbor/.git' },
       { env: {}, home: '/home/robin' },
@@ -292,8 +292,8 @@ test('it rejects when a git config file cannot be read', () => {
   ).rejects.toThrowWithMessage(Error, /EACCES/u);
 });
 
-test('it rejects when a lefthook config cannot be probed', () => {
-  expect(
+test('it rejects when a lefthook config cannot be probed', async () => {
+  await expect(
     readHookFacts(
       { worktree: '/srv/harbor', gitDir: '/srv/harbor/.git', commonDir: '/srv/harbor/.git' },
       { env: {}, home: '/home/robin' },
