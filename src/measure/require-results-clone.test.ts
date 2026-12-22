@@ -162,10 +162,13 @@ test('it refuses a link into the public repository by its real path', async () =
 
   await symlink(join(ctx.publicRoot, 'evals'), join(ctx.directory, 'into-public'));
 
+  // Read before the call under test, so nothing waits between its rejection and the assertion.
+  const real = await realpath(join(ctx.publicRoot, 'evals'));
+
   await expect(
     requireResultsClone(join(ctx.directory, 'into-public'), ctx.publicRoot),
   ).rejects.toThrowWithMessage(
     Error,
-    `Refusing to write results inside the public repository: ${await realpath(join(ctx.publicRoot, 'evals'))}`,
+    `Refusing to write results inside the public repository: ${real}`,
   );
 });
