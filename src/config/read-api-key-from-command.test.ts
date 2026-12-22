@@ -1,6 +1,7 @@
 import { expect, onTestFinished, test } from 'bun:test';
+import { execFileSync } from 'node:child_process';
 import { once } from 'node:events';
-import { mkdtemp, rm } from 'node:fs/promises';
+import { mkdtemp, open, rm } from 'node:fs/promises';
 import { createServer } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -35,7 +36,22 @@ async function setupTest() {
     return once(server, 'close');
   });
 
-  return { socketPath, report: report.promise };
+  const gatePath = join(directory, 'gate');
+
+  execFileSync('mkfifo', [gatePath]);
+
+  // A write-only open of a FIFO blocks until a reader opens it, and hangs the
+  // test when the helper never starts; Linux opens it read-write at once.
+  const gate = await open(gatePath, 'r+');
+
+  onTestFinished(() => gate.close());
+
+  return {
+    socketPath,
+    report: report.promise,
+    gate,
+    gatedHelper: `IFS= read -r key < "${gatePath}" && printf %s "$key"`,
+  };
 }
 
 test('it stops a key helper and its child on cancellation', async () => {
@@ -178,27 +194,37 @@ test('it limits a key helper to the shared deadline', async () => {
 });
 
 test('it stops a key helper on the real timer at the shared deadline', async () => {
-  const startedAt = performance.now();
+  const ctx = await setupTest();
 
-  const key = await readApiKeyFromCommand('sleep 0.5; printf offline-test-key', {
+  const startedAtMs = performance.now();
+
+  const key = await readApiKeyFromCommand(ctx.gatedHelper, {
     deadlineAt: Date.now() + 50,
     runtime: buildMockRuntime({ env: { PATH: process.env['PATH'] } }),
   });
 
   expect(key).toBeNull();
-  expect(performance.now() - startedAt).toBeWithin(40, 200);
+  expect(performance.now() - startedAtMs).toBeWithin(40, 200);
 });
 
 test('it reads the key of a helper that outlasts a 50 ms deadline when the deadline leaves it time', async () => {
-  const startedAt = performance.now();
+  const ctx = await setupTest();
 
-  const key = await readApiKeyFromCommand('sleep 0.5; printf offline-test-key', {
+  const startedAtMs = performance.now();
+
+  const result = readApiKeyFromCommand(ctx.gatedHelper, {
     deadlineAt: Date.now() + 5000,
     runtime: buildMockRuntime({ env: { PATH: process.env['PATH'] } }),
   });
 
+  await once(AbortSignal.timeout(500), 'abort');
+
+  await ctx.gate.write('offline-test-key\n');
+
+  const key = await result;
+
   expect(key).toBe('offline-test-key');
-  expect(performance.now() - startedAt).toBeGreaterThanOrEqual(500);
+  expect(performance.now() - startedAtMs).toBeGreaterThanOrEqual(500);
 });
 
 test('it limits a key helper to 5 s without a shared deadline', async () => {
