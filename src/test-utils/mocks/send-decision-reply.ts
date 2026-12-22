@@ -12,21 +12,17 @@ interface DecisionRefusalBody {
   readonly detail: { readonly error_type: 'api_usage_error'; readonly message: string };
 }
 
+// The real API also sends a text for each issue, which this stand-in leaves out
+// because nothing reads it.
 interface ValidationIssue {
   readonly type: string;
   readonly loc: readonly (string | number)[];
-  readonly message: string;
   readonly input: unknown;
   readonly ctx?: Readonly<Record<string, unknown>>;
 }
 
-interface DecisionValidationIssue extends Omit<ValidationIssue, 'message'> {
-  // oxlint-disable-next-line zgeoff/no-abbreviated-names -- the real server's 422 wire field
-  readonly msg: string;
-}
-
 interface DecisionValidationBody {
-  readonly detail: readonly DecisionValidationIssue[];
+  readonly detail: readonly ValidationIssue[];
 }
 
 type DecisionReplyBody = DecisionResponse | DecisionRefusalBody | DecisionValidationBody;
@@ -41,9 +37,7 @@ export async function sendDecisionReply(
   } catch {
     // Jev also reports the character position and its parser's message, which
     // a JavaScript parser cannot reproduce.
-    return buildValidationReply([
-      { type: 'json_invalid', loc: ['body'], message: 'JSON decode error', input: {} },
-    ]);
+    return buildValidationReply([{ type: 'json_invalid', loc: ['body'], input: {} }]);
   }
 
   if (!isPlainObject(json)) {
@@ -51,7 +45,6 @@ export async function sendDecisionReply(
       {
         type: 'model_attributes_type',
         loc: ['body'],
-        message: 'Input should be a valid dictionary or object to extract fields from',
         input: json,
       },
     ]);
@@ -90,14 +83,7 @@ export async function sendDecisionReply(
 function buildValidationReply(
   issues: readonly ValidationIssue[],
 ): HttpResponse<DecisionValidationBody> {
-  const detail = issues.map((issue) => {
-    const { message, ...fields } = issue;
-
-    // oxlint-disable-next-line zgeoff/no-abbreviated-names -- the real server's 422 wire field
-    return { ...fields, msg: message };
-  });
-
-  return HttpResponse.json<DecisionValidationBody>({ detail }, { status: 422 });
+  return HttpResponse.json<DecisionValidationBody>({ detail: issues }, { status: 422 });
 }
 
 function isPlainObject(value: unknown): value is Record<string, unknown> {
@@ -127,14 +113,12 @@ function collectValidationIssues(json: Readonly<Record<string, unknown>>): Valid
     issues.push({
       type: 'missing',
       loc: ['body', 'model'],
-      message: 'Field required',
       input: json,
     });
   } else if (typeof json['model'] !== 'string') {
     issues.push({
       type: 'string_type',
       loc: ['body', 'model'],
-      message: 'Input should be a valid string',
       input: json['model'],
     });
   }
@@ -143,7 +127,6 @@ function collectValidationIssues(json: Readonly<Record<string, unknown>>): Valid
     issues.push({
       type: 'missing',
       loc: ['body', 'state'],
-      message: 'Field required',
       input: json,
     });
   }
@@ -157,9 +140,7 @@ function collectQuestionIssues(json: Readonly<Record<string, unknown>>): Validat
   const questions = json['questions'];
 
   if (questions === undefined) {
-    return [
-      { type: 'missing', loc: ['body', 'questions'], message: 'Field required', input: json },
-    ];
+    return [{ type: 'missing', loc: ['body', 'questions'], input: json }];
   }
 
   if (!isPlainObject(questions)) {
@@ -167,7 +148,6 @@ function collectQuestionIssues(json: Readonly<Record<string, unknown>>): Validat
       {
         type: 'dict_type',
         loc: ['body', 'questions'],
-        message: 'Input should be a valid dictionary',
         input: questions,
       },
     ];
@@ -178,7 +158,6 @@ function collectQuestionIssues(json: Readonly<Record<string, unknown>>): Validat
       {
         type: 'too_short',
         loc: ['body', 'questions'],
-        message: 'Dictionary should have at least 1 item after validation, not 0',
         input: questions,
         ctx: { actual_length: 0, field_type: 'Dictionary', min_length: 1 },
       },
@@ -191,7 +170,6 @@ function collectQuestionIssues(json: Readonly<Record<string, unknown>>): Validat
         {
           type: 'model_attributes_type',
           loc: ['body', 'questions', id],
-          message: 'Input should be a valid dictionary or object to extract fields from',
           input: question,
         },
       ];
@@ -202,7 +180,6 @@ function collectQuestionIssues(json: Readonly<Record<string, unknown>>): Validat
         {
           type: 'union_tag_not_found',
           loc: ['body', 'questions', id],
-          message: "Unable to extract tag using discriminator 'type'",
           input: question,
           ctx: { discriminator: "'type'" },
         },
