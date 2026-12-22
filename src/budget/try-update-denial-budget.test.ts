@@ -31,13 +31,9 @@ test('it writes nothing for a plan that changes no count', async () => {
     ),
   );
 
-  const written = await stat(path).then(
-    () => true,
-    () => false,
-  );
-
   expect(plan.verdict).toBeNull();
-  expect(written).toBe(false);
+
+  await expect(stat(path)).rejects.toMatchObject({ code: 'ENOENT' });
 });
 
 test('it writes the counts a deny adds', async () => {
