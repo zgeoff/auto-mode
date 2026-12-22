@@ -6,12 +6,13 @@ import type {
   SDKResultMessage,
   SDKUserMessage,
 } from '@anthropic-ai/claude-agent-sdk';
-import { createBackgroundWork, ignoreRejection } from '@zgeoff/std';
+import { ignoreRejection } from '@zgeoff/std';
 import { match } from 'ts-pattern';
 import * as z from 'zod';
 import { resolveExecutable } from '../process/resolve-executable.ts';
 import { startCappedProcess } from '../process/start-capped-process.ts';
 import type { CappedProcess } from '../process/start-capped-process.ts';
+import { startJudgeReader } from './start-judge-reader.ts';
 import type { JudgeMessageReply, JudgeSession, JudgeTarget, ModelRequest } from './types.ts';
 
 interface Turn {
@@ -114,9 +115,6 @@ export function startJudgeSession(env: Readonly<Record<string, string | undefine
   };
 }
 
-// Closing the stream ends the read at once.
-const READ_STOP_LIMIT_MS = 1000;
-
 // Claude Code writes each reply as one stream-json line.
 const MAX_LINE_BYTES = 1024 * 1024;
 
@@ -170,13 +168,7 @@ function startLiveProcess(
     },
   });
 
-  const reading = createBackgroundWork({
-    onError: () => {
-      stopProcess();
-    },
-  });
-
-  const stopProcess = (): void => {
+  const closeProcess = (): void => {
     if (closed) {
       return;
     }
@@ -191,8 +183,6 @@ function startLiveProcess(
     child?.kill('SIGTERM');
     waiter?.reject(new Error('the judge process closed'));
     waiter = null;
-
-    ignoreRejection(reading.stop(READ_STOP_LIMIT_MS), 'stop never rejects');
   };
 
   const onMessage = (message: SDKMessage): void => {
@@ -233,11 +223,12 @@ function startLiveProcess(
     }
   };
 
-  reading.run('read the judge replies', async () => {
-    await readMessages(stream, onMessage);
+  const reader = startJudgeReader({ messages: stream, onMessage, onEnd: closeProcess });
 
-    stopProcess();
-  });
+  const stopProcess = (): void => {
+    closeProcess();
+    ignoreRejection(reader.stop(), 'stopping background work never rejects');
+  };
 
   return {
     key,
@@ -363,15 +354,6 @@ function buildChildEnv(
       CLAUDE_CODE_MAX_OUTPUT_TOKENS: String(endpoint.maxTokens),
     }))
     .exhaustive();
-}
-
-async function readMessages(
-  stream: Query,
-  onMessage: (message: SDKMessage) => void,
-): Promise<void> {
-  for await (const message of stream) {
-    onMessage(message);
-  }
 }
 
 async function sendClear(
