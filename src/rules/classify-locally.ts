@@ -301,13 +301,11 @@ function hasOnlySafeGitGlobals(globals: readonly string[]): boolean {
 function classifyRemove(args: readonly ShellWord[], cwd: string): SegmentAllow | null {
   const end = args.findIndex((arg) => arg.value === '--');
   const options = end === -1 ? args : args.slice(0, end);
+  const named = options.filter((arg) => !isOptionWord(arg.value));
+  const paths = end === -1 ? named : args.slice(end + 1);
 
-  const paths = [
-    ...options.filter((arg) => !isOptionWord(arg.value)),
-    ...(end === -1 ? [] : args.slice(end + 1)),
-  ];
-
-  if (paths.length === 0) {
+  // After a name, some shells read `--` as one more name.
+  if (paths.length === 0 || (end !== -1 && named.length > 0)) {
     return null;
   }
 

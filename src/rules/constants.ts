@@ -9,6 +9,8 @@ export const READ_ONLY_TOOLS: ReadonlySet<string> = new Set([
 
 export const SHELL_TOOLS: ReadonlySet<string> = new Set(['Bash']);
 
+// Bash's printf is missing on purpose: its `-v` and `%n` set a variable, such as
+// PATH for the commands after it.
 export const READ_ONLY_COMMANDS: ReadonlySet<string> = new Set([
   'basename',
   'cat',
@@ -36,7 +38,6 @@ export const READ_ONLY_COMMANDS: ReadonlySet<string> = new Set([
   'nl',
   'od',
   'printenv',
-  'printf',
   'ps',
   'pwd',
   'readlink',
@@ -143,13 +144,6 @@ export const UNSAFE_OPTIONS: ReadonlyMap<string, UnsafeOptions> = new Map([
       short: ['b', 'F'],
       long: ['boot', 'file'],
       operands: 0,
-    },
-  ],
-  [
-    'printf',
-    {
-      // Bash's printf can set a variable, such as PATH for the commands after it.
-      short: ['v'],
     },
   ],
   ['rg', { short: ['z'], long: ['hostname-bin', 'pre', 'search-zip'] }],

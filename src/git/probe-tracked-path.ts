@@ -11,7 +11,7 @@ export async function probeTrackedPath(
   path: string,
   options: Readonly<Omit<GitRunOptions, 'input'>>,
 ): Promise<boolean> {
-  if (hasGitOverrides(options.env)) {
+  if (hasGitOverrides(options.env) || options.env['GIT_INDEX_FILE'] !== undefined) {
     return true;
   }
 
@@ -21,16 +21,33 @@ export async function probeTrackedPath(
     return true;
   }
 
-  const entry = await readGitEntry(dirname(path));
+  // A checkout can sit inside another one that tracks the same files.
+  let entry = await readGitEntry(dirname(path));
 
-  if (entry === null) {
-    return false;
+  while (entry !== null) {
+    const isTracked = await probeIndexedPath(entry.directory, path, options);
+
+    if (isTracked) {
+      return true;
+    }
+
+    const outer = dirname(entry.directory);
+
+    entry = outer === entry.directory ? null : await readGitEntry(outer);
   }
 
-  // On a disk that ignores case, a removal of `build` also takes `Build`.
-  const pathspec = `:(top,literal,icase)${relative(entry.directory, path)}`;
+  return false;
+}
 
-  const result = await runGit(entry.directory, ['ls-files', '-z', '--', pathspec], options);
+async function probeIndexedPath(
+  worktree: string,
+  path: string,
+  options: Readonly<Omit<GitRunOptions, 'input'>>,
+): Promise<boolean> {
+  // On a disk that ignores case, a removal of `build` also takes `Build`.
+  const pathspec = `:(top,literal,icase)${relative(worktree, path)}`;
+
+  const result = await runGit(worktree, ['ls-files', '-z', '--', pathspec], options);
 
   return result.exitCode !== 0 || result.stopped || result.stdout !== '';
 }

@@ -202,15 +202,30 @@ test('it allows a removal through a link that stays in the working directory', a
   });
 });
 
-test('it escalates a removal when Git reads another checkout than the one on disk', async () => {
+test('it escalates a removal of files that only an outer checkout tracks', async () => {
   const ctx = await setupTest();
 
-  await ctx.writeFiles(['app/dist/index.js']);
+  await ctx.writeFiles(['app/nested/dist/plan.ts']);
+  await ctx.git(['add', 'nested/dist/plan.ts']);
+  await ctx.git(['init', '-q', join(ctx.repository, 'nested')]);
 
-  const verdict = await ctx.classify('rm -rf dist', ctx.repository, { GIT_DIR: '/elsewhere' });
+  const verdict = await ctx.classify('rm -rf dist', join(ctx.repository, 'nested'));
 
   expect(verdict).toStrictEqual({ kind: 'escalate' });
 });
+
+test.each([{ GIT_DIR: '/elsewhere' }, { GIT_INDEX_FILE: '/elsewhere/index' }])(
+  'it escalates a removal when Git reads other files than the checkout on disk: %j',
+  async (env) => {
+    const ctx = await setupTest();
+
+    await ctx.writeFiles(['app/dist/index.js']);
+
+    const verdict = await ctx.classify('rm -rf dist', ctx.repository, env);
+
+    expect(verdict).toStrictEqual({ kind: 'escalate' });
+  },
+);
 
 test('it escalates a removal when Git cannot answer', async () => {
   const ctx = await setupTest();
