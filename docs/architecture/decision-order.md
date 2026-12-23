@@ -50,9 +50,11 @@ See the [reply shortcut and rule exemption](./task-scope.md#replies-to-a-declare
 Jev blocks when a rule's block probability reaches `decision.blockThreshold`, even if its answer is
 `allow`. Auto-mode names the rule with the highest block probability in the initial denial. Send a
 blocking hard rule for review ahead of any soft rule, even one with a higher score, so consent
-cannot bypass the hard denial. Send one Jev rule for review. Instruct the judge in its policy to
-consider other applicable rules. If Jev cannot supply a valid answer for every question, auto-mode
-follows `onFailure` and has no Jev rule for the judge to review.
+cannot bypass the hard denial. Send that rule for review. When it is a soft rule, also send every
+other configured entry that blocks, and allow the action only when the judge clears them all.
+Instruct the judge in its policy to consider other applicable rules. If Jev cannot supply a valid
+answer for every question, auto-mode follows `onFailure` and has no Jev rule for the judge to
+review.
 
 The judge needs a current direct message to clear a denial on consent. For a soft rule, the judge
 can find consent if the user uses that message to request the operation on the target. With
@@ -61,8 +63,8 @@ evidence to rule out the named harm and determine that no other rule covers the 
 cannot clear a configured hard deny. For a hard rule from the policy, auto-mode permits a misread
 under `any` only if that rule is the sole blocking hard rule, no configured entry blocks the action,
 and every blocking answer is `allow` with a block probability at or below the separate limit for
-misreads. Check all blocking answers before giving the judge this option, because the judge receives
-only one Jev denial.
+misreads. Check all blocking answers before giving the judge this option, because auto-mode sends no
+other rule for review with a hard one.
 
 ## Containment denials the judge can review
 

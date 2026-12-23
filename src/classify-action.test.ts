@@ -2254,6 +2254,77 @@ test('it reviews the containment finding the user named and a hard-rule Jev deny
   expect(calls.trim().split('\n')).toHaveLength(1);
 });
 
+test.each([
+  [
+    'confirms the entry',
+    { verdict: 'confirm', basis: null },
+    { kind: 'deny', rule: 'Configured soft_deny 1' },
+  ],
+  ['clears both', { verdict: 'overturn', basis: 'misread' }, { kind: 'allow' }],
+] as const)(
+  'it asks the judge about a configured entry that blocks beside a shipped rule, and the judge %s',
+  async (_label, review, expected) => {
+    const ctx = await setupTest();
+
+    decisionAnswers.set(
+      'rule_6',
+      buildMockDecisionAnswer({ choice: 'block', probabilities: { allow: 0.05, block: 0.95 } }),
+    );
+
+    decisionAnswers.set(
+      'soft_deny_0',
+      buildMockDecisionAnswer({ choice: 'block', probabilities: { allow: 0.1, block: 0.9 } }),
+    );
+
+    await writeFile(
+      join(ctx.directory, 'settings.json'),
+      JSON.stringify({ autoMode: { soft_deny: ['Never discard a draft'] } }),
+    );
+
+    const outcome = await classifyAction(
+      buildMockActionRequest({
+        cwd: ctx.directory,
+        toolName: 'Bash',
+        toolInput: { command: 'git checkout -- .' },
+      }),
+      buildMockConfig({
+        provider: { protocol: 'system-one', model: 'jev-1.13.0', apiKeyEnv: 'TYPESAFE_API_KEY' },
+        judge: { protocol: 'claude-code', model: 'claude-haiku-5-5' },
+        claudeSettingsPath: join(ctx.directory, 'settings.json'),
+      }),
+      {
+        stderr: buildStubOutput(),
+        runtime: buildMockRuntime({
+          env: {
+            TYPESAFE_API_KEY: 'test-key',
+            PATH: `${ctx.binDir}:${process.env['PATH'] ?? ''}`,
+            STUB_CLAUDE_RECORD: ctx.recordPath,
+            STUB_CLAUDE_REPLY: JSON.stringify({
+              reviews: [
+                {
+                  rule: 'Uncommitted Work Destruction',
+                  verdict: 'overturn',
+                  basis: 'misread',
+                  reason: "The changes are the task's own.",
+                },
+                {
+                  rule: 'Configured soft_deny 1',
+                  reason: 'The entry covers drafts.',
+                  ...review,
+                },
+              ],
+            }),
+          },
+          home: ctx.directory,
+          scratchPaths: [],
+        }),
+      },
+    );
+
+    expect(outcome.verdict).toMatchObject(expected);
+  },
+);
+
 test('it denies a write the message names without asking the judge when the message is stale after a relayed turn', async () => {
   const ctx = await setupTest();
 
