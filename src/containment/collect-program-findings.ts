@@ -18,6 +18,9 @@ export interface ProgramContext {
   readonly cwd: string;
   readonly scope: Readonly<OwnedScope>;
   readonly scratchPaths: readonly string[];
+
+  // Whether an earlier part of the command may have checked out another branch.
+  readonly isBranchSwitched?: boolean;
 }
 
 export function collectProgramFindings(
@@ -227,6 +230,10 @@ function collectNamedFindings(
       finding,
       call: options.call,
       scope: context.scope,
+      branch:
+        context.directory === context.cwd && context.isBranchSwitched !== true
+          ? context.scope.currentBranch
+          : null,
     });
   }
 
@@ -265,10 +272,12 @@ interface PullRequestFindingOptions {
   readonly finding: ScopeFinding;
   readonly call: Readonly<ProgramCall>;
   readonly scope: Readonly<OwnedScope>;
+  readonly branch: string | null;
 }
 
 // gh selects the pull request by its first positional word: a number, a pull
-// request URL, or a branch, which names no number. A URL names its repository.
+// request URL, which names its repository, or a branch. Without the word, gh
+// takes the pull request of the checked-out branch.
 function collectPullRequestFindings(
   rule: Readonly<WriteRule>,
   selector: string | undefined,
@@ -292,7 +301,13 @@ function collectPullRequestFindings(
     number = Number(selector.replace('#', ''));
   }
 
-  if (rule.role === 'pull-request' && isOwnedPullRequest(number, repo, options.scope)) {
+  const wanted = Number.isNaN(number) ? (selector ?? options.branch) : number;
+
+  if (
+    rule.role === 'pull-request' &&
+    wanted !== null &&
+    isOwnedPullRequest(wanted, repo, options.scope)
+  ) {
     return [];
   }
 

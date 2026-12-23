@@ -6,7 +6,11 @@ import { splitGitCommand } from '../shell/split-git-command.ts';
 import type { ScopeEvent } from './types.ts';
 
 export function collectScopeEvents(command: string, cwd: string, home: string): ScopeEvent[] {
-  return collectShellCommands(command, cwd, home).flatMap((entry) => {
+  // Only what the disk or the forge confirms is recorded, so a `cd` can count
+  // here even when another part of the command holds a pipe.
+  const entries = collectShellCommands(command, cwd, home, 'own-pipeline');
+
+  return entries.flatMap((entry) => {
     const [name, ...args] = entry.words;
     const directory = entry.directory;
 
@@ -16,6 +20,10 @@ export function collectScopeEvents(command: string, cwd: string, home: string): 
 
     if (name === 'git') {
       return collectGitEvents(args, directory, home);
+    }
+
+    if (name === 'wt') {
+      return collectWorktrunkEvents(args, directory, home);
     }
 
     return name === 'gh' && findScopeCommand(SCOPE_COMMANDS.gh, args) !== null
@@ -119,4 +127,41 @@ function collectBranchEvents(rest: readonly string[], directory: string): ScopeE
   const name = rest.find((word) => !word.startsWith('-'));
 
   return name === undefined || isUnresolvedWord(name) ? [] : [{ kind: 'branch', name, directory }];
+}
+
+const WORKTRUNK_VALUE_OPTIONS = new Set([
+  '-b',
+  '--base',
+  '--config',
+  '--format',
+  '--path',
+  '-x',
+  '--execute',
+]);
+
+// Worktrunk picks the worktree's path from its own config, so the command names
+// only the branch.
+function collectWorktrunkEvents(args: readonly string[], cwd: string, home: string): ScopeEvent[] {
+  const operands: string[] = [];
+  let directory: string | null = cwd;
+
+  for (let index = 0; index < args.length && args[index] !== '--'; index += 1) {
+    const word = args[index] ?? '';
+
+    if (word === '-C') {
+      directory = resolveShellPath(directory, args[index + 1] ?? '', home);
+      index += 1;
+    } else if (WORKTRUNK_VALUE_OPTIONS.has(word)) {
+      index += 1;
+    } else if (!word.startsWith('-')) {
+      operands.push(word);
+    }
+  }
+
+  const found = findScopeCommand(SCOPE_COMMANDS.wt, operands);
+  const branch = found?.rest[0];
+
+  return directory === null || branch === undefined || isUnresolvedWord(branch)
+    ? []
+    : [{ kind: 'branch-worktree', branch, directory }];
 }

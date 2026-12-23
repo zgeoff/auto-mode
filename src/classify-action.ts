@@ -46,6 +46,7 @@ import { tryReadDenialGuidance } from './policy/try-read-denial-guidance.ts';
 import type { ActionRequest, DecisionContext, Verdict } from './request/types.ts';
 import { classifyLocally } from './rules/classify-locally.ts';
 import type { LocalVerdict } from './rules/classify-locally.ts';
+import { buildSharedBranchFacts } from './scope/build-shared-branch-facts.ts';
 import { loadTaskScope } from './scope/load-task-scope.ts';
 import { resolveOpeningPrompt } from './scope/resolve-opening-prompt.ts';
 import type { OwnedScope } from './scope/types.ts';
@@ -340,7 +341,10 @@ async function classifyContainment(ctx: Readonly<StageContext>): Promise<StageDe
     ctx.options.stderr,
   );
 
-  const containment = scope === null ? null : checkContainment(request, scope, host.scratchPaths);
+  const shared = buildSharedBranchFacts(checkout, ctx.config);
+
+  const containment =
+    scope === null ? null : checkContainment(request, scope, host.scratchPaths, shared);
 
   if (scope === null || containment === null) {
     return { kind: 'pass', facts: { checkout, scope } };

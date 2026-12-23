@@ -2,9 +2,9 @@ import { toRepositorySlug } from '../git/to-repository-slug.ts';
 import type { OwnedScope } from '../scope/types.ts';
 
 // `gh --repo` takes `owner/name` or `host/owner/name`. Without it, gh picks one
-// of the checkout's remotes.
+// of the checkout's remotes. A string selects a pull request by its head branch.
 export function isOwnedPullRequest(
-  number: number,
+  selector: number | string,
   repo: string | undefined,
   scope: Readonly<OwnedScope>,
 ): boolean {
@@ -14,7 +14,7 @@ export function isOwnedPullRequest(
 
   return scope.pullRequests.some(
     (pull) =>
-      pull.number === number &&
+      (typeof selector === 'number' ? pull.number : pull.head) === selector &&
       (wanted === undefined
         ? slugs.size === 1 && slugs.has(pull.repository)
         : pull.repository === wanted || pull.repository.endsWith(`/${wanted}`)),

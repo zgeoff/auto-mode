@@ -9,7 +9,7 @@ test('it keeps the owned worktrees, branches and pull requests and leaves out th
     branches: ['feat/a'],
     currentBranch: 'feat/a',
     remotes: [{ name: 'origin', url: 'git@github.com:dev/app.git' }],
-    pullRequests: [{ repository: 'github.com/dev/app', number: 12 }],
+    pullRequests: [{ repository: 'github.com/dev/app', number: 12, head: 'feat/a' }],
     pathGlobs: ['/home/dev/scratch/**'],
   });
 

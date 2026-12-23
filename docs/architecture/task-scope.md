@@ -37,8 +37,9 @@ Auto-mode reads the launcher declaration from `AUTO_MODE_SCOPE_FILE`. Keep that 
 agent's control, because auto-mode accepts the launcher's declared paths and reply channels as
 authority. The classifier skips an absent declaration. If the classifier cannot read the file or the
 file does not match the versioned format, the classifier skips the entire declaration and reports
-why. Auto-mode assembles scope from files, including checkout metadata. It never runs `git` or
-queries the forge to assemble scope.
+why. Auto-mode assembles scope from files, including checkout metadata. To assemble scope, it runs
+`git` only to read the branches of a repository that uses the reftable format, and it never queries
+the forge.
 
 When assembling scope, include declared and recorded worktree paths across repositories. Include
 declared and recorded branches only when their Git metadata matches the action's shared repository.
