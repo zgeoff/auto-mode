@@ -454,8 +454,10 @@ async function classifyEditBypass(ctx: Readonly<StageContext>): Promise<StageDec
     return { kind: 'pass' };
   }
 
-  const edit = await tryClassifyEdit(ctx.request, ctx.scope, ctx.options.runtime.host, {
-    readCheckout: ctx.readCheckout,
+  const edit = await tryClassifyEdit(ctx.request, ctx.scope, {
+    host: ctx.options.runtime.host,
+    config: ctx.config,
+    reader: { readCheckout: ctx.readCheckout },
   });
 
   if (edit?.kind !== 'bypass') {
