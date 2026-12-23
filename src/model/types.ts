@@ -1,5 +1,6 @@
 import type { ClaudeRules, EvaluationOptions } from '../config/types.ts';
 import type { CheckoutFacts, CheckoutReader } from '../git/types.ts';
+import type { MistypedHeadingError } from '../policy/mistyped-heading-error.ts';
 import type { DecisionContext, Verdict } from '../request/types.ts';
 import type {
   DecisionRule,
@@ -14,6 +15,7 @@ export interface ModelOutcome {
   readonly note: string;
   readonly unavailable?: boolean;
   readonly diagnostics?: DecisionDiagnostics;
+  readonly mistypedHeading?: MistypedHeadingError;
 
   readonly review?: JudgeEvidence;
 

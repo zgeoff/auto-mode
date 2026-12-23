@@ -2,9 +2,11 @@ import { CLI_LIMITS } from '../contract/cli-limits.ts';
 import type { ModScopeRecord } from '../contract/types.ts';
 import { buildActionRequest } from './build-action-request.ts';
 import { buildPromptContext } from './build-prompt-context.ts';
+import { formatNotice } from './format-notice.ts';
 import { isScopeCommand } from './is-scope-command.ts';
 import { isToolInput } from './is-tool-input.ts';
 import { parseDecision } from './parse-decision.ts';
+import { parseNotice } from './parse-notice.ts';
 import type { ModOn, ModOptions, PromptContext } from './types.ts';
 
 const RECORD_TIMEOUT_MS = 8000;
@@ -14,6 +16,9 @@ export function register(on: ModOn, options: ModOptions): void {
   const delegatedTasks = new Map<string, string>();
 
   let prompts: PromptContext = buildPromptContext(null, { source: 'reload' });
+
+  // The person sees a notice once, because the mistake holds for every call.
+  let shownNotice: string | null = null;
 
   // An organization's Claude Code keeps every classic event from a mod the user
   // installed, so the mod reads the session through the session events alone.
@@ -30,6 +35,8 @@ export function register(on: ModOn, options: ModOptions): void {
       prompts = buildPromptContext(null, { source: event.reason });
 
       delegatedTasks.clear();
+
+      shownNotice = null;
     }
 
     return next(event);
@@ -188,6 +195,15 @@ export function register(on: ModOn, options: ModOptions): void {
           : `evaluator verdict ${verdict.decision}`;
 
       $.ui.log(`${logPrefix} ${message}`, { to: 'debug' });
+
+      const notice = verdict === null ? parseNotice(result.stdout) : null;
+      const text = notice === null ? null : formatNotice(notice);
+
+      if (text !== null && text !== shownNotice) {
+        shownNotice = text;
+
+        $.ui.log(text, { to: 'transcript' });
+      }
 
       return verdict ?? decided;
     } catch (error) {

@@ -105,8 +105,9 @@ interface Next<E extends keyof ModEvents> {
   readonly budget: { readonly remainingMs: number };
 }
 
+// The host's default is the transcript, in a line that Claude never reads.
 interface LogOptions {
-  readonly to: 'debug';
+  readonly to?: 'debug' | 'transcript';
 }
 
 // The call a mod makes differs from the event a hook receives: the host adds the

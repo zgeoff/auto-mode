@@ -29,9 +29,10 @@ the distinction between the task and what the user directly asked for in the
 [user intent evidence](./user-intent-evidence.md).
 
 `auto-mode run` exits with status 0 once it has parsed its arguments. If the CLI has no verdict, it
-leaves stdout empty. The mod replaces `ask` only when the subprocess succeeds and returns a usable
-verdict. The mod requires a reason with a deny so the agent can respond. See
-[deadlines](./deadlines.md) for which failures keep the prompt and which preserve or produce a deny.
+leaves stdout empty, or writes a notice when the rules file has a mistyped heading. The mod replaces
+`ask` only when the subprocess succeeds and returns a usable verdict. The mod requires a reason with
+a deny so the agent can respond. See [deadlines](./deadlines.md) for which failures keep the prompt
+and which preserve or produce a deny.
 
 ## The decision
 

@@ -1,5 +1,6 @@
 import type { Config } from '../config/config.ts';
 import { buildUnavailableVerdict } from '../policy/build-unavailable-verdict.ts';
+import { MistypedHeadingError } from '../policy/mistyped-heading-error.ts';
 import type { RepositoryContext, WrittenFile } from '../types.ts';
 import { collectDecisionContributors } from './collect-decision-contributors.ts';
 import { collectFurtherReviews } from './collect-further-reviews.ts';
@@ -105,6 +106,7 @@ export function buildJevOutcome(
     verdict: buildUnavailableVerdict(config.onFailure, note),
     note,
     unavailable: true,
+    ...(attempt.error instanceof MistypedHeadingError ? { mistypedHeading: attempt.error } : {}),
     diagnostics: {
       status: failure.status,
       stage: attempt.stage,

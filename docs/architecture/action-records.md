@@ -14,6 +14,10 @@ the prompt when the CLI never ran. The mod includes the tool-use ID only when it
 expected `call_` format. Keep tool input and subprocess output out of these messages so a failure
 cannot copy private text into Claude Code's log.
 
+When a mistyped heading in the rules file leaves the CLI without a verdict, the mod tells the person
+once, in a transcript line that Claude doesn't read. The mod builds that line from the file, the
+line number and the right heading, and never shows the CLI's error text.
+
 ## Action diagnostics
 
 With action diagnostics enabled, `auto-mode run` uses one invocation ID to pair start and result

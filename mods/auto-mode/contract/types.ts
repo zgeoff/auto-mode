@@ -1,4 +1,5 @@
 import type { MESSAGE_ORIGINS } from './message-origins.ts';
+import type { TIER_HEADINGS } from './tier-headings.ts';
 
 export type MessageOrigin = (typeof MESSAGE_ORIGINS)[number];
 
@@ -50,3 +51,14 @@ export interface ModScopeRecord {
 export type ModVerdict =
   | { readonly decision: 'allow' }
   | { readonly decision: 'deny'; readonly reason: string };
+
+export type TierHeading = (typeof TIER_HEADINGS)[keyof typeof TIER_HEADINGS];
+
+// What the mod may tell the person when the CLI has no verdict. It holds no text
+// from the rules file or the action.
+export interface ModNotice {
+  readonly notice: 'mistyped-rules-heading';
+  readonly path: string;
+  readonly line: number;
+  readonly headings: readonly TierHeading[];
+}

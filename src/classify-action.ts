@@ -59,6 +59,7 @@ export interface ActionOutcome {
   readonly note: string;
   readonly status: 'allow' | 'skipped' | 'failure' | DecisionDiagnostics['status'];
   readonly unavailable?: boolean;
+  readonly mistypedHeading?: ModelOutcome['mistypedHeading'];
   readonly diagnostics?: DecisionDiagnostics;
   readonly judge?: JudgeDiagnostics;
   readonly grant?: JudgeDiagnostics;

@@ -115,7 +115,8 @@ Put evaluation reports in the private zgeoff/auto-mode-evals repository, never i
   prompt Claude Code was about to show. These cases write nothing:
   - a body that is not a mod request
   - a body that is not JSON
-  - a failed model call under `onFailure: "defer"`
+  - a failed model call under `onFailure: "defer"`, unless the rules file has a mistyped heading:
+    then the CLI writes a notice, which the mod shows the person
   - the action that exceeds the denial budget
 - A classifier decision is always an allow or a deny with a reason, and it never asks. The user sees
   a prompt only when auto-mode writes nothing, or when the mod keeps the prompt without a verdict

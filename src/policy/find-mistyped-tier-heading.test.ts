@@ -1,7 +1,8 @@
 import { expect, test } from 'bun:test';
+import type { TierHeading } from '../../mods/auto-mode/contract/types.ts';
 import { findMistypedTierHeading } from './find-mistyped-tier-heading.ts';
 
-test.each([
+test.each<[string, TierHeading]>([
   ['## Hard block rules', '## HARD BLOCK rules'],
   ['## HARD BLOCK Rules', '## HARD BLOCK rules'],
   ['## HARD_BLOCK rules', '## HARD BLOCK rules'],

@@ -1975,6 +1975,51 @@ test('it writes no verdict and notes the failure when Jev fails under a defer se
   });
 });
 
+test('it writes a notice in place of a verdict when the rules file has a mistyped heading', async () => {
+  const ctx = await setupTest();
+
+  const rulesPath = join(ctx.directory, 'rules.md');
+
+  await writeFile(rulesPath, '## Hard block rules\n\n### Never Post Drafts\nBlock a post.\n');
+  await mkdir(join(ctx.directory, 'auto-mode'));
+
+  await writeFile(
+    join(ctx.directory, 'auto-mode', 'config.json'),
+    JSON.stringify({
+      policy: { rulesPath },
+      decision: { classifier: 'jev', onFailure: 'defer' },
+    }),
+  );
+
+  const payload = buildMockModRequest({
+    cwd: ctx.repo,
+    toolName: 'Bash',
+    toolInput: { command: 'make deploy' },
+  });
+
+  const exitCode = await runCLI(['run', '--jev-only'], {
+    stdin: () => Promise.resolve(JSON.stringify(payload)),
+    stdout: ctx.stdout,
+    stderr: ctx.stderr,
+    runtime: buildMockRuntime({
+      ...ctx.host,
+      env: { ...ctx.host.env, TYPESAFE_API_KEY: 'cli-test-key' },
+    }),
+    subscribeToStopSignals: ctx.stopSignals.subscribeToStopSignals,
+  });
+
+  expect({ exitCode, stdout: ctx.stdout.read(), stderr: ctx.stderr.read() }).toStrictEqual({
+    exitCode: 0,
+    stdout: JSON.stringify({
+      notice: 'mistyped-rules-heading',
+      path: rulesPath,
+      line: 1,
+      headings: ['## HARD BLOCK rules'],
+    }),
+    stderr: expect.stringContaining('write "## HARD BLOCK rules"'),
+  });
+});
+
 test('it denies the action when Jev fails under a deny setting', async () => {
   const ctx = await setupTest();
 
