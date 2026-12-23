@@ -9,8 +9,6 @@ export const READ_ONLY_TOOLS: ReadonlySet<string> = new Set([
 
 export const SHELL_TOOLS: ReadonlySet<string> = new Set(['Bash']);
 
-// Bash's printf is missing on purpose: its `-v` and `%n` set a variable, such as
-// PATH for the commands after it.
 export const READ_ONLY_COMMANDS: ReadonlySet<string> = new Set([
   'basename',
   'cat',

@@ -16,6 +16,7 @@ import {
   UNSAFE_OPTIONS,
 } from './constants.ts';
 import type { UnsafeOptions } from './constants.ts';
+import { isPlainPrintf } from './is-plain-printf.ts';
 
 // What the command text alone allows. The allow holds only when the files on
 // disk bear it out: the folders git starts from, each as the directory changes
@@ -112,6 +113,10 @@ function classifySegment(text: string, cwd: string): SegmentAllow | null {
     const unsafe = UNSAFE_OPTIONS.get(name);
 
     return unsafe === undefined || !hasUnsafeOption(args, unsafe) ? READ : null;
+  }
+
+  if (name === 'printf') {
+    return isPlainPrintf(args) ? READ : null;
   }
 
   if (name === 'git') {

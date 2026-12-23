@@ -54,6 +54,8 @@ test.each([
   'date -dsunday',
   'date -Iseconds',
   String.raw`grep 'a\|b' names.txt`,
+  String.raw`printf '%s\n' ready | sha256sum`,
+  "printf 'total: '; wc -l notes.txt",
 ])('it allows the read-only command %s', (command) => {
   const payload = buildMockActionRequest({
     toolName: 'Bash',
@@ -157,6 +159,7 @@ test.each([
   ['find . -delete', 'find deletes'],
   ['printf -v PATH %s ./bin && ls', 'printf sets the folder the next program comes from'],
   ['printf ready%n PATH && ls', 'printf sets a variable from its format'],
+  ['printf "$FORMAT" PATH && ls', 'printf takes a format the shell expands'],
   ['find . -fprint out.txt', 'find writes a file'],
   ['awk \'BEGIN{system("touch /tmp/x")}\'', 'awk runs a program'],
   ['fd -x rm', 'fd runs a command'],
