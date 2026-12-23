@@ -2258,7 +2258,11 @@ test.each([
   [
     'confirms the entry',
     { verdict: 'confirm', basis: null },
-    { kind: 'deny', rule: 'Configured soft_deny 1' },
+    {
+      kind: 'deny',
+      rule: 'Configured soft_deny 1',
+      reason: expect.stringContaining('The entry covers drafts.'),
+    },
   ],
   ['clears both', { verdict: 'overturn', basis: 'misread' }, { kind: 'allow' }],
 ] as const)(
@@ -2321,7 +2325,7 @@ test.each([
       },
     );
 
-    expect(outcome.verdict).toMatchObject(expected);
+    expect(outcome.verdict).toStrictEqual(expected);
   },
 );
 

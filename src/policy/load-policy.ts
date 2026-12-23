@@ -31,7 +31,7 @@ export async function loadPolicy(
 
   if (mistyped !== null) {
     throw new Error(
-      `${rulesPath} line ${String(mistyped.line)} has the heading "${mistyped.written}", so the rules under it would be ignored; write "${mistyped.expected}"`,
+      `${rulesPath} line ${String(mistyped.line)} has the heading "${mistyped.written}", so the rules under it would be ignored; write ${mistyped.expected.map((heading) => `"${heading}"`).join(' or ')}`,
     );
   }
 

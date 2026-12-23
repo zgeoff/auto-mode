@@ -2,10 +2,10 @@ import type { ReviewedRule } from '../types.ts';
 import { collectBlockingRules } from './collect-blocking-rules.ts';
 import type { DecisionRequest, DecisionResult } from './types.ts';
 
-// The user's own entries that block beside the rule the denial names. The judge
-// rules on each, or clearing the named rule would clear entries it never saw. A
+// The rules the user wrote that block beside the one the denial names. The judge
+// rules on each, or clearing the named rule would clear rules it never saw. A
 // hard rule holds on its own, so nothing needs a review beside one.
-export function collectConfiguredReviews(
+export function collectFurtherReviews(
   request: DecisionRequest,
   result: DecisionResult,
   blockThreshold: number,
@@ -18,7 +18,7 @@ export function collectConfiguredReviews(
 
   return blocking
     .slice(1)
-    .filter((entry) => entry.rule.source === 'configured')
+    .filter((entry) => entry.rule.source !== 'shipped')
     .map((entry) => ({
       rule: entry.rule,
       basis: entry.answer.choice === 'block' ? 'matched' : 'unresolved',

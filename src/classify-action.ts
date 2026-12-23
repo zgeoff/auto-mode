@@ -223,7 +223,7 @@ async function classifyStages(
   return { ...reviewed, verdict: buildGuidedVerdict(reviewed.verdict, guidance) };
 }
 
-type StageOutcome = ActionOutcome & Pick<ModelOutcome, 'review' | 'configuredReviews'>;
+type StageOutcome = ActionOutcome & Pick<ModelOutcome, 'review' | 'furtherReviews'>;
 
 type StageDecision =
   | { readonly kind: 'decided'; readonly outcome: StageOutcome }
@@ -527,14 +527,14 @@ async function classifyWithGrant(
   ctx: Readonly<StageContext>,
   decided: StageOutcome,
 ): Promise<ActionOutcome> {
-  const { review, configuredReviews = [], ...outcome } = decided;
+  const { review, furtherReviews = [], ...outcome } = decided;
   const grant = ctx.grant;
   const judge = ctx.config.judge ?? null;
   const denied = outcome.verdict?.kind === 'deny' ? (review ?? null) : null;
 
   const grantEvidence = await readGrantEvidence(ctx, grant?.evidence, denied);
 
-  const denials = denied === null ? [] : [denied, ...configuredReviews];
+  const denials = denied === null ? [] : [denied, ...furtherReviews];
   const evidence = [...(grantEvidence === undefined ? [] : [grantEvidence]), ...denials];
 
   if (judge === null || evidence.length === 0) {

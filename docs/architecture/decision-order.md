@@ -51,10 +51,10 @@ Jev blocks when a rule's block probability reaches `decision.blockThreshold`, ev
 `allow`. Auto-mode names the rule with the highest block probability in the initial denial. Send a
 blocking hard rule for review ahead of any soft rule, even one with a higher score, so consent
 cannot bypass the hard denial. Send that rule for review. When it is a soft rule, also send every
-other configured entry that blocks, and allow the action only when the judge clears them all.
-Instruct the judge in its policy to consider other applicable rules. If Jev cannot supply a valid
-answer for every question, auto-mode follows `onFailure` and has no Jev rule for the judge to
-review.
+other blocking rule the user wrote, whether a configured entry or a replacement rule, and allow the
+action only when the judge clears them all. Instruct the judge in its policy to consider other
+applicable rules. If Jev cannot supply a valid answer for every question, auto-mode follows
+`onFailure` and has no Jev rule for the judge to review.
 
 The judge needs a current direct message to clear a denial on consent. For a soft rule, the judge
 can find consent if the user uses that message to request the operation on the target. With

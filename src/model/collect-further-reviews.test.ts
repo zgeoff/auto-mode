@@ -3,9 +3,9 @@ import { buildMockDecisionAnswer } from '../test-utils/factories/build-mock-deci
 import { buildMockDecisionRequest } from '../test-utils/factories/build-mock-decision-request.ts';
 import { buildMockDecisionResult } from '../test-utils/factories/build-mock-decision-result.ts';
 import { buildMockDecisionRule } from '../test-utils/factories/build-mock-decision-rule.ts';
-import { collectConfiguredReviews } from './collect-configured-reviews.ts';
+import { collectFurtherReviews } from './collect-further-reviews.ts';
 
-test('it collects each blocking configured entry that the denial does not name', () => {
+test('it collects each blocking rule of the user that the denial does not name', () => {
   const shipped = buildMockDecisionRule({
     name: 'History Rewrite',
     tier: 'soft',
@@ -13,11 +13,11 @@ test('it collects each blocking configured entry that the denial does not name',
   });
 
   const other = buildMockDecisionRule({ name: 'Remote Code', tier: 'soft', source: 'shipped' });
-  const first = buildMockDecisionRule({ name: 'Entry 1', tier: 'soft', source: 'configured' });
+  const first = buildMockDecisionRule({ name: 'Entry 1', tier: 'soft', source: 'replacement' });
   const second = buildMockDecisionRule({ name: 'Entry 2', tier: 'soft', source: 'configured' });
   const quiet = buildMockDecisionRule({ name: 'Entry 3', tier: 'soft', source: 'configured' });
 
-  const reviews = collectConfiguredReviews(
+  const reviews = collectFurtherReviews(
     buildMockDecisionRequest({
       rules: {
         rule_0: shipped,
@@ -64,7 +64,7 @@ test.each([
   ['the entry is the rule the denial names', 'soft', 0.4],
   ['a hard rule blocks', 'hard', 0.95],
 ] as const)('it collects nothing when %s', (_label, tier, block) => {
-  const reviews = collectConfiguredReviews(
+  const reviews = collectFurtherReviews(
     buildMockDecisionRequest({
       rules: {
         rule_0: buildMockDecisionRule({ name: 'History Rewrite', tier, source: 'shipped' }),
