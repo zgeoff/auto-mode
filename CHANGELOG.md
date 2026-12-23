@@ -1,5 +1,12 @@
 # Changelog
 
+## [4.0.10](https://github.com/zgeoff/auto-mode/compare/auto-mode-v4.0.9...auto-mode-v4.0.10) (2026-12-23)
+
+
+### Bug Fixes
+
+* stop the judge taking a listed file for the agent's own ([#677](https://github.com/zgeoff/auto-mode/issues/677)) ([b7274f9](https://github.com/zgeoff/auto-mode/commit/b7274f9245bbb3c9ae9f4d1591e3c043ded4b76e))
+
 ## [4.0.9](https://github.com/zgeoff/auto-mode/compare/auto-mode-v4.0.8...auto-mode-v4.0.9) (2026-12-23)
 
 
