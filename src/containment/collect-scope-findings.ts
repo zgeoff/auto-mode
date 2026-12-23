@@ -1,11 +1,15 @@
 import { SCRATCH_PATHS } from '../config/scratch-paths.ts';
 import { findReplyChannel } from '../scope/find-reply-channel.ts';
-import type { OwnedScope } from '../scope/types.ts';
+import { isSharedBranch } from '../scope/is-shared-branch.ts';
+import type { OwnedScope, SharedBranchFacts } from '../scope/types.ts';
+import { collectSeparators } from '../shell/collect-separators.ts';
 import { collectShellCommands } from '../shell/collect-shell-commands.ts';
 import type { ShellCommand } from '../shell/collect-shell-commands.ts';
 import { collectShellScripts } from '../shell/collect-shell-scripts.ts';
+import { splitGitCommand } from '../shell/split-git-command.ts';
 import { splitShellCommand } from '../shell/split-shell-command.ts';
-import { splitShellTokens } from '../shell/split-shell-tokens.ts';
+import { collectBranchStates } from './collect-branch-states.ts';
+import type { BranchState } from './collect-branch-states.ts';
 import { collectProgramFindings } from './collect-program-findings.ts';
 import type { ProgramContext } from './collect-program-findings.ts';
 import { collectTargetFindings } from './collect-target-findings.ts';
@@ -27,10 +31,13 @@ const FILE_WRITE_TOOLS: ReadonlySet<string> = new Set([
   'NotebookEdit',
 ]);
 
+const NO_SHARED_FACTS: SharedBranchFacts = { defaultBranch: null };
+
 export function collectScopeFindings(
   action: Readonly<ScopeAction>,
   scope: Readonly<OwnedScope>,
   scratchPaths: readonly string[] = SCRATCH_PATHS,
+  shared: Readonly<SharedBranchFacts> = NO_SHARED_FACTS,
 ): ScopeFinding[] {
   const filePath = action.input['file_path'] ?? action.input['notebook_path'];
   const command = action.input['command'];
@@ -46,6 +53,8 @@ export function collectScopeFindings(
           cwd: action.cwd,
           scope,
           scratchPaths,
+          shared,
+          isForgeRedirected: /\bGH_(?:REPO|HOST)=/u.test(command),
         })
       : []),
   ];
@@ -98,18 +107,22 @@ function collectToolFindings(
     : [{ kind: 'remote-write', target: action.tool }];
 }
 
-function collectCommandFindings(
-  command: string,
-  context: Readonly<ProgramContext>,
-): ScopeFinding[] {
+interface CommandContext extends ProgramContext {
+  readonly shared: Readonly<SharedBranchFacts>;
+}
+
+function collectCommandFindings(command: string, outer: Readonly<CommandContext>): ScopeFinding[] {
   const findings: ScopeFinding[] = [];
-  const entries = collectShellCommands(command, context.directory, context.scope.home);
-  const piped = collectPipedSegments(command);
+  const entries = collectShellCommands(command, outer.directory, outer.scope.home);
+  const separators = collectSeparators(command);
+  const piped = separators.map((operators) => operators.at(-1) === '|');
+  const branchStates = collectBranchStates(command, entries, separators, outer.cwd);
   const segments = splitShellCommand(command).segments;
   const scripts = collectShellScripts(command);
 
   for (const [index, entry] of entries.entries()) {
     const [name, ...args] = entry.words;
+    const context = buildEntryContext(outer, entry.words, branchStates[index]);
     const fixed = findFixedXargsCommand(entry.words, segments[index]?.text ?? '');
 
     if (fixed !== null) {
@@ -140,23 +153,31 @@ function collectCommandFindings(
   return findings;
 }
 
-function collectPipedSegments(command: string): boolean[] {
-  const piped: boolean[] = [];
-  let separator: string | null = null;
-  let isInSegment = false;
-
-  for (const token of splitShellTokens(command).tokens) {
-    if (token.kind === 'separator') {
-      separator = token.operator;
-      isInSegment = false;
-    } else if (!isInSegment && token.kind !== 'comment' && token.kind !== 'heredoc') {
-      piped.push(separator === '|');
-
-      isInSegment = true;
-    }
+function buildEntryContext(
+  context: Readonly<CommandContext>,
+  words: readonly string[],
+  state: Readonly<BranchState> | undefined,
+): CommandContext {
+  if (state === undefined) {
+    return context;
   }
 
-  return piped;
+  const created = state.created.filter((branch) => !isSharedBranch(branch.name, context.shared));
+  const newBranch = state.isSwitched ? state.current : context.newBranch;
+
+  return {
+    ...context,
+    createdBranches: [...(context.createdBranches ?? []), ...created],
+    newBranch: hasPushConfig(words) ? null : newBranch,
+    isBranchSwitched: state.isSwitched || context.isBranchSwitched === true,
+  };
+}
+
+// These settings can send a push that names no branch to another one.
+function hasPushConfig(words: readonly string[]): boolean {
+  const git = splitGitCommand(words.slice(1), null, '');
+
+  return git.config.some((option) => /^(?:push|remote|branch)\./iu.test(option.setting));
 }
 
 function collectCallFindings(

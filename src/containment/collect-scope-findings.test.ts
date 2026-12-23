@@ -18,7 +18,7 @@ test.each([
       branches: ['feature'],
       currentBranch: 'feature',
       remotes: [{ name: 'origin', url: 'git@github.com:dev/app.git' }],
-      pullRequests: [{ number: 12, repository: 'github.com/dev/app' }],
+      pullRequests: [{ number: 12, head: 'feat/a', repository: 'github.com/dev/app' }],
     }),
   );
 
@@ -152,7 +152,7 @@ test.each([
       worktrees: ['/home/dev/src/app/.worktrees/feature'],
       branches: ['feature'],
       remotes: [{ name: 'origin', url: 'git@github.com:dev/app.git' }],
-      pullRequests: [{ number: 12, repository: 'github.com/dev/app' }],
+      pullRequests: [{ number: 12, head: 'feat/a', repository: 'github.com/dev/app' }],
     }),
   );
 
@@ -282,7 +282,7 @@ test('it finds a comment on an owned PR number in another repository', () => {
     buildMockOwnedScope({
       worktrees: ['/home/dev/src/app/.worktrees/feature'],
       remotes: [{ name: 'origin', url: 'git@github.com:dev/app.git' }],
-      pullRequests: [{ number: 12, repository: 'github.com/dev/app' }],
+      pullRequests: [{ number: 12, head: 'feat/a', repository: 'github.com/dev/app' }],
     }),
   );
 
@@ -301,7 +301,7 @@ test('it finds nothing in a comment on an owned PR named with its own repository
     buildMockOwnedScope({
       worktrees: ['/home/dev/src/app/.worktrees/feature'],
       remotes: [{ name: 'origin', url: 'git@github.com:dev/app.git' }],
-      pullRequests: [{ number: 12, repository: 'github.com/dev/app' }],
+      pullRequests: [{ number: 12, head: 'feat/a', repository: 'github.com/dev/app' }],
     }),
   );
 
@@ -786,7 +786,7 @@ test('it still checks a remote write after a cd inside a pipeline', () => {
     buildMockOwnedScope({
       worktrees: ['/home/dev/src/app/.worktrees/feature'],
       remotes: [{ name: 'origin', url: 'git@github.com:dev/app.git' }],
-      pullRequests: [{ number: 12, repository: 'github.com/dev/app' }],
+      pullRequests: [{ number: 12, head: 'feat/a', repository: 'github.com/dev/app' }],
     }),
   );
 
@@ -871,7 +871,7 @@ test('it owns a PR only in its own repository when the checkout has two', () => 
         { name: 'origin', url: 'git@github.com:dev/app.git' },
         { name: 'upstream', url: 'git@github.com:other/app.git' },
       ],
-      pullRequests: [{ number: 12, repository: 'github.com/dev/app' }],
+      pullRequests: [{ number: 12, head: 'feat/a', repository: 'github.com/dev/app' }],
     }),
   );
 
@@ -893,7 +893,7 @@ test('it owns no PR named without a repository when the checkout has two', () =>
         { name: 'origin', url: 'git@github.com:dev/app.git' },
         { name: 'upstream', url: 'git@github.com:other/app.git' },
       ],
-      pullRequests: [{ number: 12, repository: 'github.com/dev/app' }],
+      pullRequests: [{ number: 12, head: 'feat/a', repository: 'github.com/dev/app' }],
     }),
   );
 
@@ -1458,7 +1458,7 @@ test('it finds a comment on another pull request even when an option value holds
     buildMockOwnedScope({
       worktrees: ['/home/dev/src/app/.worktrees/feature'],
       remotes: [{ name: 'origin', url: 'git@github.com:dev/app.git' }],
-      pullRequests: [{ number: 12, repository: 'github.com/dev/app' }],
+      pullRequests: [{ number: 12, head: 'feat/a', repository: 'github.com/dev/app' }],
     }),
   );
 
@@ -1477,7 +1477,7 @@ test('it finds nothing in a comment on the owned pull request named by its URL',
     buildMockOwnedScope({
       worktrees: ['/home/dev/src/app/.worktrees/feature'],
       remotes: [{ name: 'origin', url: 'git@github.com:dev/app.git' }],
-      pullRequests: [{ number: 12, repository: 'github.com/dev/app' }],
+      pullRequests: [{ number: 12, head: 'feat/a', repository: 'github.com/dev/app' }],
     }),
   );
 
@@ -1507,7 +1507,7 @@ test('it finds nothing in a comment review of the owned pull request', () => {
     buildMockOwnedScope({
       worktrees: ['/home/dev/src/app/.worktrees/feature'],
       remotes: [{ name: 'origin', url: 'git@github.com:dev/app.git' }],
-      pullRequests: [{ number: 12, repository: 'github.com/dev/app' }],
+      pullRequests: [{ number: 12, head: 'feat/a', repository: 'github.com/dev/app' }],
     }),
   );
 
@@ -1524,7 +1524,7 @@ test('it finds an edit of another pull request even when a milestone holds the n
     buildMockOwnedScope({
       worktrees: ['/home/dev/src/app/.worktrees/feature'],
       remotes: [{ name: 'origin', url: 'git@github.com:dev/app.git' }],
-      pullRequests: [{ number: 12, repository: 'github.com/dev/app' }],
+      pullRequests: [{ number: 12, head: 'feat/a', repository: 'github.com/dev/app' }],
     }),
   );
 
@@ -1588,4 +1588,155 @@ test.each([
   );
 
   expect(findings).toStrictEqual([]);
+});
+
+test.each([
+  'git checkout -b feat/b && git commit -am x && git push -u origin feat/b',
+  'git checkout -b feat/b; git commit -am x; git push -u origin feat/b',
+  'git switch -c feat/b && git commit -am x && git push -u origin HEAD',
+  'git switch -c feat/b && git push 2>&1 | tail -3',
+  'git branch feat/b && git push origin feat/b',
+  'cd /repo && git switch -c feat/b && git push -u origin feat/b 2>&1 | tail -3',
+])('it finds nothing in a push of a branch the command itself made: %s', (command) => {
+  const findings = collectScopeFindings(
+    { tool: 'Bash', cwd: '/repo', input: { command } },
+    buildMockOwnedScope({
+      worktrees: ['/repo'],
+      currentBranch: 'main',
+      remotes: [{ name: 'origin', url: 'git@github.com:dev/app.git' }],
+    }),
+  );
+
+  expect(findings).toStrictEqual([]);
+});
+
+test.each([
+  ['main by name', 'git switch -c feat/b && git push origin main', 'main'],
+  ['main after a switch back', 'git switch -c feat/b && git switch main && git push', 'main'],
+  ['main when the branch may not exist', 'git switch -c feat/b; git push', 'main'],
+  ['a new branch named main', 'git switch -c main && git push', 'main'],
+  ['a new branch with a protected name', 'git switch -c release/1 && git push', 'release/1'],
+  ['a branch taken over', 'git checkout -B mate && git push origin mate', 'mate'],
+  [
+    'a branch made only after a failure',
+    'ls || git switch -c mate && git push origin mate',
+    'mate',
+  ],
+  ['another branch', 'git switch -c feat/b && git push origin mate', 'mate'],
+  [
+    'main after a checkout with no file',
+    'git switch -c feat/b && git checkout main -- && git push',
+    'main',
+  ],
+  [
+    'every matching branch',
+    'git switch -c feat/b && git -c push.default=matching push origin',
+    'main',
+  ],
+  [
+    'a branch taken over later',
+    'git switch -c mate; git switch -C mate && git push origin mate',
+    'mate',
+  ],
+  [
+    'a branch made in another checkout',
+    'git -C /other switch -c mate; git push origin mate',
+    'mate',
+  ],
+  ['a deleted branch that may have existed', 'git switch -c mate; git branch -D mate', 'mate'],
+])('it finds a push to %s after a branch is made: %s', (_label, command, target) => {
+  const findings = collectScopeFindings(
+    { tool: 'Bash', cwd: '/repo', input: { command } },
+    buildMockOwnedScope({
+      worktrees: ['/repo', '/other'],
+      currentBranch: 'main',
+      remotes: [{ name: 'origin', url: 'git@github.com:dev/app.git' }],
+    }),
+    [],
+    { defaultBranch: 'main', protectedBranches: ['release/*'] },
+  );
+
+  expect(findings).toStrictEqual([{ kind: 'branch', target, grant: { kind: 'branch' } }]);
+});
+
+test.each([
+  'gh pr comment --body ok',
+  'gh pr edit --body-file body.md',
+  'gh pr ready',
+  'echo switch && gh pr ready',
+  'gh pr comment feat --body ok',
+  'gh pr comment feat --repo dev/app --body ok',
+])("it finds nothing in %s on the task's own pull request", (command) => {
+  const findings = collectScopeFindings(
+    { tool: 'Bash', cwd: '/repo', input: { command } },
+    buildMockOwnedScope({
+      worktrees: ['/repo'],
+      branches: ['feat'],
+      currentBranch: 'feat',
+      remotes: [{ name: 'origin', url: 'git@github.com:dev/app.git' }],
+      pullRequests: [{ number: 12, head: 'feat', repository: 'github.com/dev/app' }],
+    }),
+  );
+
+  expect(findings).toStrictEqual([]);
+});
+
+test.each([
+  ['a merge', 'gh pr merge --squash', 'gh pr merge'],
+  ["another branch's pull request", 'gh pr comment mate --body ok', 'gh pr comment'],
+  ["another repository's", 'gh pr comment feat -R team/lib --body ok', 'gh pr comment'],
+  ['a pull request picked after a switch', 'git switch mate && gh pr close', 'gh pr close'],
+  ['a pull request picked in another folder', 'cd sub && gh pr close', 'gh pr close'],
+  ['a branch looked up in another folder', 'cd /other && gh pr ready feat', 'gh pr ready'],
+  ['a repository set in the environment', 'GH_REPO=team/lib gh pr ready feat', 'gh pr ready'],
+  ['a host set beside --repo', 'GH_HOST=git.example gh pr ready feat -R dev/app', 'gh pr ready'],
+])('it finds %s without a number: %s', (_label, command, target) => {
+  const findings = collectScopeFindings(
+    { tool: 'Bash', cwd: '/repo', input: { command } },
+    buildMockOwnedScope({
+      worktrees: ['/repo'],
+      branches: ['feat'],
+      currentBranch: 'feat',
+      remotes: [{ name: 'origin', url: 'git@github.com:dev/app.git' }],
+      pullRequests: [{ number: 12, head: 'feat', repository: 'github.com/dev/app' }],
+    }),
+  );
+
+  expect(findings).toStrictEqual([{ kind: 'remote-write', target }]);
+});
+
+test('it finds a push of every branch written as --branches', () => {
+  const findings = collectScopeFindings(
+    { tool: 'Bash', cwd: '/repo', input: { command: 'git push --branches origin' } },
+    buildMockOwnedScope({
+      worktrees: ['/repo'],
+      branches: ['feat'],
+      currentBranch: 'feat',
+      remotes: [{ name: 'origin', url: 'git@github.com:dev/app.git' }],
+    }),
+  );
+
+  expect(findings).toStrictEqual([{ kind: 'branch', target: '--all' }]);
+});
+
+test.each([
+  'git switch -c feat/b && git push origin --delete feat/b',
+  'git switch -c feat/b && git push -f origin feat/b',
+  'git switch -c feat/b && git push --force-with-lease origin feat/b',
+  'git switch -c feat/b && git push origin +feat/b',
+  'git switch -c feat/b && git push origin :feat/b',
+  'git -C "$ONE" switch -c feat/b && git -C "$TWO" push origin feat/b',
+  'cd "$ONE" && git switch -c feat/b && cd "$TWO" && git push origin feat/b',
+  'git switch -c feat/b && git --git-dir=/other/.git push origin feat/b',
+])('it finds a push that a branch the command made does not cover: %s', (command) => {
+  const findings = collectScopeFindings(
+    { tool: 'Bash', cwd: '/repo', input: { command } },
+    buildMockOwnedScope({
+      worktrees: ['/repo'],
+      currentBranch: 'main',
+      remotes: [{ name: 'origin', url: 'git@github.com:dev/app.git' }],
+    }),
+  );
+
+  expect(findings).toStrictEqual([{ kind: 'branch', target: 'feat/b', grant: { kind: 'branch' } }]);
 });
