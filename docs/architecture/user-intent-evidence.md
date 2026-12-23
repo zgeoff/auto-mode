@@ -31,7 +31,7 @@ replaces the stale message, even if the user sends the same words again.
 
 The mod keeps prompts and assignments in memory across compaction of the same session. After a
 resume or reload, update the latest message on the next direct prompt and leave the original task
-unavailable. Read the session identity and its start and end through Claude Code's session API and
+unavailable. Read the session's identity, start and end through Claude Code's session API and
 events. When an organization manages Claude Code, the classic events never reach a mod the user
 installed.
 

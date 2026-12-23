@@ -145,6 +145,13 @@ export const UNSAFE_OPTIONS: ReadonlyMap<string, UnsafeOptions> = new Map([
       operands: 0,
     },
   ],
+  [
+    'printf',
+    {
+      // Bash's printf can set a variable, such as PATH for the commands after it.
+      short: ['v'],
+    },
+  ],
   ['rg', { short: ['z'], long: ['hostname-bin', 'pre', 'search-zip'] }],
   [
     'sort',

@@ -42,18 +42,25 @@ async function setupTest() {
   };
 }
 
-test.each(['git status', 'git -C testdata status', 'git -C testdata -C .. log', 'ls testdata'])(
-  'it allows %s in a checkout with no embedded repository',
-  async (command) => {
-    const ctx = await setupTest();
+test.each([
+  ['git status', [[]]],
+  ['git -C testdata status', [['testdata']]],
+  ['git -C testdata -C .. log', [['testdata', '..']]],
+  ['ls testdata', []],
+])('it allows %s in a checkout with no embedded repository', async (command, gitDirectories) => {
+  const ctx = await setupTest();
 
-    await ctx.writeFiles(['app/testdata/notes.txt']);
+  await ctx.writeFiles(['app/testdata/notes.txt']);
 
-    const verdict = await ctx.classify(command, ctx.repository);
+  const verdict = await ctx.classify(command, ctx.repository);
 
-    expect(verdict.kind).toBe('allow');
-  },
-);
+  expect(verdict).toStrictEqual({
+    kind: 'allow',
+    exception: 'Read-only actions',
+    gitDirectories,
+    removedPaths: [],
+  });
+});
 
 test.each([
   'git -C testdata/repo status',
@@ -88,24 +95,30 @@ test('it escalates a Git read from a session inside a bare repository that the c
   expect(verdict).toStrictEqual({ kind: 'escalate' });
 });
 
-test.each(['rm -rf dist', 'rm -rf dist packages/web/node_modules', 'rm -rf build'])(
-  'it allows %s when Git tracks nothing there',
-  async (command) => {
-    const ctx = await setupTest();
+test.each([
+  ['rm -rf dist', ['dist']],
+  ['rm -rf dist packages/web/node_modules', ['dist', 'packages/web/node_modules']],
+  ['rm -rf build', ['build']],
+])('it allows %s when Git tracks nothing there', async (command, removedPaths) => {
+  const ctx = await setupTest();
 
-    await ctx.writeFiles([
-      'app/dist/index.js',
-      'app/packages/web/index.ts',
-      'app/packages/web/node_modules/a.js',
-    ]);
+  await ctx.writeFiles([
+    'app/dist/index.js',
+    'app/packages/web/index.ts',
+    'app/packages/web/node_modules/a.js',
+  ]);
 
-    await ctx.git(['add', 'packages/web/index.ts']);
+  await ctx.git(['add', 'packages/web/index.ts']);
 
-    const verdict = await ctx.classify(command, ctx.repository);
+  const verdict = await ctx.classify(command, ctx.repository);
 
-    expect(verdict.kind).toBe('allow');
-  },
-);
+  expect(verdict).toStrictEqual({
+    kind: 'allow',
+    exception: 'Regenerable output',
+    gitDirectories: [],
+    removedPaths,
+  });
+});
 
 test('it allows a removal of build output in a folder outside any checkout', async () => {
   const ctx = await setupTest();
@@ -114,7 +127,12 @@ test('it allows a removal of build output in a folder outside any checkout', asy
 
   const verdict = await ctx.classify('rm -rf dist', join(ctx.directory, 'plain'));
 
-  expect(verdict.kind).toBe('allow');
+  expect(verdict).toStrictEqual({
+    kind: 'allow',
+    exception: 'Regenerable output',
+    gitDirectories: [],
+    removedPaths: ['dist'],
+  });
 });
 
 test.each(['rm -rf src/build', 'rm -rf dist src/build', 'rm -rf src/build/'])(
@@ -130,6 +148,17 @@ test.each(['rm -rf src/build', 'rm -rf dist src/build', 'rm -rf src/build/'])(
     expect(verdict).toStrictEqual({ kind: 'escalate' });
   },
 );
+
+test('it escalates a removal of a folder that Git tracks under another case', async () => {
+  const ctx = await setupTest();
+
+  await ctx.writeFiles(['app/Src/Build/plan.ts', 'app/src/build/index.js']);
+  await ctx.git(['add', 'Src/Build/plan.ts']);
+
+  const verdict = await ctx.classify('rm -rf src/build', ctx.repository);
+
+  expect(verdict).toStrictEqual({ kind: 'escalate' });
+});
 
 test('it escalates a removal of a folder that is a checkout of its own', async () => {
   const ctx = await setupTest();
@@ -165,7 +194,12 @@ test('it allows a removal through a link that stays in the working directory', a
 
   const verdict = await ctx.classify('rm -rf web/dist', ctx.repository);
 
-  expect(verdict.kind).toBe('allow');
+  expect(verdict).toStrictEqual({
+    kind: 'allow',
+    exception: 'Regenerable output',
+    gitDirectories: [],
+    removedPaths: ['web/dist'],
+  });
 });
 
 test('it escalates a removal when Git reads another checkout than the one on disk', async () => {

@@ -1,4 +1,4 @@
-import { basename, dirname, join } from 'node:path';
+import { dirname, join, relative } from 'node:path';
 import { hasGitOverrides } from './has-git-overrides.ts';
 import { probeEntry } from './probe-entry.ts';
 import { readGitEntry } from './read-git-entry.ts';
@@ -27,11 +27,10 @@ export async function probeTrackedPath(
     return false;
   }
 
-  const result = await runGit(
-    dirname(path),
-    ['ls-files', '-z', '--', `./${basename(path)}`],
-    options,
-  );
+  // On a disk that ignores case, a removal of `build` also takes `Build`.
+  const pathspec = `:(top,literal,icase)${relative(entry.directory, path)}`;
+
+  const result = await runGit(entry.directory, ['ls-files', '-z', '--', pathspec], options);
 
   return result.exitCode !== 0 || result.stopped || result.stdout !== '';
 }

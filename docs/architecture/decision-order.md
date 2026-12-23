@@ -38,9 +38,9 @@ read or validate the selected settings, it denies or returns no verdict accordin
 `decision.onFailure`. If a call still needs model classification under `--local-only`, auto-mode
 returns no verdict.
 
-Check the disk before you trust the command text. Send a removal to the model when Git tracks a file
-there or a link leads out of the working directory, and a Git read when Git would open a bare
-repository that the checkout carries.
+Check the disk before you trust the command text. Send a removal to the model when Git tracks its
+target or a file under it, or when a link takes the target outside the working directory. Send a Git
+read to the model when Git would open a bare repository that the checkout carries.
 
 Let a recognized read through before containment when configured denies are absent. Run containment
 and require loaded scope before taking a regenerable-output or edit shortcut, so a locally

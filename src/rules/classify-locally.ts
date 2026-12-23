@@ -299,7 +299,13 @@ function hasOnlySafeGitGlobals(globals: readonly string[]): boolean {
 }
 
 function classifyRemove(args: readonly ShellWord[], cwd: string): SegmentAllow | null {
-  const paths = args.filter((arg) => !arg.raw.startsWith('-'));
+  const end = args.findIndex((arg) => arg.value === '--');
+  const options = end === -1 ? args : args.slice(0, end);
+
+  const paths = [
+    ...options.filter((arg) => !isOptionWord(arg.value)),
+    ...(end === -1 ? [] : args.slice(end + 1)),
+  ];
 
   if (paths.length === 0) {
     return null;
@@ -323,7 +329,7 @@ function classifyRemove(args: readonly ShellWord[], cwd: string): SegmentAllow |
       return null;
     }
 
-    const segments = within.split(/[\\/]/u).filter((segment) => segment !== '');
+    const segments = within.split('/').filter((segment) => segment !== '');
     const last = segments.at(-1);
 
     if (last === undefined || !REGENERABLE_DIRS.has(last)) {
