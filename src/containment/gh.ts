@@ -140,7 +140,17 @@ const DOWNLOAD_TARGETS = ['-D', '--dir', '-O', '--output'];
 
 const GH_RELEASE_DOWNLOAD: ProgramEntry = {
   valueOptions: [...GH_REPO_OPTIONS, ...DOWNLOAD_TARGETS, '-A', '--archive', '-p', '--pattern'],
-  writes: [{ options: DOWNLOAD_TARGETS }, { directory: true, readFlags: DOWNLOAD_TARGETS }],
+
+  // gh prints the file for `-O -`, and names it itself for an empty value.
+  writes: [
+    { options: ['-D', '--dir'] },
+    {
+      options: ['-O', '--output'],
+      optionValue: { options: ['-O', '--output'], value: /^(?!-?$)/u },
+    },
+    { directory: true, readFlags: DOWNLOAD_TARGETS },
+    { directory: true, optionValue: { options: DOWNLOAD_TARGETS, value: /^$/u } },
+  ],
 };
 
 const CREDENTIAL_WRITE: ProgramEntry = { writes: [{ finding: { kind: 'credential' } }] };

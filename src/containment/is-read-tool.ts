@@ -6,7 +6,7 @@ const BROWSER_TOOLS: ReadonlySet<string> = new Set([
   'tabs_create_mcp',
 ]);
 
-const READ_VERBS: ReadonlySet<string> = new Set(['get', 'list', 'read', 'search']);
+const READ_VERBS: ReadonlySet<string> = new Set(['fetch', 'get', 'list', 'read', 'search']);
 
 // A name can join a write to the read it starts with, as in `get_or_create_label`,
 // or start with a noun, as in `list_delete`. In `get_merge_request` and

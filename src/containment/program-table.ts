@@ -34,6 +34,9 @@ export interface RuleFinding {
 export interface WriteRule {
   readonly flags?: readonly OptionPattern[];
   readonly readFlags?: readonly OptionPattern[];
+
+  // Any of these takes the call back out of `readFlags`.
+  readonly unlessFlags?: readonly OptionPattern[];
   readonly words?: readonly RegExp[];
   readonly optionValue?: { readonly options: readonly string[]; readonly value: RegExp };
   readonly minOperands?: number;
@@ -42,6 +45,7 @@ export interface WriteRule {
   readonly readRuns?: {
     readonly options: readonly string[];
     readonly programs: ReadonlySet<string>;
+    readonly unlessWords: RegExp;
   };
 
   // The rule leaves out a package script or a subcommand with such a name.
@@ -86,9 +90,9 @@ const IN_PLACE_EDIT: ProgramEntry = {
   writes: [{ flags: [/^-\w*i/u], operands: ['after-script'], scriptOptions: [IN_PLACE_SCRIPT] }],
 };
 
-// The perl switches that take no value. After any other, such as `-M`, the rest
-// of the word is its value.
-const PERL_SWITCHES = String.raw`^-[acflnpstuvwSTUWX\d]*`;
+// After a switch that takes a value, such as `-M`, the rest of the word is that
+// value and sets no switch.
+const PERL_SWITCHES = '^-[^MmIxFDVeE:.-]*';
 
 const PERL_SCRIPT = new RegExp(`${PERL_SWITCHES}[eE]$`, 'u');
 
@@ -111,7 +115,6 @@ const FIND_READERS: ReadonlySet<string> = new Set([
   'dirname',
   'egrep',
   'fgrep',
-  'file',
   'grep',
   'head',
   'ls',
@@ -172,6 +175,7 @@ const KUBECTL_WRITE: ProgramEntry = {
   writes: [
     {
       readFlags: [/^--dry-run(?:=(?:client|server))?$/u],
+      unlessFlags: [/^--dry-run=(?!(?:client|server)$)/u, /^--raw/u],
       finding: { kind: 'remote-write', target: 'kubectl write' },
     },
   ],
@@ -181,20 +185,23 @@ const TERRAFORM_WRITE: ProgramEntry = {
   writes: [{ finding: { kind: 'remote-write', target: 'terraform write' } }],
 };
 
-const DEPLOY_FINDING: RuleFinding = { kind: 'remote-write', target: 'production deploy' };
-
-// A path can hold both words, as in `bun test src/deploy/product.test.ts`, so
-// one counts only when the call may run it.
-const PRODUCTION_DEPLOYS: readonly WriteRule[] = [
-  { words: [/^[^/]*\bdeploy\b[^/]*$/u, /prod/u], finding: DEPLOY_FINDING },
-  {
-    words: [/\bdeploy\b/u, /prod/u],
-    readScripts: /^(?:add|check|format|i|install|lint|remove|test|typecheck)(?::|$)/u,
-    finding: DEPLOY_FINDING,
-  },
-];
+// A path can hold both words, as in `bun test src/deploy/product.test.ts`, so a
+// script that only checks or installs is left out, unless its name says deploy.
+const PACKAGE_RUNNER: ProgramEntry = {
+  valueOptions: ['--prefix', '--cwd', '--dir', '-C', '--filter', '-F', '--workspace'],
+  writes: [
+    {
+      words: [/\bdeploy\b/u, /prod/u],
+      readScripts: /^(?!.*deploy)(?:add|check|format|i|install|lint|remove|test|typecheck)(?::|$)/u,
+      finding: { kind: 'remote-write', target: 'production deploy' },
+    },
+  ],
+};
 
 const CHECKOUT_WRITE: ProgramEntry = { writes: [{ directory: true }] };
+
+// The diff options reach these, and `--output` writes the diff to a file.
+const STASH_READ: ProgramEntry = { writes: [{ directory: true, flags: [/^--ou/u] }] };
 const GLOBAL_CONFIG_FINDING: RuleFinding = { kind: 'credential', quote: 'operand' };
 
 const GLOBAL_CONFIG_WRITE: ProgramEntry = {
@@ -209,15 +216,20 @@ const GIT: ProgramEntry = {
   subcommands: {
     clean: {
       valueOptions: ['-e', '--exclude'],
-      negations: { '--no-dry-run': { long: '--dry-run', short: 'n' } },
-      writes: [{ directory: true, readFlags: [/^-[a-zA-Z]*n/u, '--dry-run'] }],
+      writes: [
+        {
+          directory: true,
+          readFlags: [/^-[a-zA-Z]*n/u, '--dry-run'],
+          unlessFlags: [/^--no-d/u, /^--e(?!xclude(?:=|$))/u],
+        },
+      ],
     },
     checkout: CHECKOUT_WRITE,
     switch: CHECKOUT_WRITE,
     merge: CHECKOUT_WRITE,
     commit: CHECKOUT_WRITE,
     rm: CHECKOUT_WRITE,
-    stash: { ...CHECKOUT_WRITE, subcommands: { list: {}, show: {} } },
+    stash: { ...CHECKOUT_WRITE, subcommands: { list: STASH_READ, show: STASH_READ } },
     reset: {
       writes: [
         { directory: true },
@@ -243,9 +255,8 @@ const GIT: ProgramEntry = {
     config: {
       // Git reads every word after the key as its value.
       optionsEndAtOperand: true,
+      valueOptions: ['--type', '-f', '--file', '--blob', '--default'],
       subcommands: {
-        get: {},
-        list: {},
         edit: GLOBAL_CONFIG_WRITE,
         'remove-section': GLOBAL_CONFIG_WRITE,
         'rename-section': GLOBAL_CONFIG_WRITE,
@@ -290,10 +301,15 @@ export const PROGRAM_TABLE: Readonly<Record<string, ProgramEntry>> = {
   rsync: { writes: [{ operands: ['destination'] }] },
   find: {
     writes: [
-      { flags: ['-delete'], operands: ['first'] },
+      // A `--` inside `-exec` belongs to the program it runs.
+      { words: [/^-delete$/u], operands: ['first'] },
       {
-        flags: FIND_RUN_OPTIONS,
-        readRuns: { options: FIND_RUN_OPTIONS, programs: FIND_READERS },
+        words: [/^-(?:exec|ok)(?:dir)?$/u],
+        readRuns: {
+          options: FIND_RUN_OPTIONS,
+          programs: FIND_READERS,
+          unlessWords: /^-f(?:print|ls)/u,
+        },
         operands: ['first'],
       },
     ],
@@ -426,10 +442,10 @@ export const PROGRAM_TABLE: Readonly<Record<string, ProgramEntry>> = {
     ],
   },
   npm: {
+    ...PACKAGE_RUNNER,
     subcommands: { publish: { writes: [{ finding: { kind: 'remote-write' } }] } },
-    writes: PRODUCTION_DEPLOYS,
   },
-  bun: { writes: PRODUCTION_DEPLOYS },
-  pnpm: { writes: PRODUCTION_DEPLOYS },
-  yarn: { writes: PRODUCTION_DEPLOYS },
+  bun: PACKAGE_RUNNER,
+  pnpm: PACKAGE_RUNNER,
+  yarn: PACKAGE_RUNNER,
 };

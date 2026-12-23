@@ -3,6 +3,7 @@ import { isReadTool } from './is-read-tool.ts';
 
 test.each([
   'list_comments',
+  'fetch_issue_comments',
   'get_pull_request_reviews',
   'getPullRequestComments',
   'get_merge_request',

@@ -59,7 +59,7 @@ function isRuleApplied(
 
   return (
     (rule.flags === undefined || hasOption(call, rule.flags)) &&
-    !hasOption(call, rule.readFlags ?? []) &&
+    (!hasOption(call, rule.readFlags ?? []) || hasOption(call, rule.unlessFlags ?? [])) &&
     call.operands.length >= (rule.minOperands ?? 0) &&
     !isReadRun(rule, words) &&
     !isReadScript(rule, call) &&
@@ -79,6 +79,7 @@ function isReadRun(rule: Readonly<WriteRule>, words: readonly string[]): boolean
 
   return (
     runs !== undefined &&
+    !words.some((word) => runs.unlessWords.test(word)) &&
     words.every(
       (word, index) => !runs.options.includes(word) || runs.programs.has(words[index + 1] ?? ''),
     )
