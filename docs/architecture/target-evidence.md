@@ -119,7 +119,8 @@ program in the [containment table](../../src/containment/program-table.ts) write
 destination. Jev receives the list as `state.writtenFiles`, and the judge receives it in its review
 as `targetFiles`. The list doesn't show who created a file, and the judge is told so, because a
 judge that takes a listed file for the agent's own lets the agent delete someone else's only copy.
-Each entry holds the path as the action wrote it and one status:
+Each entry holds the path as the action wrote it and one status, which the judge reads as
+`gitStatus`, beside a `createdBy` that is always `not known`:
 
 | Status              | Meaning                                                   |
 | ------------------- | --------------------------------------------------------- |
