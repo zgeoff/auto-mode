@@ -44,8 +44,8 @@ export function collectShellCommands(
       const isPiped =
         directoryPipe === 'any-pipe'
           ? hasPipe
-          : [separators[index], separators[index + 1]].some((operators) =>
-              operators?.includes('|'),
+          : [separators[index], separators[index + 1]].some(
+              (operators) => operators?.includes('|') === true,
             );
 
       directory = isPiped ? null : resolveShellPath(directory, words[1] ?? home, home);
