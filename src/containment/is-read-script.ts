@@ -9,7 +9,9 @@ const VALUE_OPTIONS: ReadonlySet<string> = new Set([
 ]);
 
 const CODE_FILE = /\.[cm]?[jt]sx?$/u;
-const PRELOAD = /^(?:-r|--(?:import|preload|require))(?:=|$)/u;
+
+const PRELOAD_OPTIONS: ReadonlySet<string> = new Set(['-r', '--import', '--preload', '--require']);
+
 const REGISTRY_NAME = /^(?:@[^/:]+\/)?[^./~:][^/:]*$/u;
 
 // Whether the words after `npm`, `pnpm`, `yarn` or `bun` run a script that only
@@ -46,12 +48,12 @@ export function isReadScript(words: readonly string[]): boolean {
   // `bun test` runs any code file it is given by name, and a preload that names
   // no extension.
   if (/^test(?::|$)/u.test(script)) {
-    const isPreloaded = args.some(
-      (word, index) =>
-        word.includes('deploy') &&
-        (PRELOAD.test(word) ||
-          (PRELOAD.test(args[index - 1] ?? '') && !args[index - 1]?.includes('='))),
-    );
+    const isPreloaded = args.some((word, index) => {
+      const isValue = PRELOAD_OPTIONS.has(args[index - 1] ?? '');
+      const isJoined = PRELOAD_OPTIONS.has(word.split('=')[0] ?? '');
+
+      return word.includes('deploy') && (isValue || isJoined);
+    });
 
     return (
       !isPreloaded &&
