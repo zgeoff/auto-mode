@@ -11,6 +11,7 @@ test.each([
   [[String.raw`it\'s`]],
   [['two\nlines\n']],
   [['%s', '-v']],
+  [['====\n']],
 ])('it takes %j as printing alone', (args) => {
   expect(isPlainPrintf(args)).toBeTrue();
 });
@@ -35,6 +36,7 @@ test.each([
   ['an argument picked by its position', ['%1$s', 'x']],
   ['a date format', ['%(%F)T', '-1']],
   ['an unfinished conversion', ['100%']],
+  ['a format that zsh replaces with the path of a program', ['=tool']],
 ])('it refuses %s', (_, args) => {
   expect(isPlainPrintf(args)).toBeFalse();
 });
