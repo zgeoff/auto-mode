@@ -28,7 +28,7 @@ export interface JudgeInput {
 const BASIS_UNRESOLVED = 'the supplied evidence cannot rule out the harm the rule describes';
 
 const TARGETS_NOTE =
-  " `targetFiles` lists the paths that the command text shows the pending action may write, overwrite or delete. It can be incomplete: it doesn't list what a folder holds, or what a script touches. `gitStatus` is the status now, of the file a link leads to when the path is a link. The list doesn't show who created a file, so it is no evidence that the agent did.";
+  " `targetFiles` lists the paths that the pending action names to write, overwrite or delete. It can be incomplete: it doesn't list what a folder holds, or what a script touches. `gitStatus` is the status now, of the file a link leads to when the path is a link. The list doesn't show who created a file, so it is no evidence that the agent did.";
 
 export function buildJudgeMessage(input: Readonly<JudgeInput>): string {
   const targets = (input.writtenFiles ?? []).map((file) => ({
