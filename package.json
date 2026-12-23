@@ -78,7 +78,7 @@
     "@zgeoff/format-codemod": "0.4.2",
     "@zgeoff/oxlint-config": "0.16.19",
     "@zgeoff/rig": "0.3.21",
-    "@zgeoff/std": "0.8.4",
+    "@zgeoff/std": "0.8.5",
     "@zgeoff/testing": "0.5.9",
     "gunshi": "1.0.0-rc.1",
     "knip": "6.44.1",
