@@ -417,6 +417,125 @@ test('it keeps every branch when calls of one session record at the same time', 
   });
 });
 
+test('it records the worktree and branch that worktrunk made during the call', async () => {
+  const ctx = await setupTest();
+
+  const startedAt = Date.now();
+
+  // Worktrunk adds the worktree through Git, at a path its own config picks.
+  await runGit(ctx.root, readGitEnv(ctx.root), [
+    '-C',
+    ctx.repo,
+    'worktree',
+    'add',
+    '../app.fix-a',
+    '-b',
+    'fix/a',
+  ]);
+
+  const scope = await updateSessionScope(
+    buildMockScopeRecordRequest({
+      cwd: ctx.repo,
+      startedAt,
+      command: 'wt switch --create fix/a',
+    }),
+    {
+      now: Date.now(),
+      stateDir: join(ctx.root, 'state'),
+      home: ctx.root,
+      env: {},
+      ...buildStubPullRequestReader([]),
+    },
+  );
+
+  expect(scope).toStrictEqual({
+    worktrees: [join(ctx.root, 'app.fix-a')],
+    branches: [{ name: 'fix/a', commonDir: join(ctx.repo, '.git') }],
+    pullRequests: [],
+  });
+});
+
+test('it records nothing when worktrunk only switches to a worktree from before the call', async () => {
+  const ctx = await setupTest();
+
+  await runGit(ctx.root, readGitEnv(ctx.root), [
+    '-C',
+    ctx.repo,
+    'worktree',
+    'add',
+    '../app.mate',
+    '-b',
+    'mate',
+  ]);
+
+  const scope = await updateSessionScope(
+    buildMockScopeRecordRequest({
+      cwd: ctx.repo,
+      startedAt: Date.now() + 5000,
+      command: 'wt switch mate',
+    }),
+    {
+      now: Date.now(),
+      stateDir: join(ctx.root, 'state'),
+      home: ctx.root,
+      env: {},
+      ...buildStubPullRequestReader([]),
+    },
+  );
+
+  expect(scope).toStrictEqual({ worktrees: [], branches: [], pullRequests: [] });
+});
+
+test('it records a branch whose call waited hours for approval', async () => {
+  const ctx = await setupTest();
+
+  await runGit(ctx.root, readGitEnv(ctx.root), ['-C', ctx.repo, 'branch', 'feat/slow']);
+
+  const scope = await updateSessionScope(
+    buildMockScopeRecordRequest({
+      cwd: ctx.repo,
+      startedAt: Date.now() - 8 * 60 * 60_000,
+      command: 'git branch feat/slow',
+    }),
+    {
+      now: Date.now(),
+      stateDir: join(ctx.root, 'state'),
+      home: ctx.root,
+      env: {},
+      ...buildStubPullRequestReader([]),
+    },
+  );
+
+  expect(scope).toStrictEqual({
+    worktrees: [],
+    branches: [{ name: 'feat/slow', commonDir: join(ctx.repo, '.git') }],
+    pullRequests: [],
+  });
+});
+
+test('it records no branch that was made while the call waited for approval', async () => {
+  const ctx = await setupTest();
+
+  await runGit(ctx.root, readGitEnv(ctx.root), ['-C', ctx.repo, 'branch', 'feat/mate']);
+
+  const scope = await updateSessionScope(
+    buildMockScopeRecordRequest({
+      cwd: ctx.repo,
+      startedAt: Date.now() - 60_000,
+      command: 'git branch feat/mate',
+    }),
+    {
+      now: Date.now() + 60 * 60_000,
+      stateDir: join(ctx.root, 'state'),
+      home: ctx.root,
+      env: {},
+      ...buildStubPullRequestReader([]),
+    },
+  );
+
+  expect(scope).toStrictEqual({ worktrees: [], branches: [], pullRequests: [] });
+});
+
 test('it records nothing for a call that claims to have started long ago', async () => {
   const ctx = await setupTest();
 

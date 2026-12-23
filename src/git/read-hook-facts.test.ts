@@ -126,6 +126,34 @@ test('it reads the user core.hooksPath under home when the repository sets none'
   expect(facts?.hooksDirectory).toBe(join(ctx.directory, 'home', 'hooks'));
 });
 
+test('it reads the default user config when XDG_CONFIG_HOME is empty', async () => {
+  const ctx = await setupTest();
+
+  await mkdir(join(ctx.directory, 'repo', '.git'), { recursive: true });
+  await mkdir(join(ctx.directory, 'home', '.config', 'git'), { recursive: true });
+
+  await writeFile(
+    join(ctx.directory, 'home', '.config', 'git', 'config'),
+    '[core]\n\thooksPath = /srv/hooks\n',
+  );
+
+  const facts = await readHookFacts(
+    {
+      worktree: join(ctx.directory, 'repo'),
+      gitDir: join(ctx.directory, 'repo', '.git'),
+      commonDir: join(ctx.directory, 'repo', '.git'),
+    },
+    {
+      env: { XDG_CONFIG_HOME: '', GIT_CONFIG_SYSTEM: join(ctx.directory, 'gitconfig') },
+      home: join(ctx.directory, 'home'),
+    },
+    nodeHookFactsFiles,
+    [],
+  );
+
+  expect(facts?.hooksDirectory).toBe('/srv/hooks');
+});
+
 test('it reads the repository core.hooksPath over the user one', async () => {
   const ctx = await setupTest();
 

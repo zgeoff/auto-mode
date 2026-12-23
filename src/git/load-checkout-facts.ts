@@ -3,7 +3,8 @@ import { join, resolve } from 'node:path';
 import type { HostEnvironment } from '../config/types.ts';
 import { loadCheckoutRemotes } from './load-checkout-remotes.ts';
 import { readCheckout } from './read-checkout.ts';
-import type { CheckoutFacts, CheckoutReader } from './types.ts';
+import { runGit } from './run-git.ts';
+import type { Checkout, CheckoutFacts, CheckoutReader } from './types.ts';
 
 interface CheckoutFactsOptions {
   readonly stopDir?: string | undefined;
@@ -29,11 +30,8 @@ export async function loadCheckoutFacts(
     return { cwd: directory, checkout, head: null, remotes: [] };
   }
 
-  const [head, originHead, remotes] = await Promise.all([
-    readFile(join(checkout.gitDir, 'HEAD'), 'utf8').catch(() => null),
-    readFile(join(checkout.commonDir, 'refs', 'remotes', 'origin', 'HEAD'), 'utf8').catch(
-      () => null,
-    ),
+  const [{ head, originHead }, remotes] = await Promise.all([
+    readHeads(checkout, env),
     loadCheckoutRemotes(checkout.commonDir),
   ]);
 
@@ -50,6 +48,53 @@ export async function loadCheckoutFacts(
           },
     remotes,
   };
+}
+
+interface Heads {
+  readonly head: string | null;
+  readonly originHead: string | null;
+}
+
+// A repository that keeps its refs in tables leaves this name in `HEAD`, and
+// only Git can read the tables.
+const TABLE_HEAD = 'ref: refs/heads/.invalid';
+
+async function readHeads(
+  checkout: Readonly<Checkout>,
+  env: HostEnvironment['env'],
+): Promise<Heads> {
+  const [head, originHead] = await Promise.all([
+    readFile(join(checkout.gitDir, 'HEAD'), 'utf8').catch(() => null),
+    readFile(join(checkout.commonDir, 'refs', 'remotes', 'origin', 'HEAD'), 'utf8').catch(
+      () => null,
+    ),
+  ]);
+
+  if (head?.trim() !== TABLE_HEAD) {
+    return { head, originHead };
+  }
+
+  const [tableHead, tableOriginHead] = await Promise.all([
+    readTableReference(checkout.worktree, 'HEAD', env),
+    readTableReference(checkout.worktree, 'refs/remotes/origin/HEAD', env),
+  ]);
+
+  return { head: tableHead ?? '', originHead: tableOriginHead };
+}
+
+const GIT_TIMEOUT_MS = 2000;
+
+async function readTableReference(
+  worktree: string,
+  name: string,
+  env: HostEnvironment['env'],
+): Promise<string | null> {
+  const result = await runGit(worktree, ['symbolic-ref', '--quiet', name], {
+    env,
+    signal: AbortSignal.timeout(GIT_TIMEOUT_MS),
+  });
+
+  return result.exitCode === 0 ? `ref: ${result.stdout}` : null;
 }
 
 function parseReference(content: string, prefix: string): string | null {

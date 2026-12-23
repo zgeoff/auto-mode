@@ -11,13 +11,25 @@ import { isInScope } from './is-in-scope.ts';
 import { isOwnedPullRequest } from './is-owned-pull-request.ts';
 import { PROGRAM_TABLE } from './program-table.ts';
 import type { ProgramEntry, RuleFinding, WriteRule } from './program-table.ts';
-import type { ProgramCall, ScopeFinding } from './types.ts';
+import type { CreatedBranch, ProgramCall, ScopeFinding } from './types.ts';
 
 export interface ProgramContext {
   readonly directory: string | null;
   readonly cwd: string;
   readonly scope: Readonly<OwnedScope>;
   readonly scratchPaths: readonly string[];
+
+  // The branches that earlier parts of the command create, which a push from the
+  // same directory may name.
+  readonly createdBranches?: readonly CreatedBranch[];
+
+  // The one of them that is certainly checked out now.
+  readonly newBranch?: string | null | undefined;
+
+  // Whether an earlier part of the command may have checked out another branch.
+  readonly isBranchSwitched?: boolean;
+
+  readonly isForgeRedirected?: boolean;
 }
 
 export function collectProgramFindings(
@@ -103,6 +115,11 @@ interface RoleFindingOptions {
   readonly context: Readonly<EntryContext>;
 }
 
+// A new local name can still be another person's branch on the remote, so a push
+// that deletes or overwrites it there needs a branch the task owned before. Git
+// takes a long option by any prefix that is not ambiguous.
+const OVERWRITE_OPTIONS = [/^-[a-zA-Z]*[df]/u, /^--(?:de|fo(?!l))/u];
+
 function collectRoleFindings(
   rule: Readonly<WriteRule>,
   targets: readonly string[],
@@ -133,9 +150,20 @@ function collectRoleFindings(
   }
 
   if (role === 'refspec') {
-    const current = context.directory === context.cwd ? scope.currentBranch : null;
+    const isHere = context.directory === context.cwd;
+    const current = isHere ? (context.newBranch ?? scope.currentBranch) : null;
+    const canUseCreated = !hasOption(options.call, OVERWRITE_OPTIONS);
 
-    return targets.flatMap((refspec) => collectRefspecFindings(refspec, current, scope));
+    const created = (context.createdBranches ?? [])
+      .filter((branch) => canUseCreated && branch.directory === context.directory)
+      .map((branch) => branch.name);
+
+    return targets.flatMap((refspec) => {
+      const isOverwrite = /^[+:]/u.test(refspec);
+      const owned = isOverwrite ? scope.branches : [...scope.branches, ...created];
+
+      return collectRefspecFindings(refspec, current, owned);
+    });
   }
 
   return options.finding === null
@@ -160,7 +188,7 @@ function isOwnedRemote(remote: string, scope: Readonly<OwnedScope>): boolean {
 function collectRefspecFindings(
   refspec: string,
   current: string | null,
-  scope: Readonly<OwnedScope>,
+  owned: readonly string[],
 ): ScopeFinding[] {
   const destination = (refspec.split(':').at(-1) ?? refspec).replace(/^\+/u, '');
   const named = destination.replace(/^refs\/heads\//u, '');
@@ -169,7 +197,7 @@ function collectRefspecFindings(
   return branch === null ||
     isUnresolvedWord(branch) ||
     branch.startsWith('refs/tags/') ||
-    scope.branches.includes(branch)
+    owned.includes(branch)
     ? []
     : [{ kind: 'branch', target: branch, grant: { kind: 'branch' } }];
 }
@@ -226,7 +254,7 @@ function collectNamedFindings(
     return collectPullRequestFindings(rule, targets[0], {
       finding,
       call: options.call,
-      scope: context.scope,
+      context,
     });
   }
 
@@ -264,11 +292,12 @@ function isRemoteRead(words: readonly string[], reads: readonly string[]): boole
 interface PullRequestFindingOptions {
   readonly finding: ScopeFinding;
   readonly call: Readonly<ProgramCall>;
-  readonly scope: Readonly<OwnedScope>;
+  readonly context: Readonly<EntryContext>;
 }
 
-// gh selects the pull request by its first positional word: a number, a pull
-// request URL, or a branch, which names no number. A URL names its repository.
+// gh selects the pull request by its first word: a number, a URL, which names
+// its repository, or a branch. Without the word, gh takes the checked-out
+// branch's. It looks a branch up from the directory it runs in.
 function collectPullRequestFindings(
   rule: Readonly<WriteRule>,
   selector: string | undefined,
@@ -292,7 +321,20 @@ function collectPullRequestFindings(
     number = Number(selector.replace('#', ''));
   }
 
-  if (rule.role === 'pull-request' && isOwnedPullRequest(number, repo, options.scope)) {
+  const context = options.context;
+  const isHere = context.directory === context.cwd;
+  const checkedOut = context.isBranchSwitched === true ? null : context.scope.currentBranch;
+  const branch = isHere ? (selector ?? checkedOut) : null;
+  const wanted = Number.isNaN(number) ? branch : number;
+  const hasHost = repo !== undefined && repo.split('/').length === 3;
+  const isRedirected = context.isForgeRedirected === true && !hasHost;
+
+  if (
+    rule.role === 'pull-request' &&
+    wanted !== null &&
+    !isRedirected &&
+    isOwnedPullRequest(wanted, repo, context.scope)
+  ) {
     return [];
   }
 

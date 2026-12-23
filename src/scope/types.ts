@@ -65,6 +65,7 @@ export type ScopeSourceReader = (context: Readonly<ScopeSourceContext>) => Promi
 export type ScopeEvent =
   | { readonly kind: 'worktree'; readonly path: string }
   | { readonly kind: 'branch'; readonly name: string; readonly directory: string }
+  | { readonly kind: 'branch-worktree'; readonly branch: string; readonly directory: string }
   | { readonly kind: 'pull-request'; readonly directory: string; readonly head: string | null };
 
 export interface SessionBranch {
@@ -85,9 +86,9 @@ export interface ScopeRemote {
   readonly url: string;
 }
 
-interface OwnedPullRequest {
-  readonly number: number;
-  readonly repository: string;
+export interface SharedBranchFacts {
+  readonly defaultBranch: string | null;
+  readonly protectedBranches?: readonly string[] | undefined;
 }
 
 export interface OwnedScope {
@@ -96,7 +97,7 @@ export interface OwnedScope {
   readonly branches: readonly string[];
   readonly currentBranch: string | null;
   readonly remotes: readonly ScopeRemote[];
-  readonly pullRequests: readonly OwnedPullRequest[];
+  readonly pullRequests: readonly ScopePullRequest[];
   readonly pathGlobs: readonly string[];
   readonly paths: readonly string[];
   readonly replyChannels: readonly ReplyChannel[];

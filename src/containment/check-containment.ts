@@ -1,5 +1,5 @@
 import type { ActionRequest } from '../request/types.ts';
-import type { OwnedScope } from '../scope/types.ts';
+import type { OwnedScope, SharedBranchFacts } from '../scope/types.ts';
 import { collectScopeFindings } from './collect-scope-findings.ts';
 import type { ScopeFinding } from './types.ts';
 
@@ -15,11 +15,13 @@ export function checkContainment(
   request: Readonly<ActionRequest>,
   scope: Readonly<OwnedScope>,
   scratchPaths?: readonly string[],
+  shared?: Readonly<SharedBranchFacts>,
 ): ContainmentDeny | null {
   const findings = collectScopeFindings(
     { tool: request.toolName, cwd: request.cwd, input: request.toolInput },
     scope,
     scratchPaths,
+    shared,
   );
 
   if (findings.length === 0) {

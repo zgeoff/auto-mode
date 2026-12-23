@@ -12,7 +12,24 @@ test.each([
     isOwnedPullRequest(
       12,
       repo,
-      buildMockOwnedScope({ pullRequests: [{ number: 12, repository: 'github.com/dev/app' }] }),
+      buildMockOwnedScope({
+        pullRequests: [{ number: 12, head: 'feat/a', repository: 'github.com/dev/app' }],
+      }),
+    ),
+  ).toBe(expected);
+});
+
+test.each([
+  ['feat', true],
+  ['other', false],
+])('it reads the pull request of the head branch %s as owned: %p', (head, expected) => {
+  expect(
+    isOwnedPullRequest(
+      head,
+      'dev/app',
+      buildMockOwnedScope({
+        pullRequests: [{ number: 12, head: 'feat', repository: 'github.com/dev/app' }],
+      }),
     ),
   ).toBe(expected);
 });
@@ -24,7 +41,7 @@ test('it reads an owned number named without a repository as owned when every re
       undefined,
       buildMockOwnedScope({
         remotes: [{ name: 'origin', url: 'git@github.com:dev/app.git' }],
-        pullRequests: [{ number: 12, repository: 'github.com/dev/app' }],
+        pullRequests: [{ number: 12, head: 'feat/a', repository: 'github.com/dev/app' }],
       }),
     ),
   ).toBe(true);
@@ -40,7 +57,7 @@ test('it reads no number named without a repository as owned when the remotes ho
           { name: 'origin', url: 'git@github.com:dev/app.git' },
           { name: 'upstream', url: 'git@github.com:team/app.git' },
         ],
-        pullRequests: [{ number: 12, repository: 'github.com/dev/app' }],
+        pullRequests: [{ number: 12, head: 'feat/a', repository: 'github.com/dev/app' }],
       }),
     ),
   ).toBe(false);

@@ -22,6 +22,7 @@ import type {
   OutputStream,
   TextFileReader,
 } from './config/types.ts';
+import { buildSharedBranchFacts } from './containment/build-shared-branch-facts.ts';
 import { checkContainment } from './containment/check-containment.ts';
 import type { ContainmentDeny } from './containment/check-containment.ts';
 import { findUserNamedGrant } from './containment/find-user-named-grant.ts';
@@ -340,7 +341,10 @@ async function classifyContainment(ctx: Readonly<StageContext>): Promise<StageDe
     ctx.options.stderr,
   );
 
-  const containment = scope === null ? null : checkContainment(request, scope, host.scratchPaths);
+  const shared = buildSharedBranchFacts(checkout, ctx.config);
+
+  const containment =
+    scope === null ? null : checkContainment(request, scope, host.scratchPaths, shared);
 
   if (scope === null || containment === null) {
     return { kind: 'pass', facts: { checkout, scope } };
@@ -450,8 +454,10 @@ async function classifyEditBypass(ctx: Readonly<StageContext>): Promise<StageDec
     return { kind: 'pass' };
   }
 
-  const edit = await tryClassifyEdit(ctx.request, ctx.scope, ctx.options.runtime.host, {
-    readCheckout: ctx.readCheckout,
+  const edit = await tryClassifyEdit(ctx.request, ctx.scope, {
+    host: ctx.options.runtime.host,
+    config: ctx.config,
+    reader: { readCheckout: ctx.readCheckout },
   });
 
   if (edit?.kind !== 'bypass') {
