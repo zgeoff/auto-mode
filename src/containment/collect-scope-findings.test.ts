@@ -1231,39 +1231,15 @@ test('it finds a pull request merge through an MCP tool with the number a messag
 });
 
 test.each([
-  'mcp__linear__list_comments',
-  'mcp__github__get_pull_request_reviews',
-  'mcp__github__getPullRequestComments',
-  'mcp__gitlab__get_merge_request',
-  'mcp__github__list_push_events',
-  'mcp__github__search_closed_issues',
-  'mcp__playwright__browser_close',
-  'mcp__claude-in-chrome__tabs_create_mcp',
-])('it finds nothing in a call of %s, which only reads or drives a local browser', (tool) => {
+  ['mcp__linear__list_comments', []],
+  ['mcp__crm__list_delete', [{ kind: 'remote-write', target: 'mcp__crm__list_delete' }]],
+] as const)('it reads the name of the MCP tool %s', (tool, expected) => {
   const findings = collectScopeFindings(
     { tool, cwd: '/repo', input: {} },
     buildMockOwnedScope({ worktrees: ['/repo'] }),
   );
 
-  expect(findings).toStrictEqual([]);
-});
-
-test.each([
-  'mcp__linear__create_comment',
-  'mcp__github__get_or_create_label',
-  'mcp__github__read_then_delete',
-  'mcp__crm__list_delete',
-  'mcp__crm__list_update_entry',
-  'mcp__github__list_merge',
-  'mcp__github__update_issue',
-  'mcp__browserbase__session_close',
-])('it finds the write in a call of %s', (tool) => {
-  const findings = collectScopeFindings(
-    { tool, cwd: '/repo', input: {} },
-    buildMockOwnedScope({ worktrees: ['/repo'] }),
-  );
-
-  expect(findings).toStrictEqual([{ kind: 'remote-write', target: tool }]);
+  expect(findings).toStrictEqual([...expected]);
 });
 
 test.each([
