@@ -3,7 +3,6 @@ import { assertDefined } from './test-utils/assert-defined.ts';
 import { buildStubProcessRun } from './test-utils/build-stub-process-run.ts';
 import { buildMockCallResult } from './test-utils/factories/build-mock-call-result.ts';
 import { buildMockProcessResult } from './test-utils/factories/build-mock-process-result.ts';
-import { buildMockSessionContext } from './test-utils/factories/build-mock-session-context.ts';
 
 test('it records a finished scope-creating Bash call with its result', async ($, on) => {
   const called = buildMockCallResult({
@@ -15,15 +14,9 @@ test('it records a finished scope-creating Bash call with its result', async ($,
   const processRun = buildStubProcessRun({ result: buildMockProcessResult() });
 
   on('session.cwd', () => ({ value: '/repo' }));
-  on('classic.SessionStart', () => ({}));
+  on('session.id', () => ({ value: 'session-1' }));
   on('tool.call', () => called);
   on('process.run', processRun.hook);
-
-  // oxlint-disable-next-line new-cap -- The host event API retains its event spelling.
-  await $.classic.SessionStart({
-    ...buildMockSessionContext({ session_id: 'session-1' }),
-    source: 'startup',
-  });
 
   const before = Date.now();
 
@@ -66,12 +59,10 @@ test('it records nothing for a Bash call that cannot create scope', async ($, on
   const processRun = buildStubProcessRun({ result: buildMockProcessResult() });
 
   on('session.cwd', () => ({ value: '/repo' }));
-  on('classic.SessionStart', () => ({}));
+  on('session.id', () => ({ value: 'session-1' }));
   on('tool.call', () => buildMockCallResult({ deny: undefined }));
   on('process.run', processRun.hook);
 
-  // oxlint-disable-next-line new-cap -- The host event API retains its event spelling.
-  await $.classic.SessionStart({ ...buildMockSessionContext(), source: 'startup' });
   await $.tool.call({ tool: 'Bash', tool_use_id: 'call-1', command: 'bun test' });
 
   expect(processRun.calls).toStrictEqual([]);
@@ -81,12 +72,10 @@ test('it records nothing for a scope-creating Bash call that was denied', async 
   const processRun = buildStubProcessRun({ result: buildMockProcessResult() });
 
   on('session.cwd', () => ({ value: '/repo' }));
-  on('classic.SessionStart', () => ({}));
+  on('session.id', () => ({ value: 'session-1' }));
   on('tool.call', () => buildMockCallResult({ deny: 'no' }));
   on('process.run', processRun.hook);
 
-  // oxlint-disable-next-line new-cap -- The host event API retains its event spelling.
-  await $.classic.SessionStart({ ...buildMockSessionContext(), source: 'startup' });
   await $.tool.call({ tool: 'Bash', tool_use_id: 'call-2', command: 'git checkout -b x' });
 
   expect(processRun.calls).toStrictEqual([]);
@@ -107,12 +96,9 @@ test('it logs a record subprocess failure and returns the call result', async ($
   });
 
   on('session.cwd', () => ({ value: '/repo' }));
-  on('classic.SessionStart', () => ({}));
+  on('session.id', () => ({ value: 'session-1' }));
   on('tool.call', () => called);
   on('process.run', buildStubProcessRun({ failure: 'synthetic child failure' }).hook);
-
-  // oxlint-disable-next-line new-cap -- The host event API retains its event spelling.
-  await $.classic.SessionStart({ ...buildMockSessionContext(), source: 'startup' });
 
   const result = await $.tool.call({
     tool: 'Bash',
@@ -134,12 +120,10 @@ test(
     const processRun = buildStubProcessRun({ result: buildMockProcessResult() });
 
     on('session.cwd', () => ({ value: '/repo' }));
-    on('classic.SessionStart', () => ({}));
+    on('session.id', () => ({ value: 'session-1' }));
     on('tool.call', () => buildMockCallResult({ deny: undefined }));
     on('process.run', processRun.hook);
 
-    // oxlint-disable-next-line new-cap -- The host event API retains its event spelling.
-    await $.classic.SessionStart({ ...buildMockSessionContext(), source: 'startup' });
     await $.tool.call({ tool: 'Bash', tool_use_id: 'call-1', command: 'git switch -c fix/a' });
 
     const [call] = processRun.calls;
@@ -150,28 +134,14 @@ test(
   },
 );
 
-test('it records nothing for a scope-creating Bash call before any session starts', async ($, on) => {
-  const processRun = buildStubProcessRun({ result: buildMockProcessResult() });
-
-  on('session.cwd', () => ({ value: '/repo' }));
-  on('tool.call', () => buildMockCallResult({ deny: undefined }));
-  on('process.run', processRun.hook);
-
-  await $.tool.call({ tool: 'Bash', tool_use_id: 'call-1', command: 'gh pr create --fill' });
-
-  expect(processRun.calls).toStrictEqual([]);
-});
-
 test('it records nothing for a scope-creating command outside the Bash tool', async ($, on) => {
   const processRun = buildStubProcessRun({ result: buildMockProcessResult() });
 
   on('session.cwd', () => ({ value: '/repo' }));
-  on('classic.SessionStart', () => ({}));
+  on('session.id', () => ({ value: 'session-1' }));
   on('tool.call', () => buildMockCallResult({ deny: undefined }));
   on('process.run', processRun.hook);
 
-  // oxlint-disable-next-line new-cap -- The host event API retains its event spelling.
-  await $.classic.SessionStart({ ...buildMockSessionContext(), source: 'startup' });
   await $.tool.call({ tool: 'Write', tool_use_id: 'call-1', command: 'gh pr create --fill' });
 
   expect(processRun.calls).toStrictEqual([]);
@@ -181,12 +151,10 @@ test('it records nothing for a Bash command that is not text', async ($, on) => 
   const processRun = buildStubProcessRun({ result: buildMockProcessResult() });
 
   on('session.cwd', () => ({ value: '/repo' }));
-  on('classic.SessionStart', () => ({}));
+  on('session.id', () => ({ value: 'session-1' }));
   on('tool.call', () => buildMockCallResult({ deny: undefined }));
   on('process.run', processRun.hook);
 
-  // oxlint-disable-next-line new-cap -- The host event API retains its event spelling.
-  await $.classic.SessionStart({ ...buildMockSessionContext(), source: 'startup' });
   await $.tool.call({ tool: 'Bash', tool_use_id: 'call-1', command: ['gh pr create --fill'] });
 
   expect(processRun.calls).toStrictEqual([]);
@@ -196,15 +164,9 @@ test('it records an empty result text for a call result without text', async ($,
   const processRun = buildStubProcessRun({ result: buildMockProcessResult() });
 
   on('session.cwd', () => ({ value: '/repo' }));
-  on('classic.SessionStart', () => ({}));
+  on('session.id', () => ({ value: 'session-1' }));
   on('tool.call', () => buildMockCallResult({ deny: undefined, text: undefined }));
   on('process.run', processRun.hook);
-
-  // oxlint-disable-next-line new-cap -- The host event API retains its event spelling.
-  await $.classic.SessionStart({
-    ...buildMockSessionContext({ session_id: 'session-1' }),
-    source: 'startup',
-  });
 
   const before = Date.now();
 

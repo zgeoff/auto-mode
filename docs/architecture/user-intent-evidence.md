@@ -31,8 +31,9 @@ replaces the stale message, even if the user sends the same words again.
 
 The mod keeps prompts and assignments in memory across compaction of the same session. After a
 resume or reload, update the latest message on the next direct prompt and leave the original task
-unavailable. Use the classic prompt hook to recover the main session identity without importing the
-prompt text. Ignore classic events with an agent ID when setting the main session identity.
+unavailable. Read the session's identity, start and end through Claude Code's session API and
+events. When an organization manages Claude Code, the classic events never reach a mod the user
+installed.
 
 The spawn hook keeps the first assignment for the returned agent ID. The mod looks up the agent by
 the tool call ID and uses any assignment recorded for that agent. Keep Claude Code's prompt when the

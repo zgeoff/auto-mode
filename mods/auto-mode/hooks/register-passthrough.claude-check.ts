@@ -2,7 +2,6 @@ import { expect, test } from 'claude-code/testing';
 import { buildStubProcessRun } from './test-utils/build-stub-process-run.ts';
 import { buildMockPermissionDecision } from './test-utils/factories/build-mock-permission-decision.ts';
 import { buildMockProcessResult } from './test-utils/factories/build-mock-process-result.ts';
-import { buildMockSessionContext } from './test-utils/factories/build-mock-session-context.ts';
 
 test('it preserves an existing denial and its rule', async ($, on) => {
   const decided = buildMockPermissionDecision({ decision: 'deny' });
@@ -13,11 +12,8 @@ test('it preserves an existing denial and its rule', async ($, on) => {
 
   on('session.cwd', () => ({ value: '/repo' }));
   on('tool.check', () => decided);
-  on('classic.SessionStart', () => ({}));
+  on('session.id', () => ({ value: 'session-1' }));
   on('process.run', processRun.hook);
-
-  // oxlint-disable-next-line new-cap -- The host event API retains its event spelling.
-  await $.classic.SessionStart({ ...buildMockSessionContext(), source: 'startup' });
 
   const result = await $.tool.check({
     tool: 'Bash',
@@ -45,11 +41,8 @@ test('it retains manual approval for a tool input that is not an object', async 
 
   on('session.cwd', () => ({ value: '/repo' }));
   on('tool.check', () => decided);
-  on('classic.SessionStart', () => ({}));
+  on('session.id', () => ({ value: 'session-1' }));
   on('process.run', processRun.hook);
-
-  // oxlint-disable-next-line new-cap -- The host event API retains its event spelling.
-  await $.classic.SessionStart({ ...buildMockSessionContext(), source: 'startup' });
 
   const result = await $.tool.check({ tool: 'Bash', input: ['rm -rf dist'] });
 
@@ -72,37 +65,7 @@ test('it preserves an existing allowance without a second evaluator', async ($, 
 
   on('session.cwd', () => ({ value: '/repo' }));
   on('tool.check', () => decided);
-  on('classic.SessionStart', () => ({}));
-  on('process.run', processRun.hook);
-
-  // oxlint-disable-next-line new-cap -- The host event API retains its event spelling.
-  await $.classic.SessionStart({ ...buildMockSessionContext(), source: 'startup' });
-
-  const result = await $.tool.check({
-    tool: 'Bash',
-    input: { command: 'git push origin feature', timeout: 120_000 },
-  });
-
-  expect(result).toStrictEqual(decided);
-  expect(processRun.calls).toStrictEqual([]);
-});
-
-test('it retains manual approval before the session context arrives', async ($, on) => {
-  const decided = buildMockPermissionDecision({ decision: 'ask' });
-  const logs: { readonly text: string; readonly to: string | undefined }[] = [];
-
-  on('ui.log', (_api, event) => {
-    logs.push({ text: event.text, to: event.to });
-
-    return { value: undefined };
-  });
-
-  const processRun = buildStubProcessRun({
-    result: buildMockProcessResult({ stdout: '{"decision":"allow"}' }),
-  });
-
-  on('session.cwd', () => ({ value: '/repo' }));
-  on('tool.check', () => decided);
+  on('session.id', () => ({ value: 'session-1' }));
   on('process.run', processRun.hook);
 
   const result = await $.tool.check({
@@ -111,14 +74,6 @@ test('it retains manual approval before the session context arrives', async ($, 
   });
 
   expect(result).toStrictEqual(decided);
-
-  expect(logs).toStrictEqual([
-    {
-      text: 'auto-mode action unavailable: evaluation skipped; missing session context',
-      to: 'debug',
-    },
-  ]);
-
   expect(processRun.calls).toStrictEqual([]);
 });
 
@@ -133,13 +88,10 @@ test('it skips evaluation for a tool call it never saw start', async ($, on) => 
     return { value: undefined };
   });
 
-  on('classic.SessionStart', () => ({}));
+  on('session.id', () => ({ value: 'session-1' }));
   on('session.cwd', () => ({ value: '/repo' }));
   on('tool.check', () => decided);
   on('process.run', processRun.hook);
-
-  // oxlint-disable-next-line new-cap -- The host event API retains its event spelling.
-  await $.classic.SessionStart({ ...buildMockSessionContext(), source: 'startup' });
 
   const result = await $.tool.check({
     tool: 'Bash',

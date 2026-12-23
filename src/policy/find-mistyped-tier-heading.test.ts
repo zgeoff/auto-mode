@@ -1,7 +1,8 @@
 import { expect, test } from 'bun:test';
+import type { TierHeading } from '../../mods/auto-mode/contract/types.ts';
 import { findMistypedTierHeading } from './find-mistyped-tier-heading.ts';
 
-test.each([
+test.each<[string, TierHeading]>([
   ['## Hard block rules', '## HARD BLOCK rules'],
   ['## HARD BLOCK Rules', '## HARD BLOCK rules'],
   ['## HARD_BLOCK rules', '## HARD BLOCK rules'],
@@ -63,4 +64,12 @@ test.each([
   '## SOFT BLOCK rules\n### One\n## Notes\nA hard block needs no consent.',
 ])('it finds nothing wrong with %j', (rules) => {
   expect(findMistypedTierHeading(`${rules}\n`)).toBeNull();
+});
+
+test('it counts the lines of a file that ends them with carriage returns alone', () => {
+  expect(findMistypedTierHeading('\r\r## Hard block rules\r\r### A rule\r')).toStrictEqual({
+    line: 3,
+    written: '## Hard block rules',
+    expected: ['## HARD BLOCK rules'],
+  });
 });

@@ -1,6 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { findMistypedTierHeading } from './find-mistyped-tier-heading.ts';
+import { MistypedHeadingError } from './mistyped-heading-error.ts';
 import { resolveShippedPolicyDir } from './resolve-shipped-policy-dir.ts';
 
 const RULES_MARKER = '<rules>';
@@ -30,9 +31,7 @@ export async function loadPolicy(
   const mistyped = findMistypedTierHeading(rules);
 
   if (mistyped !== null) {
-    throw new Error(
-      `${rulesPath} line ${String(mistyped.line)} has the heading "${mistyped.written}", so the rules under it would be ignored; write ${mistyped.expected.map((heading) => `"${heading}"`).join(' or ')}`,
-    );
+    throw new MistypedHeadingError(rulesPath, mistyped);
   }
 
   return classifier.replace(RULES_MARKER, rules.trim());

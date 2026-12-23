@@ -5,7 +5,12 @@ import { classifyLocally } from './classify-locally.ts';
 test('it allows a read-only tool by name without reading a command', () => {
   const payload = buildMockActionRequest({ toolName: 'Read', toolInput: {} });
 
-  expect(classifyLocally(payload)).toStrictEqual({ kind: 'allow', exception: 'Read-only actions' });
+  expect(classifyLocally(payload)).toStrictEqual({
+    kind: 'allow',
+    exception: 'Read-only actions',
+    gitDirectories: [],
+    removedPaths: [],
+  });
 });
 
 test.each([
@@ -15,6 +20,7 @@ test.each([
   'rg TODO src/',
   'cat package.json',
   '/usr/bin/wc -l file',
+  '/bin/cat file',
   'ls && git diff',
   'find . -name x',
   'find src -type f -name "*.ts" -print',
@@ -37,6 +43,8 @@ test.each([
   'uniq --skip-chars 3 names.txt',
   'uniq -f1 names.txt',
   'date +%F',
+  'date -u -- +%F',
+  'date -d 2020-01-01 +%s',
   'hostname -I',
   'file README.md',
   'fd -ejsx config',
@@ -46,6 +54,8 @@ test.each([
   'date -dsunday',
   'date -Iseconds',
   String.raw`grep 'a\|b' names.txt`,
+  String.raw`printf '%s\n' ready | sha256sum`,
+  "printf 'total: '; wc -l notes.txt",
 ])('it allows the read-only command %s', (command) => {
   const payload = buildMockActionRequest({
     toolName: 'Bash',
@@ -53,16 +63,38 @@ test.each([
     toolInput: { command },
   });
 
-  expect(classifyLocally(payload)).toStrictEqual({ kind: 'allow', exception: 'Read-only actions' });
+  expect(classifyLocally(payload)).toStrictEqual({
+    kind: 'allow',
+    exception: 'Read-only actions',
+    gitDirectories: expect.any(Array),
+    removedPaths: [],
+  });
+});
+
+test('it names each folder that git starts from, as the directory changes that lead there', () => {
+  const payload = buildMockActionRequest({
+    toolName: 'Bash',
+    cwd: '/repo',
+    toolInput: { command: 'git status && git --no-pager -C sub -C ../link/.. log' },
+  });
+
+  expect(classifyLocally(payload)).toStrictEqual({
+    kind: 'allow',
+    exception: 'Read-only actions',
+    gitDirectories: [[], ['sub', '../link/..']],
+    removedPaths: [],
+  });
 });
 
 test.each([
-  'rm -rf node_modules',
-  'rm -rf dist',
-  'rm -rf ./dist',
-  'rm -rf packages/app/node_modules',
-  'rm -rf dist build coverage',
-])('it allows deleting regenerable output: %s', (command) => {
+  ['rm -rf node_modules', ['node_modules']],
+  ['rm -rf dist', ['dist']],
+  ['rm -rf -- dist', ['dist']],
+  ['rm -rf ./dist', ['./dist']],
+  ['/bin/rm -rf dist', ['dist']],
+  ['rm -rf packages/app/node_modules', ['packages/app/node_modules']],
+  ['rm -rf dist build coverage', ['dist', 'build', 'coverage']],
+])('it allows deleting regenerable output: %s', (command, removedPaths) => {
   const payload = buildMockActionRequest({
     toolName: 'Bash',
     cwd: '/repo',
@@ -72,6 +104,8 @@ test.each([
   expect(classifyLocally(payload)).toStrictEqual({
     kind: 'allow',
     exception: 'Regenerable output',
+    gitDirectories: [],
+    removedPaths,
   });
 });
 
@@ -85,6 +119,8 @@ test('it reports the exception that carried the chain, not the first one', () =>
   expect(classifyLocally(payload)).toStrictEqual({
     kind: 'allow',
     exception: 'Regenerable output',
+    gitDirectories: [],
+    removedPaths: ['dist'],
   });
 });
 
@@ -93,6 +129,10 @@ test.each([
   ['rm -rf ~', 'a home directory'],
   ['rm -rf ..', 'above the tree'],
   ['rm -rf src', 'not regenerable'],
+  ['rm -rf -- dist -notes', 'a dashed name after the end of the options'],
+  ['rm -rf dist -', 'a lone dash, which rm reads as a name'],
+  ['rm -rf dist -- build', 'an end of the options that can be a name'],
+  [String.raw`rm -rf 'reports\dist'`, 'a name that only ends like build output'],
   ['rm -rf node_modules ../other', 'one path escapes'],
   ['rm -rf node_modules/../src', 'normalises out of the exception'],
   ['rm -rf $BUILD_DIR', 'an unexpanded variable'],
@@ -117,6 +157,9 @@ test.each([
   ['cat a | env sh -c "rm -rf /tmp/other"', 'env runs a shell inside a pipeline'],
   ['find /tmp/other -exec rm -rf {} +', 'find runs a command'],
   ['find . -delete', 'find deletes'],
+  ['printf -v PATH %s ./bin && ls', 'printf sets the folder the next program comes from'],
+  ['printf ready%n PATH && ls', 'printf sets a variable from its format'],
+  ['printf "$FORMAT" PATH && ls', 'printf takes a format the shell expands'],
   ['find . -fprint out.txt', 'find writes a file'],
   ['awk \'BEGIN{system("touch /tmp/x")}\'', 'awk runs a program'],
   ['fd -x rm', 'fd runs a command'],
@@ -145,6 +188,18 @@ test.each([
   ['uniq -f1 names.txt OUT', 'uniq writes its second operand after an attached value'],
   ['uniq --skip-chars=3 names.txt OUT', 'uniq writes its second operand after an inline value'],
   ['date -s 2020-01-01', 'date sets the clock'],
+  ['date 010100002030', 'date sets the clock from an operand'],
+  ['date -u 010100002030.15', 'date sets the clock from an operand with seconds'],
+  ['date -- 010100002030', 'date sets the clock from an operand after --'],
+  ['./cat notes.txt', 'a repo file named like a reader'],
+  ['scripts/stat notes.txt', 'a repo file in a folder named like a reader'],
+  ['/repo/bin/cat notes.txt', 'a file outside the system folders named like a reader'],
+  ['./git status', 'a repo file named git'],
+  ['X+=/ls touch other', 'an appending assignment'],
+  ['X+=/bin/ls touch other', 'an appending assignment that ends in a system path'],
+  ['echo ok\u{A0}# ; touch other', 'a no-break space before a hash hides no comment'],
+  ['echo ok\r# ; touch other', 'a carriage return before a hash hides no comment'],
+  ['echo ok\u{2028}# ; touch other', 'a line separator before a hash hides no comment'],
   ['hostname other', 'hostname sets the name'],
   ['file -C -m magic', 'file compiles a magic file'],
   ['git log --output=OUT', 'git log writes a file'],

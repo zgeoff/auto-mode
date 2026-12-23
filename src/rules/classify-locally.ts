@@ -16,16 +16,33 @@ import {
   UNSAFE_OPTIONS,
 } from './constants.ts';
 import type { UnsafeOptions } from './constants.ts';
+import { isPlainPrintf } from './is-plain-printf.ts';
 
+// What the command text alone allows. The allow holds only when the files on
+// disk bear it out: the folders git starts from, each as the directory changes
+// that lead there, and the paths the command removes, as the command wrote them.
 export type LocalVerdict =
-  | { readonly kind: 'allow'; readonly exception: string }
+  | {
+      readonly kind: 'allow';
+      readonly exception: string;
+      readonly gitDirectories: readonly (readonly string[])[];
+      readonly removedPaths: readonly string[];
+    }
   | { readonly kind: 'escalate' };
 
 const ESCALATE: LocalVerdict = { kind: 'escalate' };
 
+type SegmentAllow = Omit<Extract<LocalVerdict, { kind: 'allow' }>, 'kind'>;
+
+const READ: SegmentAllow = {
+  exception: 'Read-only actions',
+  gitDirectories: [],
+  removedPaths: [],
+};
+
 export function classifyLocally(payload: ActionRequest): LocalVerdict {
   if (READ_ONLY_TOOLS.has(payload.toolName)) {
-    return { kind: 'allow', exception: 'Read-only actions' };
+    return { kind: 'allow', ...READ };
   }
 
   if (!SHELL_TOOLS.has(payload.toolName)) {
@@ -44,7 +61,7 @@ export function classifyLocally(payload: ActionRequest): LocalVerdict {
     return ESCALATE;
   }
 
-  let exception = 'Read-only actions';
+  const allowed: SegmentAllow[] = [];
 
   for (const segment of chain.segments) {
     const verdict = classifySegment(segment.text, payload.cwd);
@@ -53,15 +70,19 @@ export function classifyLocally(payload: ActionRequest): LocalVerdict {
       return ESCALATE;
     }
 
-    if (verdict !== 'Read-only actions') {
-      exception = verdict;
-    }
+    allowed.push(verdict);
   }
 
-  return { kind: 'allow', exception };
+  return {
+    kind: 'allow',
+    exception:
+      allowed.findLast((entry) => entry.exception !== READ.exception)?.exception ?? READ.exception,
+    gitDirectories: allowed.flatMap((entry) => entry.gitDirectories),
+    removedPaths: allowed.flatMap((entry) => entry.removedPaths),
+  };
 }
 
-function classifySegment(text: string, cwd: string): string | null {
+function classifySegment(text: string, cwd: string): SegmentAllow | null {
   // Bash opens a socket for `< /dev/tcp/host/port`.
   if (splitShellTokens(text).tokens.some((token) => token.kind === 'redirect')) {
     return null;
@@ -84,13 +105,18 @@ function classifySegment(text: string, cwd: string): string | null {
 
   invariant(head !== undefined, 'the segment holds at least one word');
 
-  const name = head.raw.slice(head.raw.lastIndexOf('/') + 1);
+  // A command at any other path, such as `./cat`, is a file the repo can supply.
+  const name = head.raw.replace(/^(?:\/usr)?\/bin\/(?=[^/]+$)/u, '');
   const args = rest.map((word) => word.value);
 
   if (READ_ONLY_COMMANDS.has(name)) {
     const unsafe = UNSAFE_OPTIONS.get(name);
 
-    return unsafe === undefined || !hasUnsafeOption(args, unsafe) ? 'Read-only actions' : null;
+    return unsafe === undefined || !hasUnsafeOption(args, unsafe) ? READ : null;
+  }
+
+  if (name === 'printf') {
+    return isPlainPrintf(args) ? READ : null;
   }
 
   if (name === 'git') {
@@ -160,7 +186,13 @@ function hasUnsafeOption(args: readonly string[], unsafe: Readonly<UnsafeOptions
     const arg = args[index] ?? '';
 
     if (arg === '--') {
-      operands += args.length - index - 1;
+      const rest = args.slice(index + 1);
+
+      if (rest.some((operand) => !isSafeOperand(operand, unsafe))) {
+        return true;
+      }
+
+      operands += rest.length;
       break;
     }
 
@@ -175,14 +207,20 @@ function hasUnsafeOption(args: readonly string[], unsafe: Readonly<UnsafeOptions
       if (option.takesNextWord && !isOptionWord(args[index + 1] ?? '-')) {
         index += 1;
       }
-    } else {
+    } else if (isSafeOperand(arg, unsafe)) {
       operands += 1;
+    } else {
+      return true;
     }
 
     index += 1;
   }
 
   return unsafe.operands !== undefined && operands > unsafe.operands;
+}
+
+function isSafeOperand(operand: string, unsafe: Readonly<UnsafeOptions>): boolean {
+  return unsafe.operandPrefix === undefined || operand.startsWith(unsafe.operandPrefix);
 }
 
 function isOptionWord(arg: string): boolean {
@@ -225,7 +263,7 @@ function parseOption(arg: string, unsafe: Readonly<UnsafeOptions>): ParsedOption
   return { isUnsafe: false, takesNextWord: false };
 }
 
-function classifyGit(args: readonly string[], cwd: string): string | null {
+function classifyGit(args: readonly string[], cwd: string): SegmentAllow | null {
   const git = splitGitCommand(args, cwd, '');
   const globals = args.slice(0, args.length - git.args.length);
   const [sub, ...subArgs] = git.args;
@@ -235,7 +273,7 @@ function classifyGit(args: readonly string[], cwd: string): string | null {
   }
 
   return hasOnlySafeGitGlobals(globals) && !hasUnsafeOption(subArgs, UNSAFE_GIT_OPTIONS)
-    ? 'Read-only actions'
+    ? { ...READ, gitDirectories: [globals.filter((_, index) => globals[index - 1] === '-C')] }
     : null;
 }
 
@@ -265,10 +303,14 @@ function hasOnlySafeGitGlobals(globals: readonly string[]): boolean {
   return true;
 }
 
-function classifyRemove(args: readonly ShellWord[], cwd: string): string | null {
-  const paths = args.filter((arg) => !arg.raw.startsWith('-'));
+function classifyRemove(args: readonly ShellWord[], cwd: string): SegmentAllow | null {
+  const end = args.findIndex((arg) => arg.value === '--');
+  const options = end === -1 ? args : args.slice(0, end);
+  const named = options.filter((arg) => !isOptionWord(arg.value));
+  const paths = end === -1 ? named : args.slice(end + 1);
 
-  if (paths.length === 0) {
+  // After a name, some shells read `--` as one more name.
+  if (paths.length === 0 || (end !== -1 && named.length > 0)) {
     return null;
   }
 
@@ -290,7 +332,7 @@ function classifyRemove(args: readonly ShellWord[], cwd: string): string | null 
       return null;
     }
 
-    const segments = within.split(/[\\/]/u).filter((segment) => segment !== '');
+    const segments = within.split('/').filter((segment) => segment !== '');
     const last = segments.at(-1);
 
     if (last === undefined || !REGENERABLE_DIRS.has(last)) {
@@ -298,7 +340,11 @@ function classifyRemove(args: readonly ShellWord[], cwd: string): string | null 
     }
   }
 
-  return 'Regenerable output';
+  return {
+    exception: 'Regenerable output',
+    gitDirectories: [],
+    removedPaths: paths.map((path) => path.value),
+  };
 }
 
 function isPlainOperand(word: Readonly<ShellWord>): boolean {

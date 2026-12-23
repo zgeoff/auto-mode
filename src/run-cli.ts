@@ -23,6 +23,7 @@ import { loadPolicy } from './policy/load-policy.ts';
 import { recordScope } from './record-scope.ts';
 import { parseActionRequest } from './request/parse-action-request.ts';
 import { parseScopeRecordRequest } from './request/parse-scope-record-request.ts';
+import { renderNotice } from './request/render-notice.ts';
 import { renderVerdict } from './request/render-verdict.ts';
 import { toModRequest } from './request/to-mod-request.ts';
 import type { Verdict } from './request/types.ts';
@@ -234,6 +235,8 @@ async function run(io: Readonly<CLIIO>, options: Readonly<RunOptions>): Promise<
 
     if (outcome.verdict !== null) {
       printVerdict(io.stdout, outcome.verdict);
+    } else if (outcome.mistypedHeading !== undefined) {
+      io.stdout.write(renderNotice(outcome.mistypedHeading));
     }
 
     if (config.capture?.enabled === true) {

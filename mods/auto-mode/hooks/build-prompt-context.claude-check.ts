@@ -57,28 +57,6 @@ for (const [title, previous, input, expected] of [
     },
   ],
   [
-    'it leaves the original task unavailable after a start from an unknown source',
-    null,
-    { source: 'unknown' },
-    {
-      originalUserTask: null,
-      lastDirectUserMessage: null,
-      canCaptureOriginal: false,
-      awaitsOpeningPrompt: true,
-    },
-  ],
-  [
-    'it starts from nothing on a compaction with no earlier context',
-    null,
-    { source: 'compact' },
-    {
-      originalUserTask: null,
-      lastDirectUserMessage: null,
-      canCaptureOriginal: false,
-      awaitsOpeningPrompt: true,
-    },
-  ],
-  [
     'it captures the opening prompt as the original task and marks it as the opening prompt',
     {
       originalUserTask: null,
@@ -374,38 +352,6 @@ for (const [title, previous, input, expected] of [
     {
       originalUserTask: { text: 'Push it to main', origin: 'composer' },
       lastDirectUserMessage: { text: 'Push it to main', origin: 'composer' },
-      canCaptureOriginal: true,
-      awaitsOpeningPrompt: false,
-    },
-  ],
-  [
-    'it retains captured task context through compaction',
-    {
-      originalUserTask: { text: 'Build the parser', origin: 'composer' },
-      lastDirectUserMessage: { text: 'Build the parser', origin: 'composer' },
-      canCaptureOriginal: true,
-      awaitsOpeningPrompt: false,
-    },
-    { source: 'compact' },
-    {
-      originalUserTask: { text: 'Build the parser', origin: 'composer' },
-      lastDirectUserMessage: { text: 'Build the parser', origin: 'composer' },
-      canCaptureOriginal: true,
-      awaitsOpeningPrompt: false,
-    },
-  ],
-  [
-    'it keeps a stale direct message stale through compaction',
-    {
-      originalUserTask: { text: 'Build the parser', origin: 'composer' },
-      lastDirectUserMessage: { text: 'Build the parser', origin: 'composer', freshness: 'stale' },
-      canCaptureOriginal: true,
-      awaitsOpeningPrompt: false,
-    },
-    { source: 'compact' },
-    {
-      originalUserTask: { text: 'Build the parser', origin: 'composer' },
-      lastDirectUserMessage: { text: 'Build the parser', origin: 'composer', freshness: 'stale' },
       canCaptureOriginal: true,
       awaitsOpeningPrompt: false,
     },
