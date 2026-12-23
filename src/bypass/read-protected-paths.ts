@@ -1,4 +1,4 @@
-import { readdir } from 'node:fs/promises';
+import { readdir, readlink } from 'node:fs/promises';
 import { dirname, join, resolve } from 'node:path';
 import type { Config } from '../config/config.ts';
 import { resolveConfigPath } from '../config/config.ts';
@@ -31,9 +31,22 @@ export async function readProtectedPaths(
 }
 
 async function resolveLinks(paths: readonly string[], label: string): Promise<ProtectedPath[]> {
-  const targets = await Promise.all(paths.map((path) => resolveEditTarget(path)));
+  const targets = await Promise.all(paths.map((path) => resolveLink(path)));
 
   return [...paths, ...targets.filter((path) => path !== null)].map((path) => ({ path, label }));
+}
+
+async function resolveLink(path: string): Promise<string | null> {
+  const target = await resolveEditTarget(path);
+
+  if (target !== null) {
+    return target;
+  }
+
+  // Creating the missing file that a link names puts the link in force.
+  const link = await readlink(path).catch(() => null);
+
+  return link === null ? null : resolve(dirname(path), link);
 }
 
 // The loaders read a relative path from the folder this process runs in.
@@ -57,12 +70,16 @@ function collectOwnPaths(host: Readonly<HostEnvironment>, config: Readonly<Polic
 // Git reads settings from these over every config file.
 const CONFIG_OVERRIDES = ['GIT_CONFIG_COUNT', 'GIT_CONFIG_PARAMETERS'];
 
+// A `[hook "name"]` section registers a command that sits anywhere, and the
+// reader of hook facts leaves `~user/` and `%(prefix)/` as they are.
+const UNTELLABLE_HOOKS = /\[\s*hook\b|hookspath\s*=\s*"?(?:%\(|~[^/])/iu;
+
 async function readHookPaths(
   checkout: Readonly<Checkout>,
   host: Readonly<HostEnvironment>,
 ): Promise<ProtectedPath[] | null> {
   const configPaths: string[] = [];
-  let hasConfigHook = false;
+  let isUntellable = false;
 
   const files: HookFactsFiles = {
     readText: async (path, maxBytes) => {
@@ -70,8 +87,7 @@ async function readHookPaths(
 
       const text = await nodeHookFactsFiles.readText(path, maxBytes);
 
-      // A `[hook "name"]` section registers a command that sits anywhere.
-      hasConfigHook ||= /^\s*\[\s*hook\b/imu.test(text ?? '');
+      isUntellable ||= UNTELLABLE_HOOKS.test(text ?? '');
 
       return text;
     },
@@ -85,22 +101,33 @@ async function readHookPaths(
 
   const hooks = await readHookFacts(checkout, host, files, []);
 
-  // The reader leaves `~user/` and `%(prefix)/` as they are.
   if (
     hooks === null ||
-    hasConfigHook ||
-    CONFIG_OVERRIDES.some((name) => host.env[name] !== undefined) ||
-    /\/(?:~|%\()/u.test(hooks.hooksDirectory)
+    isUntellable ||
+    CONFIG_OVERRIDES.some((name) => host.env[name] !== undefined)
   ) {
     return null;
   }
 
-  const names = await readdir(hooks.hooksDirectory).catch(() => []);
+  const names = await readdir(hooks.hooksDirectory).catch((error: unknown) => {
+    if (error instanceof Error && 'code' in error && error.code === 'ENOENT') {
+      return [];
+    }
 
+    throw error;
+  });
+
+  const lefthookConfig = host.env['LEFTHOOK_CONFIG'] ?? '';
   const scripts = names.map((name) => join(hooks.hooksDirectory, name));
 
+  const hookPaths = [
+    hooks.hooksDirectory,
+    ...scripts,
+    ...(lefthookConfig === '' ? [] : [resolve(checkout.worktree, lefthookConfig)]),
+  ];
+
   const [protectedHooks, protectedConfigs] = await Promise.all([
-    resolveLinks([hooks.hooksDirectory, ...scripts], 'a hook file'),
+    resolveLinks(hookPaths, 'a hook file'),
     resolveLinks(configPaths, 'git configuration'),
   ]);
 

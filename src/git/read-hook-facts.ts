@@ -42,7 +42,8 @@ export async function readHookFacts(
     queue: Promise.resolve(),
   };
 
-  const xdgConfig = host.env['XDG_CONFIG_HOME'] ?? join(host.home, '.config');
+  const xdgVariable = host.env['XDG_CONFIG_HOME'] ?? '';
+  const xdgConfig = xdgVariable === '' ? join(host.home, '.config') : xdgVariable;
   const sessionGlobalConfig = host.env['GIT_CONFIG_GLOBAL'];
   const sessionSystemConfig = host.env['GIT_CONFIG_SYSTEM'];
 
