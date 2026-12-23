@@ -20,7 +20,13 @@ test.each([
   });
 });
 
-test.each(['## HADR BLOCK rules', '## BLOCK rules', '## Rules', '## ALOW exceptions'])(
+test.each([
+  '## HADR BLOCK rules',
+  '## BLOCK rules',
+  '## Rules',
+  '## ALOW exceptions',
+  '## Allow notes',
+])(
   'it finds rules under %s, which names no tier, and gives each heading that may be meant',
   (written) => {
     expect(
@@ -32,6 +38,14 @@ test.each(['## HADR BLOCK rules', '## BLOCK rules', '## Rules', '## ALOW excepti
     });
   },
 );
+
+test('it reads a line that ends in a bare carriage return', () => {
+  expect(findMistypedTierHeading('## SOFT BLOCK rules\r### One\r## Rules\r### Two')).toStrictEqual({
+    line: 3,
+    written: '## Rules',
+    expected: ['## HARD BLOCK rules', '## SOFT BLOCK rules', '## ALLOW exceptions'],
+  });
+});
 
 test('it finds a rule above every tier heading', () => {
   expect(findMistypedTierHeading('### One\n\n## SOFT BLOCK rules\n### Two\n')).toStrictEqual({

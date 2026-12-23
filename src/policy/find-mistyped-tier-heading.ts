@@ -19,7 +19,10 @@ export function findMistypedTierHeading(rules: string): MistypedHeading | null {
   let section: { readonly line: number; readonly written: string } | null = null;
   let isRead = false;
 
-  for (const [index, line] of rules.trim().split(/\r?\n/u).entries()) {
+  for (const [index, line] of rules
+    .trim()
+    .split(/\r\n?|\n/u)
+    .entries()) {
     const found = { line: firstLine + index, written: line.trim() };
 
     if (line.startsWith(HARD) || line.startsWith(SOFT)) {
@@ -35,7 +38,7 @@ export function findMistypedTierHeading(rules: string): MistypedHeading | null {
 
     if (line.startsWith('## ')) {
       section = found;
-      isRead = /^## allow\b/iu.test(line);
+      isRead = /^## (?:allow[\s_-]+)?exceptions?\b/iu.test(line);
     } else if (line.startsWith('### ') && !isRead) {
       return { ...(section ?? found), expected: [HARD, SOFT, ALLOW] };
     }
