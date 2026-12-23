@@ -2,6 +2,7 @@ import { realpath } from 'node:fs/promises';
 import { basename, dirname, isAbsolute, join, sep } from 'node:path';
 import { createDeadlineSignal } from '../config/create-deadline-signal.ts';
 import type { KeyOptions } from '../config/types.ts';
+import { probeLink } from '../git/probe-link.ts';
 import { probePlantedRepository } from '../git/probe-planted-repository.ts';
 import { probeTrackedPath } from '../git/probe-tracked-path.ts';
 import type { ActionRequest } from '../request/types.ts';
@@ -57,7 +58,18 @@ async function probeKeptPath(
       return true;
     }
 
-    return await probeTrackedPath(join(parent, basename(path)), {
+    const target = join(parent, basename(path));
+
+    // A slash after a link's name makes rm empty the folder it points at.
+    if (/\/\.?$/u.test(path)) {
+      const isLink = await probeLink(target);
+
+      if (isLink) {
+        return true;
+      }
+    }
+
+    return await probeTrackedPath(target, {
       env: options.runtime.host.env,
       signal,
     });
