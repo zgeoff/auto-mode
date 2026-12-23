@@ -65,3 +65,11 @@ test.each([
 ])('it finds nothing wrong with %j', (rules) => {
   expect(findMistypedTierHeading(`${rules}\n`)).toBeNull();
 });
+
+test('it counts the lines of a file that ends them with carriage returns alone', () => {
+  expect(findMistypedTierHeading('\r\r## Hard block rules\r\r### A rule\r')).toStrictEqual({
+    line: 3,
+    written: '## Hard block rules',
+    expected: ['## HARD BLOCK rules'],
+  });
+});

@@ -4,11 +4,11 @@ import { parseNotice } from './parse-notice.ts';
 test('it reads a notice of a mistyped heading', () => {
   expect(
     parseNotice(
-      '{"notice":"mistyped-rules-heading","path":"/policy/my rules.md","line":4,"headings":["## HARD BLOCK rules","## SOFT BLOCK rules"]}',
+      '{"notice":"mistyped-rules-heading","path":"/policy/my 👩‍💻 rules.md","line":4,"headings":["## HARD BLOCK rules","## SOFT BLOCK rules"]}',
     ),
   ).toStrictEqual({
     notice: 'mistyped-rules-heading',
-    path: '/policy/my rules.md',
+    path: '/policy/my 👩‍💻 rules.md',
     line: 4,
     headings: ['## HARD BLOCK rules', '## SOFT BLOCK rules'],
   });

@@ -208,17 +208,20 @@ test.each([
   expect(verdict).toStrictEqual({ kind: 'escalate' });
 });
 
-test('it escalates a removal that empties another folder of the checkout through a link', async () => {
-  const ctx = await setupTest();
+test.each(['rm -rf out/', 'rm -rf out//', 'rm -rf out/.', 'rm -rf out/./', 'rm -rf .//out/.//'])(
+  'it escalates %s, which names another folder of the checkout through a link',
+  async (command) => {
+    const ctx = await setupTest();
 
-  await ctx.writeFiles(['app/notes/draft.md']);
+    await ctx.writeFiles(['app/notes/draft.md']);
 
-  await symlink(join(ctx.repository, 'notes'), join(ctx.repository, 'out'));
+    await symlink(join(ctx.repository, 'notes'), join(ctx.repository, 'out'));
 
-  const verdict = await ctx.classify('rm -rf out/', ctx.repository);
+    const verdict = await ctx.classify(command, ctx.repository);
 
-  expect(verdict).toStrictEqual({ kind: 'escalate' });
-});
+    expect(verdict).toStrictEqual({ kind: 'escalate' });
+  },
+);
 
 test.each(['rm -rf out', 'rm -rf dist/', 'rm -rf ./dist//', 'rm -rf build/'])(
   'it allows %s, which removes a link itself, a real folder or nothing',

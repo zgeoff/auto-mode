@@ -50,18 +50,19 @@ async function probeKeptPath(
   try {
     // Joining as text keeps `link/..` for the file system to resolve, as rm does.
     const absolute = isAbsolute(path) ? path : `${cwd}/${path}`;
+    const named = absolute.replace(/(?:\/\.?)+$/u, '');
 
-    const parent = await realpath(dirname(absolute));
+    const parent = await realpath(dirname(named));
     const root = await realpath(cwd);
 
     if (parent !== root && !parent.startsWith(`${root}${sep}`)) {
       return true;
     }
 
-    const target = join(parent, basename(path));
+    const target = join(parent, basename(named));
 
     // A slash after a link's name makes rm empty the folder it points at.
-    if (/\/\.?$/u.test(path)) {
+    if (named !== absolute) {
       const isLink = await probeLink(target);
 
       if (isLink) {

@@ -31,7 +31,7 @@ export function parseNotice(stdout: string): ModNotice | null {
   if (
     typeof path !== 'string' ||
     path === '' ||
-    /[\p{C}\p{Zl}\p{Zp}]/u.test(path) ||
+    /[\p{Cc}\p{Zl}\p{Zp}]/u.test(path) ||
     typeof line !== 'number' ||
     !Number.isSafeInteger(line) ||
     line < 1 ||

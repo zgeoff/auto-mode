@@ -12,20 +12,18 @@ export interface MistypedHeading {
 const HARD = TIER_HEADINGS.hard;
 const SOFT = TIER_HEADINGS.soft;
 const ALLOW = TIER_HEADINGS.allow;
+const LINE_BREAK = /\r\n?|\n/u;
 
 // A heading that leaves the rules under it out of both block tiers, which would
 // drop them. The classifier reads a rule only from a `###` heading below one of
 // the two tier headings, and the loader trims the text before it does.
 export function findMistypedTierHeading(rules: string): MistypedHeading | null {
   const skipped = rules.length - rules.trimStart().length;
-  const firstLine = rules.slice(0, skipped).split('\n').length;
+  const firstLine = rules.slice(0, skipped).split(LINE_BREAK).length;
   let section: { readonly line: number; readonly written: string } | null = null;
   let isRead = false;
 
-  for (const [index, line] of rules
-    .trim()
-    .split(/\r\n?|\n/u)
-    .entries()) {
+  for (const [index, line] of rules.trim().split(LINE_BREAK).entries()) {
     const found = { line: firstLine + index, written: line.trim() };
 
     if (line.startsWith(HARD) || line.startsWith(SOFT)) {
