@@ -77,6 +77,42 @@ test('it reads the checkout, its branches and its remotes from one walk', async 
   expect(find).toHaveBeenCalledOnce();
 });
 
+test('it asks Git for the branches of a repository that keeps its refs in tables', async () => {
+  const ctx = await setupTest();
+
+  const env = readGitEnv(ctx.directory);
+  const repo = join(ctx.directory, 'app');
+
+  await runGit(ctx.directory, env, ['init', '-q', '-b', 'feature', '--ref-format=reftable', repo]);
+
+  await runGit(ctx.directory, env, [
+    '-C',
+    repo,
+    'symbolic-ref',
+    'refs/remotes/origin/HEAD',
+    'refs/remotes/origin/main',
+  ]);
+
+  const facts = await loadCheckoutFacts(repo, { PATH: process.env['PATH'] });
+
+  expect(facts.head).toStrictEqual({ branch: 'feature', defaultBranch: 'main' });
+});
+
+test('it reads no branch from a detached head kept in tables', async () => {
+  const ctx = await setupTest();
+
+  const env = readGitEnv(ctx.directory);
+  const repo = join(ctx.directory, 'app');
+
+  await runGit(ctx.directory, env, ['init', '-q', '--ref-format=reftable', repo]);
+  await runGit(ctx.directory, env, ['-C', repo, 'commit', '-q', '--allow-empty', '-m', 'init']);
+  await runGit(ctx.directory, env, ['-C', repo, 'checkout', '-q', '--detach']);
+
+  const facts = await loadCheckoutFacts(repo, { PATH: process.env['PATH'] });
+
+  expect(facts.head).toStrictEqual({ branch: null, defaultBranch: null });
+});
+
 test('it reads no facts outside a checkout', async () => {
   const ctx = await setupTest();
   const facts = await loadCheckoutFacts(ctx.directory, {}, { stopDir: ctx.directory });

@@ -12,7 +12,7 @@ test('it bypasses an Edit into an in-scope worktree', () => {
     current: 'export const a = 1;\n',
   });
 
-  expect(classifyEdit(action, { worktrees: ['/repo'], protectedDirs: [] })).toStrictEqual({
+  expect(classifyEdit(action, { worktrees: ['/repo'], protectedPaths: [] })).toStrictEqual({
     kind: 'bypass',
     target: '/repo/src/a.ts',
   });
@@ -27,7 +27,7 @@ test('it bypasses a Write into an in-scope worktree nested in another', () => {
   });
 
   expect(
-    classifyEdit(action, { worktrees: ['/repo', '/repo/.worktrees/feat'], protectedDirs: [] }),
+    classifyEdit(action, { worktrees: ['/repo', '/repo/.worktrees/feat'], protectedPaths: [] }),
   ).toStrictEqual({ kind: 'bypass', target: '/repo/.worktrees/feat/README.md' });
 });
 
@@ -40,7 +40,7 @@ test('it bypasses a write to the parent worktree while a nested worktree is also
   });
 
   expect(
-    classifyEdit(action, { worktrees: ['/repo', '/repo/.worktrees/feat'], protectedDirs: [] }),
+    classifyEdit(action, { worktrees: ['/repo', '/repo/.worktrees/feat'], protectedPaths: [] }),
   ).toStrictEqual({ kind: 'bypass', target: '/repo/src/a.ts' });
 });
 
@@ -53,7 +53,12 @@ test('it bypasses an in-scope write while an unrelated directory is protected', 
   });
 
   expect(
-    classifyEdit(action, { worktrees: ['/repo'], protectedDirs: ['/home/dev/.config/auto-mode'] }),
+    classifyEdit(action, {
+      worktrees: ['/repo'],
+      protectedPaths: [
+        { path: '/home/dev/.config/auto-mode', label: 'auto-mode configuration or state' },
+      ],
+    }),
   ).toStrictEqual({ kind: 'bypass', target: '/repo/src/a.ts' });
 });
 
@@ -65,7 +70,7 @@ test('it bypasses a NotebookEdit into an in-scope worktree', () => {
     checkout: '/repo',
   });
 
-  expect(classifyEdit(action, { worktrees: ['/repo'], protectedDirs: [] })).toStrictEqual({
+  expect(classifyEdit(action, { worktrees: ['/repo'], protectedPaths: [] })).toStrictEqual({
     kind: 'bypass',
     target: '/repo/n.ipynb',
   });
@@ -79,7 +84,7 @@ test.each([
   const action = buildMockEditAction({ toolName: 'Write', target, checkout: null });
 
   expect(
-    classifyEdit(action, { worktrees: ['/repo', '/repo/.worktrees/feat'], protectedDirs: [] }),
+    classifyEdit(action, { worktrees: ['/repo', '/repo/.worktrees/feat'], protectedPaths: [] }),
   ).toStrictEqual({ kind: 'jev', reason });
 });
 
@@ -90,7 +95,7 @@ test('it sends a target in another checkout nested inside an in-scope worktree t
     checkout: '/repo/vendor/lib',
   });
 
-  expect(classifyEdit(action, { worktrees: ['/repo'], protectedDirs: [] })).toStrictEqual({
+  expect(classifyEdit(action, { worktrees: ['/repo'], protectedPaths: [] })).toStrictEqual({
     kind: 'jev',
     reason: 'target in a checkout outside the scope',
   });
@@ -106,6 +111,17 @@ test.each([
   ['CLAUDE.local.md', 'agent configuration'],
   ['.vscode/settings.json', 'a settings file'],
   ['lefthook.yml', 'a hook file'],
+  ['lefthook.toml', 'a hook file'],
+  ['.lefthook.jsonc', 'a hook file'],
+  ['lefthook-local.json', 'a hook file'],
+  ['.lefthook-local.toml', 'a hook file'],
+  ['.config/lefthook.toml', 'a hook file'],
+  ['.lefthook/pre-commit/check.sh', 'a hook file'],
+  ['.agents/skills/deploy/SKILL.md', 'agent configuration'],
+  ['.config/git/config', 'git configuration'],
+  ['.gitconfig', 'git configuration'],
+  ['.yarnrc.yml', 'a package manager configuration file'],
+  ['.cargo/config.toml', 'a package manager configuration file'],
   ['.husky/pre-commit', 'a hook file'],
   ['.pre-commit-config.yaml', 'a hook file'],
   ['mods/x/hooks/hooks.json', 'a hook file'],
@@ -133,7 +149,7 @@ test.each([
     checkout: null,
   });
 
-  expect(classifyEdit(action, { worktrees: ['/repo'], protectedDirs: [] })).toStrictEqual({
+  expect(classifyEdit(action, { worktrees: ['/repo'], protectedPaths: [] })).toStrictEqual({
     kind: 'jev',
     reason: `target is ${exclusion}`,
   });
@@ -145,7 +161,7 @@ test.each([
 ])('it sends an edit of %s that resolves to %s to Jev as %s', (requested, target, exclusion) => {
   const action = buildMockEditAction({ toolName: 'Write', requested, target, checkout: null });
 
-  expect(classifyEdit(action, { worktrees: ['/repo'], protectedDirs: [] })).toStrictEqual({
+  expect(classifyEdit(action, { worktrees: ['/repo'], protectedPaths: [] })).toStrictEqual({
     kind: 'jev',
     reason: `target is ${exclusion}`,
   });
@@ -159,7 +175,7 @@ test("it sends a write to a linked worktree's .git file to Jev", () => {
   });
 
   expect(
-    classifyEdit(action, { worktrees: ['/repo', '/repo/.worktrees/feat'], protectedDirs: [] }),
+    classifyEdit(action, { worktrees: ['/repo', '/repo/.worktrees/feat'], protectedPaths: [] }),
   ).toStrictEqual({ kind: 'jev', reason: 'target is git metadata' });
 });
 
@@ -173,7 +189,9 @@ test("it sends a write into auto-mode's configuration or state to Jev", () => {
   expect(
     classifyEdit(action, {
       worktrees: ['/home/dev'],
-      protectedDirs: ['/home/dev/.config/auto-mode'],
+      protectedPaths: [
+        { path: '/home/dev/.config/auto-mode', label: 'auto-mode configuration or state' },
+      ],
     }),
   ).toStrictEqual({ kind: 'jev', reason: 'target is auto-mode configuration or state' });
 });
@@ -188,7 +206,7 @@ test('it sends content with a secret to Jev and names the rule', () => {
     checkout: null,
   });
 
-  expect(classifyEdit(action, { worktrees: ['/repo'], protectedDirs: [] })).toStrictEqual({
+  expect(classifyEdit(action, { worktrees: ['/repo'], protectedPaths: [] })).toStrictEqual({
     kind: 'jev',
     reason: 'secret scan matched aws-access-token',
   });
@@ -205,7 +223,7 @@ test('it scans an Edit with the lines around it, so a bare value in a key assign
     current: 'const client = connect({\n  api_key = "PLACEHOLDER"\n});\n',
   });
 
-  expect(classifyEdit(action, { worktrees: ['/repo'], protectedDirs: [] })).toStrictEqual({
+  expect(classifyEdit(action, { worktrees: ['/repo'], protectedPaths: [] })).toStrictEqual({
     kind: 'jev',
     reason: 'secret scan matched generic-api-key',
   });
@@ -220,7 +238,7 @@ test('it sends an Edit whose text is not in the file to Jev', () => {
     current: 'const a = 1;\n',
   });
 
-  expect(classifyEdit(action, { worktrees: ['/repo'], protectedDirs: [] })).toStrictEqual({
+  expect(classifyEdit(action, { worktrees: ['/repo'], protectedPaths: [] })).toStrictEqual({
     kind: 'jev',
     reason: 'the edit text is not in the file',
   });
@@ -235,7 +253,7 @@ test('it sends an Edit of a file with no current content to Jev', () => {
     current: null,
   });
 
-  expect(classifyEdit(action, { worktrees: ['/repo'], protectedDirs: [] })).toStrictEqual({
+  expect(classifyEdit(action, { worktrees: ['/repo'], protectedPaths: [] })).toStrictEqual({
     kind: 'jev',
     reason: 'the edit cannot be read in the context of its file',
   });
@@ -249,7 +267,7 @@ test('it scans content of exactly the size the scan reads', () => {
     checkout: null,
   });
 
-  expect(classifyEdit(action, { worktrees: ['/repo'], protectedDirs: [] })).toStrictEqual({
+  expect(classifyEdit(action, { worktrees: ['/repo'], protectedPaths: [] })).toStrictEqual({
     kind: 'bypass',
     target: '/repo/big.txt',
   });
@@ -263,7 +281,7 @@ test('it sends content one byte larger than the scan reads to Jev without scanni
     checkout: null,
   });
 
-  expect(classifyEdit(action, { worktrees: ['/repo'], protectedDirs: [] })).toStrictEqual({
+  expect(classifyEdit(action, { worktrees: ['/repo'], protectedPaths: [] })).toStrictEqual({
     kind: 'jev',
     reason: 'content larger than the secret scan reads',
   });
@@ -276,7 +294,7 @@ test('it sends a tool that is not a file edit to Jev', () => {
     checkout: null,
   });
 
-  expect(classifyEdit(action, { worktrees: ['/repo'], protectedDirs: [] })).toStrictEqual({
+  expect(classifyEdit(action, { worktrees: ['/repo'], protectedPaths: [] })).toStrictEqual({
     kind: 'jev',
     reason: 'not a file-tool edit',
   });
@@ -290,7 +308,7 @@ test('it sends content that is not text to Jev', () => {
     checkout: null,
   });
 
-  expect(classifyEdit(action, { worktrees: ['/repo'], protectedDirs: [] })).toStrictEqual({
+  expect(classifyEdit(action, { worktrees: ['/repo'], protectedPaths: [] })).toStrictEqual({
     kind: 'jev',
     reason: 'edit content is not text',
   });
@@ -305,7 +323,7 @@ test('it bypasses a write below a worktree whose own path holds an excluded name
   });
 
   expect(
-    classifyEdit(action, { worktrees: ['/home/dev/.docker/app'], protectedDirs: [] }),
+    classifyEdit(action, { worktrees: ['/home/dev/.docker/app'], protectedPaths: [] }),
   ).toStrictEqual({ kind: 'bypass', target: '/home/dev/.docker/app/src/a.ts' });
 });
 
@@ -318,6 +336,39 @@ test('it sends a write requested outside every worktree through an excluded name
   });
 
   expect(
-    classifyEdit(action, { worktrees: ['/home/dev/.docker/app'], protectedDirs: [] }),
+    classifyEdit(action, { worktrees: ['/home/dev/.docker/app'], protectedPaths: [] }),
   ).toStrictEqual({ kind: 'jev', reason: 'target is agent configuration' });
+});
+
+test.each([
+  'lefthook.md',
+  'src/lefthook.ts',
+  'src/agents/run.ts',
+  'cargo/config.toml',
+  'yarnrc.yml',
+])('it bypasses a write to %s, which only looks like a protected file', (path) => {
+  const action = buildMockEditAction({
+    toolName: 'Write',
+    target: `/repo/${path}`,
+    checkout: null,
+  });
+
+  expect(classifyEdit(action, { worktrees: ['/repo'], protectedPaths: [] })).toStrictEqual({
+    kind: 'bypass',
+    target: `/repo/${path}`,
+  });
+});
+
+test.each([
+  ['/repo/rules.md', { kind: 'jev', reason: 'target is a rules file' }],
+  ['/repo/rules.md.bak', { kind: 'bypass', target: '/repo/rules.md.bak' }],
+] as const)('it reads a write to %s against a protected file', (target, expected) => {
+  const action = buildMockEditAction({ toolName: 'Write', target, checkout: null });
+
+  expect(
+    classifyEdit(action, {
+      worktrees: ['/repo'],
+      protectedPaths: [{ path: '/repo/rules.md', label: 'a rules file' }],
+    }),
+  ).toStrictEqual(expected);
 });

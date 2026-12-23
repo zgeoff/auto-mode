@@ -19,7 +19,7 @@ test('it adds the owned scope, the findings, and one instruction to every questi
   const scope = buildMockOwnedScope({
     worktrees: ['/w/a'],
     branches: ['feat/a'],
-    pullRequests: [{ number: 7, repository: 'github.com/dev/app' }],
+    pullRequests: [{ number: 7, head: 'feat/a', repository: 'github.com/dev/app' }],
   });
 
   const evidenced = buildScopeEvidenceRequest(request, scope, [

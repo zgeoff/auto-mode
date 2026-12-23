@@ -25,3 +25,8 @@ export interface ProgramCall {
     readonly words: readonly string[];
   } | null;
 }
+
+export interface CreatedBranch {
+  readonly name: string;
+  readonly directory: string | null;
+}

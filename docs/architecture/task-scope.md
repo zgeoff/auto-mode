@@ -37,8 +37,9 @@ Auto-mode reads the launcher declaration from `AUTO_MODE_SCOPE_FILE`. Keep that 
 agent's control, because auto-mode accepts the launcher's declared paths and reply channels as
 authority. The classifier skips an absent declaration. If the classifier cannot read the file or the
 file does not match the versioned format, the classifier skips the entire declaration and reports
-why. Auto-mode assembles scope from files, including checkout metadata. It never runs `git` or
-queries the forge to assemble scope.
+why. Auto-mode assembles scope from files, including checkout metadata. To assemble scope, it runs
+`git` only to read the branches of a repository that uses the reftable format, and it never queries
+the forge.
 
 When assembling scope, include declared and recorded worktree paths across repositories. Include
 declared and recorded branches only when their Git metadata matches the action's shared repository.
@@ -62,10 +63,12 @@ enabled.
 For a worktree, require a recently written Git link at the root of the checkout the command claims
 to have added. Verify its branch separately. For a branch, require a creation entry in Git's branch
 log and a local branch reference. Require both timestamps to be at or after the call's start,
-allowing for clock precision. For a pull request, check that an address printed by the command
-belongs to a checkout remote and that the forge dates the pull request's creation at or after the
-call's start, allowing for clock skew. Record the head the forge reports so the claimed head cannot
-grant ownership of the pull request. Grant ownership only for resources that pass verification.
+allowing for clock precision. When the call waited for approval, count its start as no earlier than
+the longest a call can run, because another session may have made what is older. For a pull request,
+check that an address printed by the command belongs to a checkout remote and that the forge dates
+the pull request's creation at or after the call's start, allowing for clock skew. Record the head
+the forge reports so the claimed head cannot grant ownership of the pull request. Grant ownership
+only for resources that pass verification.
 
 ## Writes outside scope
 

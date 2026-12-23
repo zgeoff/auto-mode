@@ -18,6 +18,27 @@ test('it follows a cd and git -C before resolving the worktree path', () => {
 });
 
 test.each([
+  'cd /repo && git worktree add x 2>&1 | tail -3',
+  'cd /repo && git fetch 2>&1 | tail -1 && git worktree add x',
+])('it keeps the directory of a cd that is in no pipeline: %s', (command) => {
+  expect(collectScopeEvents(command, '/somewhere', '/home/dev')).toStrictEqual([
+    { kind: 'worktree', path: '/repo/x' },
+  ]);
+});
+
+test.each([
+  ['wt switch --create fix/a --base main', '/repo'],
+  ['wt switch -c fix/a', '/repo'],
+  ['wt switch --base main --create fix/a -x claude -- hello', '/repo'],
+  ['wt -C ../other switch --create fix/a', '/other'],
+  ['wt switch fix/a', '/repo'],
+])('it collects the worktree that worktrunk opens for a branch: %s', (command, directory) => {
+  expect(collectScopeEvents(command, '/repo', '/home/dev')).toStrictEqual([
+    { kind: 'branch-worktree', branch: 'fix/a', directory },
+  ]);
+});
+
+test.each([
   ['git checkout -b a', 'a'],
   ['git switch -c b', 'b'],
   ['git switch --create c', 'c'],
@@ -60,6 +81,10 @@ test.each([
   ['a worktree path held in a variable', 'git worktree add "$DIR"'],
   ['a branch name held in a variable', 'git checkout -b "$NAME"'],
   ['a worktree added after a cd inside a pipeline', 'cd x | cat; git worktree add y'],
+  ['a worktree added after a cd that ends a pipeline', 'ls | cd x; git worktree add y'],
+  ['a worktrunk listing', 'wt list'],
+  ['a worktrunk switch to a branch held in a variable', 'wt switch --create "$NAME"'],
+  ['a worktrunk switch that names no branch', 'wt switch'],
 ])('it collects nothing from %s', (_label, command) => {
   expect(collectScopeEvents(command, '/repo', '/home/dev')).toStrictEqual([]);
 });

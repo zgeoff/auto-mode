@@ -1,3 +1,4 @@
+import { collectSeparators } from './collect-separators.ts';
 import { resolveShellPath } from './resolve-shell-path.ts';
 import { splitCommandWordTokens } from './split-command-word-tokens.ts';
 import { splitShellCommand } from './split-shell-command.ts';
@@ -11,18 +12,21 @@ export interface ShellCommand {
   readonly rawWriteTargets: readonly string[];
 }
 
+// Which pipe makes the directory unknown after a `cd`: any in the command, or
+// only one in the pipeline that holds the `cd`.
+type DirectoryPipe = 'any-pipe' | 'own-pipeline';
+
 export function collectShellCommands(
   command: string,
   cwd: string | null,
   home: string,
+  directoryPipe: DirectoryPipe = 'any-pipe',
 ): ShellCommand[] {
-  const hasPipe = splitShellTokens(command).tokens.some(
-    (token) => token.kind === 'separator' && token.operator === '|',
-  );
-
+  const separators = collectSeparators(command);
+  const hasPipe = separators.some((operators) => operators.includes('|'));
   let directory: string | null = cwd;
 
-  return splitShellCommand(command).segments.map((segment) => {
+  return splitShellCommand(command).segments.map((segment, index) => {
     const tokens = splitCommandWordTokens(segment.text);
     const words = tokens.map((token) => token.value);
     const writes = collectWrites(segment.text);
@@ -37,7 +41,14 @@ export function collectShellCommands(
 
     // A `cd` inside a pipeline runs in a subshell.
     if (words[0] === 'cd') {
-      directory = hasPipe ? null : resolveShellPath(directory, words[1] ?? home, home);
+      const isPiped =
+        directoryPipe === 'any-pipe'
+          ? hasPipe
+          : [separators[index], separators[index + 1]].some(
+              (operators) => operators?.includes('|') === true,
+            );
+
+      directory = isPiped ? null : resolveShellPath(directory, words[1] ?? home, home);
     }
 
     return entry;
