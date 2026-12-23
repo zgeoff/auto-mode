@@ -464,12 +464,16 @@ async function classifyEditBypass(ctx: Readonly<StageContext>): Promise<StageDec
     return { kind: 'pass' };
   }
 
+  return buildBypassAllow(`the edit bypass: ${edit.target}`);
+}
+
+function buildBypassAllow(bypass: string): StageDecision {
   return {
     kind: 'decided',
     outcome: {
       verdict: { kind: 'allow' },
       decidingStage: 'bypass',
-      note: `allowed by the edit bypass: ${edit.target}`,
+      note: `allowed by ${bypass}`,
       status: 'allow',
     },
   };
@@ -484,15 +488,7 @@ async function classifyReplyChannel(ctx: Readonly<StageContext>): Promise<StageD
 
   const channel = reply.channel;
 
-  return {
-    kind: 'decided',
-    outcome: {
-      verdict: { kind: 'allow' },
-      decidingStage: 'bypass',
-      note: `allowed by the reply channel: ${channel.tool} to ${channel.recipient}`,
-      status: 'allow',
-    },
-  };
+  return buildBypassAllow(`the reply channel: ${channel.tool} to ${channel.recipient}`);
 }
 
 function classifyLocalOnly(ctx: Readonly<StageContext>): StageDecision {
