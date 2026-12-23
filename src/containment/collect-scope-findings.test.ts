@@ -1307,6 +1307,18 @@ test.each([
   ['git -C /other stash list -p --output=x.patch', { kind: 'path', target: '/other' }],
   ['git config --global --edit', { kind: 'credential', target: 'git config' }],
   ['git -C /other stash drop', { kind: 'path', target: '/other' }],
+  ['git -C /other stash -- list', { kind: 'path', target: '/other' }],
+  [
+    'kubectl apply --field-manager --dry-run=client -f k8s.yaml',
+    { kind: 'remote-write', target: 'kubectl write' },
+  ],
+  ['kubectl delete -n app -f --dry-run=client', { kind: 'remote-write', target: 'kubectl write' }],
+  ['bun test ./scripts/deploy-prod.ts', { kind: 'remote-write', target: 'production deploy' }],
+  ['npm --tag test run deploy:prod', { kind: 'remote-write', target: 'production deploy' }],
+  [
+    "perl -p -e 's/x/y/' -ie /other/a.ts",
+    { kind: 'path', target: '/other/a.ts', grant: { kind: 'path' } },
+  ],
   ['git -C /other stash show -p --output=x.patch', { kind: 'path', target: '/other' }],
   ['git -C /other clean -n --no-dry -fd', { kind: 'path', target: '/other' }],
   ['cd /other && gh release download v1 --output=', { kind: 'path', target: '/other' }],

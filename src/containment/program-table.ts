@@ -1,5 +1,6 @@
 import { CURL } from './curl.ts';
 import { GH } from './gh.ts';
+import { KUBECTL } from './kubectl.ts';
 import type { ScopeFinding } from './types.ts';
 
 export type OptionPattern = string | RegExp;
@@ -48,8 +49,8 @@ export interface WriteRule {
     readonly unlessWords: RegExp;
   };
 
-  // The rule leaves out a package script or a subcommand with such a name.
-  readonly readScripts?: RegExp;
+  // The rule leaves out a package script that only checks or installs.
+  readonly exceptReadScripts?: boolean;
   readonly directory?: boolean;
   readonly intoDirectory?: boolean;
   readonly options?: readonly string[];
@@ -70,6 +71,9 @@ export interface ProgramEntry {
   readonly separator?: string;
   readonly negations?: Readonly<Record<string, { readonly long: string; readonly short: string }>>;
   readonly optionsEndAtOperand?: boolean;
+
+  // Whether a `--` makes every later word an operand, even a subcommand's name.
+  readonly separatorEndsSubcommands?: boolean;
   readonly subcommands?: Readonly<Record<string, ProgramEntry>>;
   readonly otherSubcommand?: { readonly pattern?: RegExp; readonly entry: ProgramEntry };
   readonly writes?: readonly WriteRule[];
@@ -92,15 +96,16 @@ const IN_PLACE_EDIT: ProgramEntry = {
 
 // After a switch that takes a value, such as `-M`, the rest of the word is that
 // value and sets no switch.
-const PERL_SWITCHES = '^-[^MmIxFDVeE:.-]*';
+const PERL_IN_PLACE = /^-[^MmIxFDVeE:.-]*i/u;
 
-const PERL_SCRIPT = new RegExp(`${PERL_SWITCHES}[eE]$`, 'u');
+// In `-ie`, the `e` is the suffix of the backup.
+const PERL_SCRIPT = /^-[^MmIxFDVeE:.i-]*[eE]$/u;
 
 const PERL_EDIT: ProgramEntry = {
   valueOptions: [PERL_SCRIPT],
   writes: [
     {
-      flags: [new RegExp(`${PERL_SWITCHES}i`, 'u')],
+      flags: [PERL_IN_PLACE],
       operands: ['after-script'],
       scriptOptions: [PERL_SCRIPT],
     },
@@ -171,28 +176,15 @@ const DOCKER_PRUNE: ProgramEntry = { writes: [{ finding: { kind: 'prune', quote:
 const IAM_WRITE =
   /^(?:add|attach|change|create|deactivate|delete|detach|enable|put|remove|reset|set|tag|untag|update|upload)-/u;
 
-const KUBECTL_WRITE: ProgramEntry = {
-  writes: [
-    {
-      readFlags: [/^--dry-run(?:=(?:client|server))?$/u],
-      unlessFlags: [/^--dry-run=(?!(?:client|server)$)/u, /^--raw/u],
-      finding: { kind: 'remote-write', target: 'kubectl write' },
-    },
-  ],
-};
-
 const TERRAFORM_WRITE: ProgramEntry = {
   writes: [{ finding: { kind: 'remote-write', target: 'terraform write' } }],
 };
 
-// A path can hold both words, as in `bun test src/deploy/product.test.ts`, so a
-// script that only checks or installs is left out, unless its name says deploy.
 const PACKAGE_RUNNER: ProgramEntry = {
-  valueOptions: ['--prefix', '--cwd', '--dir', '-C', '--filter', '-F', '--workspace'],
   writes: [
     {
       words: [/\bdeploy\b/u, /prod/u],
-      readScripts: /^(?!.*deploy)(?:add|check|format|i|install|lint|remove|test|typecheck)(?::|$)/u,
+      exceptReadScripts: true,
       finding: { kind: 'remote-write', target: 'production deploy' },
     },
   ],
@@ -229,7 +221,11 @@ const GIT: ProgramEntry = {
     merge: CHECKOUT_WRITE,
     commit: CHECKOUT_WRITE,
     rm: CHECKOUT_WRITE,
-    stash: { ...CHECKOUT_WRITE, subcommands: { list: STASH_READ, show: STASH_READ } },
+    stash: {
+      ...CHECKOUT_WRITE,
+      separatorEndsSubcommands: true,
+      subcommands: { list: STASH_READ, show: STASH_READ },
+    },
     reset: {
       writes: [
         { directory: true },
@@ -394,34 +390,7 @@ export const PROGRAM_TABLE: Readonly<Record<string, ProgramEntry>> = {
       },
     },
   },
-  kubectl: {
-    valueOptions: [
-      '--as',
-      '--as-group',
-      '--cache-dir',
-      '--certificate-authority',
-      '--client-certificate',
-      '--client-key',
-      '--cluster',
-      '--context',
-      '--kubeconfig',
-      '-n',
-      '--namespace',
-      '--request-timeout',
-      '-s',
-      '--server',
-      '--tls-server-name',
-      '--token',
-      '--user',
-    ],
-    subcommands: {
-      apply: KUBECTL_WRITE,
-      delete: KUBECTL_WRITE,
-      replace: KUBECTL_WRITE,
-      patch: KUBECTL_WRITE,
-      scale: KUBECTL_WRITE,
-    },
-  },
+  kubectl: KUBECTL,
   terraform: {
     subcommands: { apply: TERRAFORM_WRITE, destroy: TERRAFORM_WRITE, import: TERRAFORM_WRITE },
   },

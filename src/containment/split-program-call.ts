@@ -19,7 +19,10 @@ export function splitProgramCall(
     const word = words[index] ?? '';
 
     if (isOptionsEnd || !word.startsWith('-') || word === '-') {
-      const subcommand = operands.length === 0 ? findSubcommand(entry, word) : undefined;
+      const canBeSubcommand =
+        operands.length === 0 && !(isOptionsEnd && entry.separatorEndsSubcommands === true);
+
+      const subcommand = canBeSubcommand ? findSubcommand(entry, word) : undefined;
 
       if (subcommand !== undefined) {
         return {
