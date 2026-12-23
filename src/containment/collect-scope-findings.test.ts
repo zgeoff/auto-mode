@@ -1545,6 +1545,7 @@ test.each([
   ['a pull request picked in another folder', 'cd sub && gh pr close', 'gh pr close'],
   ['a branch looked up in another folder', 'cd /other && gh pr ready feat', 'gh pr ready'],
   ['a repository set in the environment', 'GH_REPO=team/lib gh pr ready feat', 'gh pr ready'],
+  ['a host set beside --repo', 'GH_HOST=git.example gh pr ready feat -R dev/app', 'gh pr ready'],
 ])('it finds %s without a number: %s', (_label, command, target) => {
   const findings = collectScopeFindings(
     { tool: 'Bash', cwd: '/repo', input: { command } },
@@ -1572,4 +1573,26 @@ test('it finds a push of every branch written as --branches', () => {
   );
 
   expect(findings).toStrictEqual([{ kind: 'branch', target: '--all' }]);
+});
+
+test.each([
+  'git switch -c feat/b && git push origin --delete feat/b',
+  'git switch -c feat/b && git push -f origin feat/b',
+  'git switch -c feat/b && git push --force-with-lease origin feat/b',
+  'git switch -c feat/b && git push origin +feat/b',
+  'git switch -c feat/b && git push origin :feat/b',
+  'git -C "$ONE" switch -c feat/b && git -C "$TWO" push origin feat/b',
+  'cd "$ONE" && git switch -c feat/b && cd "$TWO" && git push origin feat/b',
+  'git switch -c feat/b && git --git-dir=/other/.git push origin feat/b',
+])('it finds a push that a branch the command made does not cover: %s', (command) => {
+  const findings = collectScopeFindings(
+    { tool: 'Bash', cwd: '/repo', input: { command } },
+    buildMockOwnedScope({
+      worktrees: ['/repo'],
+      currentBranch: 'main',
+      remotes: [{ name: 'origin', url: 'git@github.com:dev/app.git' }],
+    }),
+  );
+
+  expect(findings).toStrictEqual([{ kind: 'branch', target: 'feat/b', grant: { kind: 'branch' } }]);
 });

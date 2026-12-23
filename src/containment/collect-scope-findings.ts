@@ -114,7 +114,7 @@ function collectCommandFindings(command: string, outer: Readonly<CommandContext>
   const entries = collectShellCommands(command, outer.directory, outer.scope.home);
   const separators = collectSeparators(command);
   const piped = separators.map((operators) => operators.at(-1) === '|');
-  const branchStates = collectBranchStates(entries, separators, outer.cwd);
+  const branchStates = collectBranchStates(command, entries, separators, outer.cwd);
   const segments = splitShellCommand(command).segments;
   const scripts = collectShellScripts(command);
 

@@ -16,12 +16,19 @@ export interface BranchState {
 }
 
 export function collectBranchStates(
+  command: string,
   entries: readonly ShellCommand[],
   separators: readonly (readonly string[])[],
   cwd: string,
 ): BranchState[] {
   let state: BranchState = { created: [], current: null, isSwitched: false };
   let isSkippable = false;
+
+  // Either can move a command to another repository without changing directory.
+  const isRedirected = /\bGIT_DIR=|--git-dir\b/u.test(command);
+
+  // Two moves to folders that the text doesn't settle can end in different ones.
+  const moves = command.match(/(?<![\w-])(?:cd|pushd|popd|-C)(?=\s)/gu) ?? [];
 
   return entries.map((entry, index) => {
     const before = separators[index] ?? [];
@@ -41,7 +48,8 @@ export function collectBranchStates(
     }
 
     const found = state;
-    const branch = isPiped || isSkippable ? null : findCreatedBranch(entry);
+    const made = isPiped || isSkippable || isRedirected ? null : findCreatedBranch(entry);
+    const branch = made?.directory === null && moves.length > 1 ? null : made;
 
     state = {
       ...state,

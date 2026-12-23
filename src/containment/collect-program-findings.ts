@@ -29,7 +29,6 @@ export interface ProgramContext {
   // Whether an earlier part of the command may have checked out another branch.
   readonly isBranchSwitched?: boolean;
 
-  // Whether the command points gh at a repository of its own choice.
   readonly isForgeRedirected?: boolean;
 }
 
@@ -116,6 +115,11 @@ interface RoleFindingOptions {
   readonly context: Readonly<EntryContext>;
 }
 
+// A new local name can still be another person's branch on the remote, so a push
+// that deletes or overwrites it there needs a branch the task owned before. Git
+// takes a long option by any prefix that is not ambiguous.
+const OVERWRITE_OPTIONS = [/^-[a-zA-Z]*[df]/u, /^--(?:de|fo(?!l))/u];
+
 function collectRoleFindings(
   rule: Readonly<WriteRule>,
   targets: readonly string[],
@@ -148,14 +152,18 @@ function collectRoleFindings(
   if (role === 'refspec') {
     const isHere = context.directory === context.cwd;
     const current = isHere ? (context.newBranch ?? scope.currentBranch) : null;
+    const canUseCreated = !hasOption(options.call, OVERWRITE_OPTIONS);
 
     const created = (context.createdBranches ?? [])
-      .filter((branch) => branch.directory === context.directory)
+      .filter((branch) => canUseCreated && branch.directory === context.directory)
       .map((branch) => branch.name);
 
-    const owned = [...scope.branches, ...created];
+    return targets.flatMap((refspec) => {
+      const isOverwrite = /^[+:]/u.test(refspec);
+      const owned = isOverwrite ? scope.branches : [...scope.branches, ...created];
 
-    return targets.flatMap((refspec) => collectRefspecFindings(refspec, current, owned));
+      return collectRefspecFindings(refspec, current, owned);
+    });
   }
 
   return options.finding === null
@@ -318,7 +326,8 @@ function collectPullRequestFindings(
   const checkedOut = context.isBranchSwitched === true ? null : context.scope.currentBranch;
   const branch = isHere ? (selector ?? checkedOut) : null;
   const wanted = Number.isNaN(number) ? branch : number;
-  const isRedirected = context.isForgeRedirected === true && repo === undefined;
+  const hasHost = repo !== undefined && repo.split('/').length === 3;
+  const isRedirected = context.isForgeRedirected === true && !hasHost;
 
   if (
     rule.role === 'pull-request' &&

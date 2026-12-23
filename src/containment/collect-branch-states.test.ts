@@ -91,6 +91,7 @@ test.each([
   ['git switch a && git push', { created: [], current: null, isSwitched: true }],
 ])('it knows the branches when the push in %j runs', (command, expected) => {
   const states = collectBranchStates(
+    command,
     collectShellCommands(command, '/repo', '/home/dev'),
     collectSeparators(command),
     '/repo',

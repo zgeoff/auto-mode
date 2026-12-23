@@ -22,6 +22,7 @@ import type {
   OutputStream,
   TextFileReader,
 } from './config/types.ts';
+import { buildSharedBranchFacts } from './containment/build-shared-branch-facts.ts';
 import { checkContainment } from './containment/check-containment.ts';
 import type { ContainmentDeny } from './containment/check-containment.ts';
 import { findUserNamedGrant } from './containment/find-user-named-grant.ts';
@@ -46,7 +47,6 @@ import { tryReadDenialGuidance } from './policy/try-read-denial-guidance.ts';
 import type { ActionRequest, DecisionContext, Verdict } from './request/types.ts';
 import { classifyLocally } from './rules/classify-locally.ts';
 import type { LocalVerdict } from './rules/classify-locally.ts';
-import { buildSharedBranchFacts } from './scope/build-shared-branch-facts.ts';
 import { loadTaskScope } from './scope/load-task-scope.ts';
 import { resolveOpeningPrompt } from './scope/resolve-opening-prompt.ts';
 import type { OwnedScope } from './scope/types.ts';

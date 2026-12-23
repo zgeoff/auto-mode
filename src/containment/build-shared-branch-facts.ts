@@ -1,5 +1,5 @@
 import type { CheckoutFacts } from '../git/types.ts';
-import type { SharedBranchFacts } from './types.ts';
+import type { SharedBranchFacts } from '../scope/types.ts';
 
 export function buildSharedBranchFacts(
   checkout: Readonly<CheckoutFacts> | null,
