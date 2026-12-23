@@ -2,7 +2,6 @@ import { expect, test } from 'claude-code/testing';
 import { buildStubProcessRun } from './test-utils/build-stub-process-run.ts';
 import { buildMockPermissionDecision } from './test-utils/factories/build-mock-permission-decision.ts';
 import { buildMockProcessResult } from './test-utils/factories/build-mock-process-result.ts';
-import { buildMockSessionContext } from './test-utils/factories/build-mock-session-context.ts';
 
 test('it logs the invocation and the fallback without copying child output', async ($, on) => {
   const decided = buildMockPermissionDecision({ decision: 'ask' });
@@ -14,7 +13,7 @@ test('it logs the invocation and the fallback without copying child output', asy
     return { value: undefined };
   });
 
-  on('classic.SessionStart', () => ({}));
+  on('session.id', () => ({ value: 'session-1' }));
   on('session.cwd', () => ({ value: '/repo' }));
   on('tool.check', () => decided);
 
@@ -27,9 +26,6 @@ test('it logs the invocation and the fallback without copying child output', asy
       }),
     }).hook,
   );
-
-  // oxlint-disable-next-line new-cap -- The host event API retains its event spelling.
-  await $.classic.SessionStart({ ...buildMockSessionContext(), source: 'startup' });
 
   const result = await $.tool.check({ tool: 'Bash', input: { command: 'private-action-canary' } });
 
@@ -54,13 +50,10 @@ test('it logs a subprocess failure when the child run fails', async ($, on) => {
     return { value: undefined };
   });
 
-  on('classic.SessionStart', () => ({}));
+  on('session.id', () => ({ value: 'session-1' }));
   on('session.cwd', () => ({ value: '/repo' }));
   on('tool.check', () => decided);
   on('process.run', buildStubProcessRun({ failure: 'synthetic child failure' }).hook);
-
-  // oxlint-disable-next-line new-cap -- The host event API retains its event spelling.
-  await $.classic.SessionStart({ ...buildMockSessionContext(), source: 'startup' });
 
   const result = await $.tool.check({ tool: 'Bash', input: {} });
 
@@ -84,13 +77,10 @@ test('it names a call_ action ID in its log lines', async ($, on) => {
     return { value: undefined };
   });
 
-  on('classic.SessionStart', () => ({}));
+  on('session.id', () => ({ value: 'session-1' }));
   on('session.cwd', () => ({ value: '/repo' }));
   on('tool.check', () => buildMockPermissionDecision({ decision: 'ask' }));
   on('process.run', buildStubProcessRun({ result: buildMockProcessResult() }).hook);
-
-  // oxlint-disable-next-line new-cap -- The host event API retains its event spelling.
-  await $.classic.SessionStart({ ...buildMockSessionContext(), source: 'startup' });
 
   await $.tool.check({
     tool: 'Bash',

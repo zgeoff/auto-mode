@@ -5,14 +5,10 @@ import type { PromptContext } from './types.ts';
 export function buildPromptContext(
   previous: PromptContext | null,
   input:
-    | { readonly source: string }
+    | { readonly source: 'startup' | 'clear' | 'resume' | 'reload' }
     | { readonly text: string; readonly origin: { readonly kind: string } },
 ): PromptContext {
   if ('source' in input) {
-    if (input.source === 'compact' && previous !== null) {
-      return previous;
-    }
-
     return {
       originalUserTask: null,
       lastDirectUserMessage: null,

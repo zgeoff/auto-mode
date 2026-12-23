@@ -68,6 +68,9 @@ export interface UnsafeOptions {
 
   readonly operands?: number;
 
+  // The start of every operand that only reads, such as the `+` of a date format.
+  readonly operandPrefix?: string;
+
   // A short option that takes a value takes the rest of its cluster, so `sort -to`
   // sets the separator to `o`, or else the next word, as does a long one written
   // without `=`.
@@ -86,6 +89,9 @@ export const UNSAFE_OPTIONS: ReadonlyMap<string, UnsafeOptions> = new Map([
     {
       short: ['s'],
       long: ['set'],
+
+      // date reads any other operand as a time and sets the clock to it.
+      operandPrefix: '+',
       valued: {
         short: ['d', 'f', 'r'],
         attached: ['I'],

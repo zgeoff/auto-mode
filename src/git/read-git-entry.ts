@@ -1,5 +1,5 @@
-import { lstat } from 'node:fs/promises';
 import { dirname, join, parse } from 'node:path';
+import { probeEntry } from './probe-entry.ts';
 
 export async function readGitEntry(
   start: string,
@@ -17,17 +17,5 @@ export async function readGitEntry(
     if (dirname(directory) === directory || directory === stopDir) {
       return null;
     }
-  }
-}
-
-const ABSENT_CODES = new Set(['ENOENT', 'ENOTDIR']);
-
-async function probeEntry(path: string): Promise<boolean> {
-  try {
-    await lstat(path);
-
-    return true;
-  } catch (error) {
-    return !(error instanceof Error && 'code' in error && ABSENT_CODES.has(String(error.code)));
   }
 }

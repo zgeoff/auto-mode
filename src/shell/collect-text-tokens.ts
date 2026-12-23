@@ -66,7 +66,7 @@ export function collectTextTokens(text: string, literalOffsets: readonly number[
         continue;
       }
 
-      if (/\s/u.test(ch) && ch !== '\n') {
+      if (ch === ' ' || ch === '\t') {
         index += 1;
         continue;
       }
@@ -218,7 +218,9 @@ export function collectTextTokens(text: string, literalOffsets: readonly number[
         continue;
       }
 
-      if (/\s/u.test(ch) || /[;&|<>]/u.test(ch) || (ch === '#' && index === parenEnd)) {
+      // The shell splits words at these blanks alone. A no-break space or a
+      // carriage return is part of the word, so a `#` after one opens no comment.
+      if (/[ \t\n;&|<>]/u.test(ch) || (ch === '#' && index === parenEnd)) {
         break;
       }
 
@@ -477,7 +479,7 @@ export function collectTextTokens(text: string, literalOffsets: readonly number[
     while (index < level.limit) {
       if (text.startsWith('\\\n', index)) {
         index += 2;
-      } else if (/\s/u.test(text.charAt(index)) && text.charAt(index) !== '\n') {
+      } else if (text.charAt(index) === ' ' || text.charAt(index) === '\t') {
         index += 1;
       } else {
         break;

@@ -7,13 +7,6 @@ export interface PermissionDecision {
   readonly hook?: string;
 }
 
-export interface SessionContext {
-  readonly cwd: string;
-  readonly session_id: string;
-  readonly transcript_path: string;
-  readonly agent_id?: string;
-}
-
 export interface ProcessInput {
   readonly argv: readonly string[];
   readonly init?: { readonly stdin?: string; readonly timeoutMs?: number };
@@ -65,12 +58,27 @@ interface SpawnInput {
   readonly parentAgentId?: string;
 }
 
+interface SessionStartInput {
+  readonly cwd: string;
+  readonly surface: string | null;
+  readonly isInteractive: boolean;
+}
+
+interface SessionEndInput {
+  readonly reason: string;
+  readonly sessionId: string;
+  readonly resume: { readonly id: string };
+}
+
 interface ModEvents {
-  readonly 'classic.SessionStart': {
-    readonly input: SessionContext & { readonly source?: string };
-    readonly result: object;
+  readonly 'session.start': {
+    readonly input: SessionStartInput;
+    readonly result: { readonly cwd: string };
   };
-  readonly 'classic.UserPromptSubmit': { readonly input: SessionContext; readonly result: object };
+  readonly 'session.end': {
+    readonly input: SessionEndInput;
+    readonly result: { readonly sessionId: string };
+  };
   readonly 'prompt.submit': { readonly input: PromptInput; readonly result: object };
   readonly 'agent.spawn': {
     readonly input: SpawnInput;
@@ -83,6 +91,8 @@ interface ModEvents {
     readonly result: { readonly value: ProcessResult };
   };
   readonly 'session.cwd': { readonly input: object; readonly result: { readonly value: string } };
+  readonly 'session.id': { readonly input: object; readonly result: { readonly value: string } };
+  readonly 'session.turns': { readonly input: object; readonly result: { readonly value: number } };
   readonly 'ui.log': {
     readonly input: { readonly text: string; readonly to?: 'debug' | 'transcript' };
     readonly result: object;
@@ -112,7 +122,13 @@ interface AgentSpawnArgs {
 
 export interface ModAPI {
   readonly ui: { readonly log: (text: string, options?: LogOptions) => void };
-  readonly session: { readonly cwd: () => Promise<string> };
+  readonly session: {
+    readonly cwd: () => Promise<string>;
+    readonly id: () => Promise<string>;
+    readonly turns: () => Promise<number>;
+    readonly start: (input: SessionStartInput) => Promise<object>;
+    readonly end: (input: SessionEndInput) => Promise<object>;
+  };
   readonly process: {
     readonly run: (argv: readonly string[], init?: ProcessInput['init']) => Promise<ProcessResult>;
   };
@@ -123,14 +139,6 @@ export interface ModAPI {
   readonly tool: {
     readonly check: (input: CheckInput) => Promise<PermissionDecision>;
     readonly call: (input: CallInput) => Promise<CallResult>;
-  };
-  readonly classic: {
-    readonly SessionStart: (
-      input: Partial<SessionContext> & { readonly source: string },
-    ) => Promise<object>;
-    readonly UserPromptSubmit: (
-      input: Partial<SessionContext> & { readonly prompt: string },
-    ) => Promise<object>;
   };
 }
 

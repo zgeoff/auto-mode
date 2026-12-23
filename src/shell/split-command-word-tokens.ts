@@ -15,7 +15,7 @@ export function splitCommandWordTokens(text: string): readonly CommandWord[] {
   while (index < words.length) {
     const word = words[index]?.value ?? '';
 
-    if (/^\w+=/u.test(word) || word === 'sudo' || word === 'command') {
+    if (/^\w+\+?=/u.test(word) || word === 'sudo' || word === 'command') {
       index += 1;
     } else if (word === 'env') {
       index += 1;

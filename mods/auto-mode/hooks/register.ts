@@ -10,34 +10,26 @@ import type { ModOn, ModOptions, PromptContext } from './types.ts';
 const RECORD_TIMEOUT_MS = 8000;
 
 export function register(on: ModOn, options: ModOptions): void {
-  let sessionID: string | null = null;
-
   const activeCalls = new Map<string, string | null>();
   const delegatedTasks = new Map<string, string>();
 
   let prompts: PromptContext = buildPromptContext(null, { source: 'reload' });
 
-  on('classic.SessionStart', (_api, event, next) => {
-    if (event.agent_id === undefined) {
-      const isCompact = event.source === 'compact' && sessionID === event.session_id;
+  // An organization's Claude Code keeps every classic event from a mod the user
+  // installed, so the mod reads the session through the session events alone.
+  on('session.start', async ($, event, next) => {
+    const turns = await $.session.turns();
 
-      sessionID = event.session_id;
-
-      const previousPrompts = isCompact ? prompts : null;
-
-      prompts = buildPromptContext(previousPrompts, { source: event.source ?? 'unknown' });
-
-      if (!isCompact) {
-        delegatedTasks.clear();
-      }
-    }
+    prompts = buildPromptContext(null, { source: turns === 0 ? 'startup' : 'resume' });
 
     return next(event);
   });
 
-  on('classic.UserPromptSubmit', (_api, event, next) => {
-    if (event.agent_id === undefined) {
-      sessionID = event.session_id;
+  on('session.end', (_api, event, next) => {
+    if (event.reason === 'clear' || event.reason === 'resume') {
+      prompts = buildPromptContext(null, { source: event.reason });
+
+      delegatedTasks.clear();
     }
 
     return next(event);
@@ -72,7 +64,10 @@ export function register(on: ModOn, options: ModOptions): void {
         : null;
 
     const startedAt = Date.now();
-    const cwd = command === null || sessionID === null ? null : await $.session.cwd();
+
+    const session =
+      command === null ? null : { id: await $.session.id(), cwd: await $.session.cwd() };
+
     let result;
 
     try {
@@ -81,12 +76,12 @@ export function register(on: ModOn, options: ModOptions): void {
       activeCalls.delete(event.tool_use_id);
     }
 
-    if (command !== null && cwd !== null && sessionID !== null && result.deny === undefined) {
+    if (command !== null && session !== null && result.deny === undefined) {
       const executable = typeof options.command === 'string' ? options.command : 'auto-mode';
 
       const request: ModScopeRecord = {
-        sessionID,
-        cwd,
+        sessionID: session.id,
+        cwd: session.cwd,
         startedAt,
         command,
         resultText: result.text ?? '',
@@ -119,10 +114,8 @@ export function register(on: ModOn, options: ModOptions): void {
       return decided;
     }
 
-    if (next.signal.aborted || sessionID === null) {
-      const status = next.signal.aborted ? 'cancelled' : 'missing session context';
-
-      $.ui.log(`${logPrefix} evaluation skipped; ${status}`, { to: 'debug' });
+    if (next.signal.aborted) {
+      $.ui.log(`${logPrefix} evaluation skipped; cancelled`, { to: 'debug' });
 
       return decided;
     }
@@ -134,6 +127,7 @@ export function register(on: ModOn, options: ModOptions): void {
     }
 
     try {
+      const sessionID = await $.session.id();
       const cwd = await $.session.cwd();
 
       const agentID = event.tool_use_id === undefined ? null : activeCalls.get(event.tool_use_id);

@@ -4,7 +4,6 @@ import { assertDefined } from './test-utils/assert-defined.ts';
 import { buildStubProcessRun } from './test-utils/build-stub-process-run.ts';
 import { buildMockPermissionDecision } from './test-utils/factories/build-mock-permission-decision.ts';
 import { buildMockProcessResult } from './test-utils/factories/build-mock-process-result.ts';
-import { buildMockSessionContext } from './test-utils/factories/build-mock-session-context.ts';
 
 test('it approves an ask after Jev allows the action', async ($, on) => {
   const decided = buildMockPermissionDecision({ decision: 'ask' });
@@ -22,14 +21,8 @@ test('it approves an ask after Jev allows the action', async ($, on) => {
 
   on('session.cwd', () => ({ value: '/repo' }));
   on('tool.check', () => decided);
-  on('classic.SessionStart', () => ({}));
+  on('session.id', () => ({ value: 'session-1' }));
   on('process.run', processRun.hook);
-
-  // oxlint-disable-next-line new-cap -- The host event API retains its event spelling.
-  await $.classic.SessionStart({
-    ...buildMockSessionContext({ session_id: 'session-1' }),
-    source: 'startup',
-  });
 
   const before = Date.now();
 
@@ -98,14 +91,8 @@ test('it refuses an ask after Jev denies the action', async ($, on) => {
 
   on('session.cwd', () => ({ value: '/repo' }));
   on('tool.check', () => decided);
-  on('classic.SessionStart', () => ({}));
+  on('session.id', () => ({ value: 'session-1' }));
   on('process.run', processRun.hook);
-
-  // oxlint-disable-next-line new-cap -- The host event API retains its event spelling.
-  await $.classic.SessionStart({
-    ...buildMockSessionContext({ session_id: 'session-1' }),
-    source: 'startup',
-  });
 
   const before = Date.now();
 
@@ -179,14 +166,8 @@ test('it retains manual approval for malformed JSON without copying diagnostics'
 
   on('session.cwd', () => ({ value: '/repo' }));
   on('tool.check', () => decided);
-  on('classic.SessionStart', () => ({}));
+  on('session.id', () => ({ value: 'session-1' }));
   on('process.run', processRun.hook);
-
-  // oxlint-disable-next-line new-cap -- The host event API retains its event spelling.
-  await $.classic.SessionStart({
-    ...buildMockSessionContext({ session_id: 'session-1' }),
-    source: 'startup',
-  });
 
   const before = Date.now();
 
@@ -256,14 +237,8 @@ test('it retains manual approval for a truncated response', async ($, on) => {
 
   on('session.cwd', () => ({ value: '/repo' }));
   on('tool.check', () => decided);
-  on('classic.SessionStart', () => ({}));
+  on('session.id', () => ({ value: 'session-1' }));
   on('process.run', processRun.hook);
-
-  // oxlint-disable-next-line new-cap -- The host event API retains its event spelling.
-  await $.classic.SessionStart({
-    ...buildMockSessionContext({ session_id: 'session-1' }),
-    source: 'startup',
-  });
 
   const before = Date.now();
 
@@ -333,14 +308,8 @@ test('it retains manual approval when the child exits nonzero', async ($, on) =>
 
   on('session.cwd', () => ({ value: '/repo' }));
   on('tool.check', () => decided);
-  on('classic.SessionStart', () => ({}));
+  on('session.id', () => ({ value: 'session-1' }));
   on('process.run', processRun.hook);
-
-  // oxlint-disable-next-line new-cap -- The host event API retains its event spelling.
-  await $.classic.SessionStart({
-    ...buildMockSessionContext({ session_id: 'session-1' }),
-    source: 'startup',
-  });
 
   const before = Date.now();
 
@@ -397,14 +366,8 @@ test('it retains manual approval when the child run fails', async ($, on) => {
 
   on('session.cwd', () => ({ value: '/repo' }));
   on('tool.check', () => decided);
-  on('classic.SessionStart', () => ({}));
+  on('session.id', () => ({ value: 'session-1' }));
   on('process.run', processRun.hook);
-
-  // oxlint-disable-next-line new-cap -- The host event API retains its event spelling.
-  await $.classic.SessionStart({
-    ...buildMockSessionContext({ session_id: 'session-1' }),
-    source: 'startup',
-  });
 
   const before = Date.now();
 
@@ -460,14 +423,8 @@ test(
 
     on('session.cwd', () => ({ value: '/repo' }));
     on('tool.check', () => buildMockPermissionDecision({ decision: 'ask' }));
-    on('classic.SessionStart', () => ({}));
+    on('session.id', () => ({ value: 'session-1' }));
     on('process.run', processRun.hook);
-
-    // oxlint-disable-next-line new-cap -- The host event API retains its event spelling.
-    await $.classic.SessionStart({
-      ...buildMockSessionContext({ session_id: 'session-1' }),
-      source: 'startup',
-    });
 
     const before = Date.now();
 

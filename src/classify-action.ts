@@ -44,8 +44,8 @@ import { buildUnavailableVerdict } from './policy/build-unavailable-verdict.ts';
 import { readContainmentRule } from './policy/read-containment-rule.ts';
 import { tryReadDenialGuidance } from './policy/try-read-denial-guidance.ts';
 import type { ActionRequest, DecisionContext, Verdict } from './request/types.ts';
-import { classifyLocally } from './rules/classify-locally.ts';
 import type { LocalVerdict } from './rules/classify-locally.ts';
+import { tryClassifyLocally } from './rules/try-classify-locally.ts';
 import { loadTaskScope } from './scope/load-task-scope.ts';
 import { resolveOpeningPrompt } from './scope/resolve-opening-prompt.ts';
 import type { OwnedScope } from './scope/types.ts';
@@ -298,10 +298,10 @@ async function classifyClaudeSettings(ctx: Readonly<StageContext>): Promise<Stag
 
 const READ_ONLY_EXCEPTION = 'Read-only actions';
 
-function classifyReadOnly(ctx: Readonly<StageContext>): StageDecision {
+async function classifyReadOnly(ctx: Readonly<StageContext>): Promise<StageDecision> {
   const local: LocalVerdict = ctx.hasConfiguredDenies
     ? { kind: 'escalate' }
-    : classifyLocally(ctx.request);
+    : await tryClassifyLocally(ctx.request, ctx.options);
 
   if (local.kind === 'allow' && local.exception === READ_ONLY_EXCEPTION) {
     return { kind: 'decided', outcome: buildLocalAllow(local.exception) };
