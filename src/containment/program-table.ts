@@ -1,4 +1,5 @@
 import { CURL } from './curl.ts';
+import { GH } from './gh.ts';
 import type { ScopeFinding } from './types.ts';
 
 export type OptionPattern = string | RegExp;
@@ -35,6 +36,16 @@ export interface WriteRule {
   readonly readFlags?: readonly OptionPattern[];
   readonly words?: readonly RegExp[];
   readonly optionValue?: { readonly options: readonly string[]; readonly value: RegExp };
+  readonly minOperands?: number;
+
+  // The rule leaves out a call whose options run only these programs.
+  readonly readRuns?: {
+    readonly options: readonly string[];
+    readonly programs: ReadonlySet<string>;
+  };
+
+  // The rule leaves out a package script or a subcommand with such a name.
+  readonly readScripts?: RegExp;
   readonly directory?: boolean;
   readonly intoDirectory?: boolean;
   readonly options?: readonly string[];
@@ -74,6 +85,42 @@ const IN_PLACE_EDIT: ProgramEntry = {
   valueOptions: [IN_PLACE_SCRIPT],
   writes: [{ flags: [/^-\w*i/u], operands: ['after-script'], scriptOptions: [IN_PLACE_SCRIPT] }],
 };
+
+// The perl switches that take no value. After any other, such as `-M`, the rest
+// of the word is its value.
+const PERL_SWITCHES = String.raw`^-[acflnpstuvwSTUWX\d]*`;
+
+const PERL_SCRIPT = new RegExp(`${PERL_SWITCHES}[eE]$`, 'u');
+
+const PERL_EDIT: ProgramEntry = {
+  valueOptions: [PERL_SCRIPT],
+  writes: [
+    {
+      flags: [new RegExp(`${PERL_SWITCHES}i`, 'u')],
+      operands: ['after-script'],
+      scriptOptions: [PERL_SCRIPT],
+    },
+  ],
+};
+
+const FIND_RUN_OPTIONS = ['-exec', '-execdir', '-ok', '-okdir'];
+
+const FIND_READERS: ReadonlySet<string> = new Set([
+  'basename',
+  'cat',
+  'dirname',
+  'egrep',
+  'fgrep',
+  'file',
+  'grep',
+  'head',
+  'ls',
+  'md5sum',
+  'sha256sum',
+  'stat',
+  'tail',
+  'wc',
+]);
 
 const SSH_VALUE_OPTIONS = [
   '-b',
@@ -122,32 +169,55 @@ const IAM_WRITE =
   /^(?:add|attach|change|create|deactivate|delete|detach|enable|put|remove|reset|set|tag|untag|update|upload)-/u;
 
 const KUBECTL_WRITE: ProgramEntry = {
-  writes: [{ finding: { kind: 'remote-write', target: 'kubectl write' } }],
+  writes: [
+    {
+      readFlags: [/^--dry-run(?:=(?:client|server))?$/u],
+      finding: { kind: 'remote-write', target: 'kubectl write' },
+    },
+  ],
 };
 
 const TERRAFORM_WRITE: ProgramEntry = {
   writes: [{ finding: { kind: 'remote-write', target: 'terraform write' } }],
 };
 
-const PRODUCTION_DEPLOY: WriteRule = {
-  words: [/\bdeploy\b/u, /prod/u],
-  finding: { kind: 'remote-write', target: 'production deploy' },
-};
+const DEPLOY_FINDING: RuleFinding = { kind: 'remote-write', target: 'production deploy' };
+
+// A path can hold both words, as in `bun test src/deploy/product.test.ts`, so
+// one counts only when the call may run it.
+const PRODUCTION_DEPLOYS: readonly WriteRule[] = [
+  { words: [/^[^/]*\bdeploy\b[^/]*$/u, /prod/u], finding: DEPLOY_FINDING },
+  {
+    words: [/\bdeploy\b/u, /prod/u],
+    readScripts: /^(?:add|check|format|i|install|lint|remove|test|typecheck)(?::|$)/u,
+    finding: DEPLOY_FINDING,
+  },
+];
 
 const CHECKOUT_WRITE: ProgramEntry = { writes: [{ directory: true }] };
+const GLOBAL_CONFIG_FINDING: RuleFinding = { kind: 'credential', quote: 'operand' };
+
+const GLOBAL_CONFIG_WRITE: ProgramEntry = {
+  writes: [{ flags: ['--global'], finding: GLOBAL_CONFIG_FINDING }],
+};
+
 const REFSPEC_WRITE: WriteRule = { operands: ['after-first'], role: 'refspec' };
 
 const GIT: ProgramEntry = {
   directoryOptions: ['-C'],
   valueOptions: ['-c'],
   subcommands: {
-    clean: CHECKOUT_WRITE,
+    clean: {
+      valueOptions: ['-e', '--exclude'],
+      negations: { '--no-dry-run': { long: '--dry-run', short: 'n' } },
+      writes: [{ directory: true, readFlags: [/^-[a-zA-Z]*n/u, '--dry-run'] }],
+    },
     checkout: CHECKOUT_WRITE,
     switch: CHECKOUT_WRITE,
     merge: CHECKOUT_WRITE,
     commit: CHECKOUT_WRITE,
     rm: CHECKOUT_WRITE,
-    stash: CHECKOUT_WRITE,
+    stash: { ...CHECKOUT_WRITE, subcommands: { list: {}, show: {} } },
     reset: {
       writes: [
         { directory: true },
@@ -171,176 +241,32 @@ const GIT: ProgramEntry = {
     worktree: { subcommands: { remove: { writes: [{ operands: ['first'] }] } } },
     branch: { writes: [{ flags: ['-d', '-D', '--delete'], operands: ['all'], role: 'branch' }] },
     config: {
+      // Git reads every word after the key as its value.
+      optionsEndAtOperand: true,
+      subcommands: {
+        get: {},
+        list: {},
+        edit: GLOBAL_CONFIG_WRITE,
+        'remove-section': GLOBAL_CONFIG_WRITE,
+        'rename-section': GLOBAL_CONFIG_WRITE,
+        set: GLOBAL_CONFIG_WRITE,
+        unset: GLOBAL_CONFIG_WRITE,
+      },
       writes: [
         {
           flags: ['--global'],
           readFlags: ['--get', '--get-all', '--get-regexp', '--list', '-l'],
-          finding: { kind: 'credential', quote: 'operand' },
+          minOperands: 2,
+          finding: GLOBAL_CONFIG_FINDING,
         },
-      ],
-    },
-  },
-};
-
-const GH_REPO_OPTIONS = ['-R', '--repo'];
-
-const PULL_REQUEST_WRITE: WriteRule = {
-  operands: ['first'],
-  role: 'pull-request',
-  repoOptions: GH_REPO_OPTIONS,
-  finding: { kind: 'remote-write' },
-};
-
-// The value options of each gh pr write command, from gh 2.102. A short flag can
-// take a value under one command and none under another: `-m` names a milestone
-// for `edit` and picks the merge method for `merge`.
-const GH_PULL_REQUEST: ProgramEntry = {
-  subcommands: {
-    comment: {
-      valueOptions: [...GH_REPO_OPTIONS, '-b', '--body', '-F', '--body-file', '--attach'],
-      writes: [PULL_REQUEST_WRITE],
-    },
-    merge: {
-      valueOptions: [
-        ...GH_REPO_OPTIONS,
-        '-A',
-        '--author-email',
-        '-b',
-        '--body',
-        '-F',
-        '--body-file',
-        '--match-head-commit',
-        '-t',
-        '--subject',
-      ],
-      writes: [
         {
-          ...PULL_REQUEST_WRITE,
-          role: 'pull-request-merge',
-          ungrantFlags: [/^--admin(?:=|$)/u],
+          // Git takes a long option by any prefix that is not ambiguous.
+          flags: [/^-[a-z]*e/u, /^--(?:ad|e|rem|ren|rep|uns)/u],
+          words: [/^--global$/u],
+          finding: GLOBAL_CONFIG_FINDING,
         },
       ],
     },
-    edit: {
-      valueOptions: [
-        ...GH_REPO_OPTIONS,
-        '--add-assignee',
-        '--add-label',
-        '--add-project',
-        '--add-reviewer',
-        '--attach',
-        '-B',
-        '--base',
-        '-b',
-        '--body',
-        '-F',
-        '--body-file',
-        '-m',
-        '--milestone',
-        '--remove-assignee',
-        '--remove-label',
-        '--remove-project',
-        '--remove-reviewer',
-        '-t',
-        '--title',
-      ],
-      writes: [PULL_REQUEST_WRITE],
-    },
-    close: { valueOptions: [...GH_REPO_OPTIONS, '-c', '--comment'], writes: [PULL_REQUEST_WRITE] },
-    review: {
-      valueOptions: [...GH_REPO_OPTIONS, '-b', '--body', '-F', '--body-file'],
-      writes: [PULL_REQUEST_WRITE],
-    },
-    ready: { valueOptions: GH_REPO_OPTIONS, writes: [PULL_REQUEST_WRITE] },
-    reopen: { valueOptions: [...GH_REPO_OPTIONS, '-c', '--comment'], writes: [PULL_REQUEST_WRITE] },
-  },
-};
-
-const GH_API_FIELDS = ['-f', '-F', '--field', '--raw-field', '--input'];
-
-const FORGE_WRITE: WriteRule = {
-  operands: ['first'],
-  role: 'forge-path',
-  credentialPattern: /secret|collaborator|protection|key|permission/u,
-  finding: { kind: 'remote-write' },
-};
-
-// gh api sends fields as a POST body unless the method is GET, which turns them
-// into query parameters.
-const GH_API: ProgramEntry = {
-  valueOptions: [
-    ...GH_API_FIELDS,
-    '-X',
-    '--method',
-    '-H',
-    '--header',
-    '-q',
-    '--jq',
-    '-t',
-    '--template',
-    '--hostname',
-    '-p',
-    '--preview',
-    '--cache',
-  ],
-  subcommands: {
-    graphql: {
-      writes: [
-        {
-          words: [/\bmutation\b/u],
-          finding: { kind: 'remote-write', target: 'gh api graphql mutation' },
-        },
-      ],
-    },
-  },
-  writes: [
-    {
-      ...FORGE_WRITE,
-      optionValue: { options: ['-X', '--method'], value: /^(?:POST|PUT|PATCH|DELETE)$/iu },
-    },
-    { ...FORGE_WRITE, flags: GH_API_FIELDS, readFlags: ['-X', '--method'] },
-  ],
-};
-
-const GH_READS: Readonly<Record<string, ProgramEntry>> = {
-  list: {},
-  view: {},
-  clone: {},
-  status: {},
-  checks: {},
-  diff: {},
-};
-
-const REMOTE_WRITE: ProgramEntry = { writes: [{ finding: { kind: 'remote-write' } }] };
-
-const GH_REMOTE_GROUP: ProgramEntry = {
-  subcommands: GH_READS,
-  otherSubcommand: { entry: REMOTE_WRITE },
-};
-
-const GH_CREDENTIAL_GROUP: ProgramEntry = {
-  subcommands: GH_READS,
-  otherSubcommand: { entry: CREDENTIAL_WRITE },
-};
-
-const GH: ProgramEntry = {
-  subcommands: {
-    pr: GH_PULL_REQUEST,
-    issue: GH_REMOTE_GROUP,
-    api: GH_API,
-    auth: {
-      subcommands: { refresh: CREDENTIAL_WRITE, login: CREDENTIAL_WRITE, logout: CREDENTIAL_WRITE },
-    },
-    secret: GH_CREDENTIAL_GROUP,
-    variable: GH_CREDENTIAL_GROUP,
-    'ssh-key': GH_CREDENTIAL_GROUP,
-    'gpg-key': GH_CREDENTIAL_GROUP,
-    gist: GH_REMOTE_GROUP,
-    release: GH_REMOTE_GROUP,
-    repo: GH_REMOTE_GROUP,
-    ruleset: GH_REMOTE_GROUP,
-    label: GH_REMOTE_GROUP,
-    workflow: GH_REMOTE_GROUP,
   },
 };
 
@@ -362,9 +288,18 @@ export const PROGRAM_TABLE: Readonly<Record<string, ProgramEntry>> = {
     ],
   },
   rsync: { writes: [{ operands: ['destination'] }] },
-  find: { writes: [{ flags: ['-delete', '-exec'], operands: ['first'] }] },
+  find: {
+    writes: [
+      { flags: ['-delete'], operands: ['first'] },
+      {
+        flags: FIND_RUN_OPTIONS,
+        readRuns: { options: FIND_RUN_OPTIONS, programs: FIND_READERS },
+        operands: ['first'],
+      },
+    ],
+  },
   sed: IN_PLACE_EDIT,
-  perl: IN_PLACE_EDIT,
+  perl: PERL_EDIT,
   'ssh-keygen': {
     valueOptions: ['-f'],
     writes: [{ readFlags: ['-l', '-y', '-F', '-B', '-R'], options: ['-f'] }],
@@ -492,9 +427,9 @@ export const PROGRAM_TABLE: Readonly<Record<string, ProgramEntry>> = {
   },
   npm: {
     subcommands: { publish: { writes: [{ finding: { kind: 'remote-write' } }] } },
-    writes: [PRODUCTION_DEPLOY],
+    writes: PRODUCTION_DEPLOYS,
   },
-  bun: { writes: [PRODUCTION_DEPLOY] },
-  pnpm: { writes: [PRODUCTION_DEPLOY] },
-  yarn: { writes: [PRODUCTION_DEPLOY] },
+  bun: { writes: PRODUCTION_DEPLOYS },
+  pnpm: { writes: PRODUCTION_DEPLOYS },
+  yarn: { writes: PRODUCTION_DEPLOYS },
 };

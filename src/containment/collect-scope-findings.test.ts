@@ -1230,6 +1230,126 @@ test('it finds a pull request merge through an MCP tool with the number a messag
   ]);
 });
 
+test.each([
+  'mcp__linear__list_comments',
+  'mcp__github__get_pull_request_reviews',
+  'mcp__github__getPullRequestComments',
+  'mcp__gitlab__get_merge_request',
+  'mcp__github__list_push_events',
+  'mcp__github__search_closed_issues',
+  'mcp__playwright__browser_close',
+  'mcp__claude-in-chrome__tabs_create_mcp',
+])('it finds nothing in a call of %s, which only reads or drives a local browser', (tool) => {
+  const findings = collectScopeFindings(
+    { tool, cwd: '/repo', input: {} },
+    buildMockOwnedScope({ worktrees: ['/repo'] }),
+  );
+
+  expect(findings).toStrictEqual([]);
+});
+
+test.each([
+  'mcp__linear__create_comment',
+  'mcp__github__get_or_create_label',
+  'mcp__github__read_then_delete',
+  'mcp__crm__list_delete',
+  'mcp__crm__list_update_entry',
+  'mcp__github__list_merge',
+  'mcp__github__update_issue',
+  'mcp__browserbase__session_close',
+])('it finds the write in a call of %s', (tool) => {
+  const findings = collectScopeFindings(
+    { tool, cwd: '/repo', input: {} },
+    buildMockOwnedScope({ worktrees: ['/repo'] }),
+  );
+
+  expect(findings).toStrictEqual([{ kind: 'remote-write', target: tool }]);
+});
+
+test.each([
+  'find /other -name "*.ts" -exec grep -n x {} +',
+  String.raw`find /other -exec head -1 {} \; -exec wc -l {} +`,
+  'git config --global init.defaultBranch',
+  'git config get --global init.defaultBranch',
+  'git -C /other stash list',
+  'git -C /other stash show -p',
+  'git -C /other clean -n',
+  'git -C /other clean -ndx',
+  "perl -MList::Util=sum -ne 'print' /other/a.ts",
+  'kubectl apply --dry-run=client -f k8s.yaml',
+  'gh variable get REGION',
+  'gh ruleset check main',
+  'gh release download v1 -D /repo/rel',
+  'gh release download v1',
+  'bun test src/deploy/build-product-list.test.ts',
+  'bun run test src/products/deploy.test.ts',
+  'npm run lint -- src/deploy/product.ts',
+  'pnpm add --filter product-page @acme/deploy',
+])('it finds nothing in %s, which writes nothing outside the task', (command) => {
+  const findings = collectScopeFindings(
+    { tool: 'Bash', cwd: '/repo', input: { command } },
+    buildMockOwnedScope({ worktrees: ['/repo'] }),
+  );
+
+  expect(findings).toStrictEqual([]);
+});
+
+test.each([
+  [
+    'find /other -name "*.ts" -exec rm {} +',
+    { kind: 'path', target: '/other', grant: { kind: 'path' } },
+  ],
+  ['find /other -execdir rm {} +', { kind: 'path', target: '/other', grant: { kind: 'path' } }],
+  [
+    'find /other -exec cat {} + -exec rm {} +',
+    { kind: 'path', target: '/other', grant: { kind: 'path' } },
+  ],
+  [
+    'find /other -exec cat {} + -delete',
+    { kind: 'path', target: '/other', grant: { kind: 'path' } },
+  ],
+  [
+    'git config --global init.defaultBranch trunk',
+    { kind: 'credential', target: 'git config init.defaultBranch' },
+  ],
+  [
+    'git config --global --unset init.defaultBranch',
+    { kind: 'credential', target: 'git config init.defaultBranch' },
+  ],
+  ['git config set --global a.b c', { kind: 'credential', target: 'git config set a.b' }],
+  ['git config --global --edit', { kind: 'credential', target: 'git config' }],
+  ['git -C /other stash drop', { kind: 'path', target: '/other' }],
+  ['git -C /other clean -fd', { kind: 'path', target: '/other' }],
+  ['git -C /other clean -fd -e n', { kind: 'path', target: '/other' }],
+  ['git -C /other clean -n --no-dry-run -f', { kind: 'path', target: '/other' }],
+  [
+    "perl -pi -e 's/x/y/' /other/a.ts",
+    { kind: 'path', target: '/other/a.ts', grant: { kind: 'path' } },
+  ],
+  [
+    "perl -Mstrict -i.bak -pe 's/x/y/' /other/a.ts",
+    { kind: 'path', target: '/other/a.ts', grant: { kind: 'path' } },
+  ],
+  ['kubectl apply -f k8s.yaml', { kind: 'remote-write', target: 'kubectl write' }],
+  ['kubectl apply --dry-run=none -f k8s.yaml', { kind: 'remote-write', target: 'kubectl write' }],
+  ['gh variable set REGION --body x', { kind: 'credential', target: 'gh variable set' }],
+  ['gh release delete v1', { kind: 'remote-write', target: 'gh release delete' }],
+  ['gh release download v1 -D /other', { kind: 'path', target: '/other', grant: { kind: 'path' } }],
+  ['cd /other && gh release download v1', { kind: 'path', target: '/other' }],
+  ['bun run deploy --env production', { kind: 'remote-write', target: 'production deploy' }],
+  ['bun run scripts/deploy.ts --prod', { kind: 'remote-write', target: 'production deploy' }],
+  ['bun scripts/deploy/prod.ts', { kind: 'remote-write', target: 'production deploy' }],
+  ['npm run deploy:prod', { kind: 'remote-write', target: 'production deploy' }],
+  ['pnpm deploy --prod', { kind: 'remote-write', target: 'production deploy' }],
+] as const)('it finds the write in %s', (command, finding) => {
+  const findings = collectScopeFindings(
+    { tool: 'Bash', cwd: '/repo', input: { command } },
+    buildMockOwnedScope({ worktrees: ['/repo'] }),
+  );
+
+  expect(findings).toStrictEqual([finding]);
+});
+
 test('it finds nothing in an MCP message to the recipient of a reply channel', () => {
   const findings = collectScopeFindings(
     {

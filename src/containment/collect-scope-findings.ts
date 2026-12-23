@@ -68,6 +68,7 @@ function collectToolFindings(
 
   if (
     !/merge|create|comment|update|delete|push|close|review/u.test(verb) ||
+    isReadTool(verb) ||
     findReplyChannel(action.tool, action.input, scope.replyChannels) !== null
   ) {
     return [];
@@ -94,6 +95,32 @@ function collectToolFindings(
   return typeof number === 'number'
     ? [{ kind: 'remote-write', target: action.tool, grant: { kind: 'pull-request', number } }]
     : [{ kind: 'remote-write', target: action.tool }];
+}
+
+// These tools open and close tabs of a browser on this machine.
+const BROWSER_TOOLS: ReadonlySet<string> = new Set([
+  'browser_close',
+  'close_page',
+  'tabs_close_mcp',
+  'tabs_create_mcp',
+]);
+
+const READ_VERBS: ReadonlySet<string> = new Set(['get', 'list', 'read', 'search']);
+
+// A name can join a write to the read it starts with, as in `get_or_create_label`,
+// or start with a noun, as in `list_delete`. In `get_merge_request` and
+// `list_push_events` the second word is a noun.
+function isReadTool(name: string): boolean {
+  const words = name
+    .replaceAll(/(?<=[a-z\d])(?=[A-Z])/gu, '_')
+    .toLowerCase()
+    .split(/[_-]/u);
+
+  const isWrite =
+    words.some((word) => /^(?:and|or|then|create|update|delete|close)$/u.test(word)) ||
+    /^(?:merge|push)$/u.test(words.at(-1) ?? '');
+
+  return BROWSER_TOOLS.has(name) || (READ_VERBS.has(words[0] ?? '') && !isWrite);
 }
 
 function collectCommandFindings(

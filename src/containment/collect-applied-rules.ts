@@ -60,6 +60,9 @@ function isRuleApplied(
   return (
     (rule.flags === undefined || hasOption(call, rule.flags)) &&
     !hasOption(call, rule.readFlags ?? []) &&
+    call.operands.length >= (rule.minOperands ?? 0) &&
+    !isReadRun(rule, words) &&
+    !isReadScript(rule, call) &&
     (rule.words ?? []).every((pattern) => words.some((word) => pattern.test(word))) &&
     (optionValue === undefined ||
       call.options.some(
@@ -69,4 +72,22 @@ function isRuleApplied(
           optionValue.value.test(option.value),
       ))
   );
+}
+
+function isReadRun(rule: Readonly<WriteRule>, words: readonly string[]): boolean {
+  const runs = rule.readRuns;
+
+  return (
+    runs !== undefined &&
+    words.every(
+      (word, index) => !runs.options.includes(word) || runs.programs.has(words[index + 1] ?? ''),
+    )
+  );
+}
+
+function isReadScript(rule: Readonly<WriteRule>, call: Readonly<ProgramCall>): boolean {
+  const [first = '', second = ''] = call.operands;
+  const script = first === 'run' ? second : first;
+
+  return rule.readScripts?.test(script) === true;
 }
