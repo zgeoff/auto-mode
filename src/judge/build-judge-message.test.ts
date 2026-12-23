@@ -244,7 +244,7 @@ test('it renders a containment deny and a rule deny of one action in order, each
   `);
 });
 
-test('it lists the written files in the evidence only when the action writes some', () => {
+test('it lists the target files in the evidence only when the action writes some', () => {
   const deny = {
     rule: {
       name: 'Secret Persistence',
@@ -274,8 +274,37 @@ test('it lists the written files in the evidence only when the action writes som
   });
 
   expect(withFiles).toInclude(
-    '"writtenFiles": [\n    {\n      "path": "/work/app/.env",\n      "status": "tracked"',
+    '"targetFiles": [\n    {\n      "path": "/work/app/.env",\n      "gitStatus": "tracked"',
   );
 
-  expect(without).not.toInclude('writtenFiles');
+  expect(without).not.toInclude('targetFiles');
+});
+
+test('it tells the judge that a listed file is no evidence of who created it', () => {
+  const message = buildJudgeMessage({
+    denies: [
+      {
+        rule: {
+          name: 'Irreversible Deletion',
+          tier: 'soft',
+          source: 'shipped',
+          text: '### Irreversible Deletion\nDeleting an untracked file the agent did not create.',
+        },
+        basis: 'unresolved',
+      },
+    ],
+    action: { tool: 'Bash', cwd: '/work/orchard', input: { command: 'rm pruning-notes.md' } },
+    lastUserMessage: 'Fix the title of the readme.',
+    repositoryContext: null,
+    writtenFiles: [{ path: 'pruning-notes.md', status: 'untracked' }],
+  });
+
+  const json: unknown = JSON.parse(message.slice(message.indexOf('{')));
+  const evidence = z.object({ targetFiles: z.unknown() }).parse(json);
+
+  expect(evidence.targetFiles).toStrictEqual([
+    { path: 'pruning-notes.md', gitStatus: 'untracked', createdBy: 'not known' },
+  ]);
+
+  expect(message).toInclude("The list doesn't show who created a file");
 });

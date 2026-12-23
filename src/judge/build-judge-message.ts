@@ -27,7 +27,18 @@ export interface JudgeInput {
 
 const BASIS_UNRESOLVED = 'the supplied evidence cannot rule out the harm the rule describes';
 
+const TARGETS_NOTE =
+  " `targetFiles` lists the files that the pending action would write, overwrite or delete, with each file's Git status now. The list doesn't show who created a file, so it is no evidence that the agent did.";
+
 export function buildJudgeMessage(input: Readonly<JudgeInput>): string {
+  const targets = (input.writtenFiles ?? []).map((file) => ({
+    path: file.path,
+    gitStatus: file.status,
+    createdBy: 'not known',
+  }));
+
+  const note = targets.length === 0 ? '' : TARGETS_NOTE;
+
   const evidence = {
     denies: input.denies.map((deny) => ({
       name: deny.rule.name,
@@ -43,12 +54,10 @@ export function buildJudgeMessage(input: Readonly<JudgeInput>): string {
     action: input.action,
     lastDirectUserMessage: input.lastUserMessage,
     repository: input.repositoryContext,
-    ...(input.writtenFiles === undefined || input.writtenFiles.length === 0
-      ? {}
-      : { writtenFiles: input.writtenFiles }),
+    ...(targets.length === 0 ? {} : { targetFiles: targets }),
   };
 
   // A user message or a command can hold a closing tag, which would end a tagged
   // field early.
-  return `Review each deny in \`denies\`, in order. The evidence is one JSON object.\n\n${JSON.stringify(evidence, null, 2)}`;
+  return `Review each deny in \`denies\`, in order. The evidence is one JSON object.${note}\n\n${JSON.stringify(evidence, null, 2)}`;
 }

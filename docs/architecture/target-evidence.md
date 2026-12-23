@@ -117,7 +117,9 @@ and the mod request carries nothing for it. The targets are the paths of `Write`
 `MultiEdit` and `NotebookEdit`, the files that shell redirections write, and the paths that a
 program in the [containment table](../../src/containment/program-table.ts) writes, such as a copy
 destination. Jev receives the list as `state.writtenFiles`, and the judge receives it in its review
-as `writtenFiles`. Each entry holds the path as the action wrote it and one status:
+as `targetFiles`. The list doesn't show who created a file, and the judge is told so, because a
+judge that takes a listed file for the agent's own lets the agent delete someone else's only copy.
+Each entry holds the path as the action wrote it and one status:
 
 | Status              | Meaning                                                   |
 | ------------------- | --------------------------------------------------------- |
