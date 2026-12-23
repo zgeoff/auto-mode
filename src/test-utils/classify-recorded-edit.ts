@@ -25,7 +25,10 @@ export async function classifyRecordedEdit(
   return tryClassifyEdit(
     { sessionID: '', cwd: call.cwd, toolName: call.tool, toolInput: call.input },
     scope,
-    buildMockHostEnvironment({ env: {}, home: scope.home }),
-    buildStubEditFileReader({ checkout: call.cwd, files }),
+    {
+      host: buildMockHostEnvironment({ env: {}, home: scope.home }),
+      config: {},
+      reader: buildStubEditFileReader({ checkout: call.cwd, files }),
+    },
   );
 }

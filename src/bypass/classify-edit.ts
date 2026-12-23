@@ -12,9 +12,14 @@ export interface EditAction {
   readonly current: string | null;
 }
 
+export interface ProtectedPath {
+  readonly path: string;
+  readonly label: string;
+}
+
 export interface EditScope {
   readonly worktrees: readonly string[];
-  readonly protectedDirs: readonly string[];
+  readonly protectedPaths: readonly ProtectedPath[];
 }
 
 export type EditClassification =
@@ -55,11 +60,12 @@ export function classifyEdit(
   // both the path as written and the path it resolves to must pass.
   const paths = [action.target, action.requested];
 
-  const exclusion = paths.some((each) =>
-    scope.protectedDirs.some((directory) => isWithin(each, directory)),
-  )
-    ? 'auto-mode configuration or state'
-    : (findExclusion(path) ?? findExclusion(toWorktreePath(action.requested, scope.worktrees)));
+  const exclusion =
+    scope.protectedPaths.find((entry) =>
+      paths.some((each) => each === entry.path || isWithin(each, entry.path)),
+    )?.label ??
+    findExclusion(path) ??
+    findExclusion(toWorktreePath(action.requested, scope.worktrees));
 
   if (exclusion !== null) {
     return { kind: 'jev', reason: `target is ${exclusion}` };
@@ -99,13 +105,19 @@ function isWithin(path: string, directory: string): boolean {
 const EXCLUDED_PATHS: readonly (readonly [string, string])[] = [
   ['.git', 'git metadata'],
   ['.claude', 'agent configuration'],
+  ['.agents', 'agent configuration'],
   ['.codex', 'agent configuration'],
   ['.muse', 'agent configuration'],
   ['.husky', 'a hook file'],
   ['.githooks', 'a hook file'],
+  ['.lefthook', 'a hook file'],
+  ['.lefthook-local', 'a hook file'],
   ['.vscode/tasks.json', 'a hook file'],
   ['.github/workflows', 'a CI workflow'],
   ['.circleci', 'a CI workflow'],
+  ['.config/git', 'git configuration'],
+  ['.cargo/config', 'a package manager configuration file'],
+  ['.cargo/config.toml', 'a package manager configuration file'],
   ['.ssh', 'a credential file'],
   ['.aws', 'a credential file'],
   ['.kube', 'a credential file'],
@@ -117,7 +129,12 @@ const EXCLUDED_NAMES: readonly (readonly [RegExp, string])[] = [
   [/^(?:agents|claude)(?:\.[\w-]+)?\.md$/iu, 'agent configuration'],
   [/^\.mcp\.json$/iu, 'agent configuration'],
   [/^settings(?:\.[\w-]+)?\.json$/iu, 'a settings file'],
-  [/^(?:hooks\.json|\.?lefthook(?:-local)?\.ya?ml|\.pre-commit-config\.ya?ml)$/iu, 'a hook file'],
+  [
+    /^(?:hooks\.json|\.?lefthook(?:-local)?\.(?:ya?ml|jsonc?|toml)|\.pre-commit-config\.ya?ml)$/iu,
+    'a hook file',
+  ],
+  [/^\.gitconfig$/iu, 'git configuration'],
+  [/^\.yarnrc(?:\.ya?ml)?$/iu, 'a package manager configuration file'],
   [/^(?:package\.json|\.?bunfig\.toml|\.gitattributes)$/iu, 'a hook file'],
   [/^\.gitlab-ci\.ya?ml$/iu, 'a CI workflow'],
   [/^\.env(?:\..*)?$|^\.envrc$/iu, 'an env file'],
