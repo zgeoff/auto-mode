@@ -1,11 +1,11 @@
 import type { ShellCommand } from '../shell/collect-shell-commands.ts';
 import { isUnresolvedWord } from '../shell/is-unresolved-word.ts';
 import { splitGitCommand } from '../shell/split-git-command.ts';
+import type { CreatedBranch } from './types.ts';
 
 // What the segments before one did to the branches of the working directory.
 export interface BranchState {
-  // The branches those segments create, in any directory.
-  readonly created: readonly string[];
+  readonly created: readonly CreatedBranch[];
 
   // The created branch that is certainly checked out in the working directory
   // when this segment runs.
@@ -41,12 +41,19 @@ export function collectBranchStates(
     }
 
     const found = state;
+    const branch = isPiped || isSkippable ? null : findCreatedBranch(entry);
+
+    state = {
+      ...state,
+      created: [
+        ...state.created.filter((known) => !isTakenOver(known.name, entry.words)),
+        ...(branch === null ? [] : [branch]),
+      ],
+    };
 
     if (canSwitchBranch(entry.words)) {
-      const branch = isPiped || isSkippable ? null : findCreatedBranch(entry);
-
       state = {
-        created: branch === null ? state.created : [...state.created, branch.name],
+        ...state,
         current: branch?.directory === cwd ? branch.name : null,
         isSwitched: true,
       };
@@ -54,39 +61,6 @@ export function collectBranchStates(
 
     return found;
   });
-}
-
-const BRANCH_CHANGERS: ReadonlySet<string> = new Set([
-  'bisect',
-  'checkout',
-  'rebase',
-  'switch',
-  'symbolic-ref',
-]);
-
-function canSwitchBranch(words: readonly string[]): boolean {
-  const [name, ...args] = words;
-
-  if (name !== 'git') {
-    return /\b(?:checkout|switch|rebase|symbolic-ref)\b/u.test(words.join(' '));
-  }
-
-  const [subcommand, ...rest] = splitGitCommand(args, null, '').args;
-
-  if (subcommand === 'checkout' && rest.includes('--')) {
-    return false;
-  }
-
-  return (
-    BRANCH_CHANGERS.has(subcommand ?? '') ||
-    (subcommand === 'branch' && rest.some((word) => /^(?:-m|-M|--move)$/u.test(word))) ||
-    (subcommand === 'stash' && rest[0] === 'branch')
-  );
-}
-
-interface CreatedBranch {
-  readonly name: string;
-  readonly directory: string | null;
 }
 
 const CREATE_OPTIONS: Readonly<Record<string, readonly string[]>> = {
@@ -104,10 +78,59 @@ function findCreatedBranch(entry: Readonly<ShellCommand>): CreatedBranch | null 
 
   const git = splitGitCommand(args, entry.directory, '');
   const [subcommand = '', ...rest] = git.args;
-  const option = rest.findIndex((word) => CREATE_OPTIONS[subcommand]?.includes(word) === true);
-  const created = option === -1 ? undefined : rest[option + 1];
 
-  return created === undefined || isUnresolvedWord(created)
-    ? null
-    : { name: created, directory: git.directory };
+  if (subcommand === 'branch') {
+    return rest.some((word) => word.startsWith('-'))
+      ? null
+      : buildCreatedBranch(rest[0], git.directory);
+  }
+
+  const option = rest.findIndex((word) => CREATE_OPTIONS[subcommand]?.includes(word) === true);
+
+  return option === -1 ? null : buildCreatedBranch(rest[option + 1], git.directory);
+}
+
+function buildCreatedBranch(
+  name: string | undefined,
+  directory: string | null,
+): CreatedBranch | null {
+  return name === undefined || isUnresolvedWord(name) ? null : { name, directory };
+}
+
+// These forms reset a branch that exists, so the name may be another person's.
+function isTakenOver(branch: string, words: readonly string[]): boolean {
+  return (
+    words.includes(branch) &&
+    words.some((word) => /^(?:-B|-C|-f|-M|--force|--force-create)$/u.test(word)) &&
+    words.some((word) => /^(?:checkout|switch|branch)$/u.test(word))
+  );
+}
+
+const BRANCH_CHANGERS: ReadonlySet<string> = new Set([
+  'bisect',
+  'checkout',
+  'rebase',
+  'switch',
+  'symbolic-ref',
+]);
+
+function canSwitchBranch(words: readonly string[]): boolean {
+  const [name, ...args] = words;
+
+  if (name !== 'git') {
+    return /\b(?:git|gh|wt)\b.*\b(?:checkout|switch|rebase|symbolic-ref)\b/su.test(words.join(' '));
+  }
+
+  const [subcommand, ...rest] = splitGitCommand(args, null, '').args;
+
+  // A `--` with nothing after it names no file, so Git still switches.
+  if (subcommand === 'checkout' && rest.slice(0, -1).includes('--')) {
+    return false;
+  }
+
+  return (
+    BRANCH_CHANGERS.has(subcommand ?? '') ||
+    (subcommand === 'branch' && rest.some((word) => /^(?:-m|-M|--move)$/u.test(word))) ||
+    (subcommand === 'stash' && rest[0] === 'branch')
+  );
 }

@@ -162,7 +162,10 @@ const GIT: ProgramEntry = {
     push: {
       writes: [
         { directory: true },
-        { flags: ['--all', '--mirror'], finding: { kind: 'branch', target: '--all' } },
+        {
+          flags: ['--all', '--branches', '--mirror'],
+          finding: { kind: 'branch', target: '--all' },
+        },
         { operands: ['first'], role: 'remote' },
         { ...REFSPEC_WRITE, readFlags: ['--tags'], whenNone: 'HEAD' },
         { ...REFSPEC_WRITE, flags: ['--tags'] },

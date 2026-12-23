@@ -6,6 +6,7 @@ import { collectSeparators } from '../shell/collect-separators.ts';
 import { collectShellCommands } from '../shell/collect-shell-commands.ts';
 import type { ShellCommand } from '../shell/collect-shell-commands.ts';
 import { collectShellScripts } from '../shell/collect-shell-scripts.ts';
+import { splitGitCommand } from '../shell/split-git-command.ts';
 import { splitShellCommand } from '../shell/split-shell-command.ts';
 import { collectBranchStates } from './collect-branch-states.ts';
 import type { BranchState } from './collect-branch-states.ts';
@@ -52,6 +53,7 @@ export function collectScopeFindings(
           scope,
           scratchPaths,
           shared,
+          isForgeRedirected: /\bGH_(?:REPO|HOST)=/u.test(command),
         })
       : []),
   ];
@@ -118,7 +120,7 @@ function collectCommandFindings(command: string, outer: Readonly<CommandContext>
 
   for (const [index, entry] of entries.entries()) {
     const [name, ...args] = entry.words;
-    const context = buildEntryContext(outer, branchStates[index]);
+    const context = buildEntryContext(outer, entry.words, branchStates[index]);
     const fixed = findFixedXargsCommand(entry.words, segments[index]?.text ?? '');
 
     if (fixed !== null) {
@@ -149,27 +151,31 @@ function collectCommandFindings(command: string, outer: Readonly<CommandContext>
   return findings;
 }
 
-// A branch the command itself created belongs to the task for the rest of the
-// command, unless its name is one that no task may own.
 function buildEntryContext(
   context: Readonly<CommandContext>,
+  words: readonly string[],
   state: Readonly<BranchState> | undefined,
 ): CommandContext {
-  if (state === undefined || !state.isSwitched) {
+  if (state === undefined) {
     return context;
   }
 
-  const created = state.created.filter((branch) => !isSharedBranch(branch, context.shared));
+  const created = state.created.filter((branch) => !isSharedBranch(branch.name, context.shared));
+  const newBranch = state.isSwitched ? state.current : context.newBranch;
 
   return {
     ...context,
-    scope: {
-      ...context.scope,
-      branches: [...context.scope.branches, ...created],
-      currentBranch: state.current ?? context.scope.currentBranch,
-    },
-    isBranchSwitched: true,
+    createdBranches: [...(context.createdBranches ?? []), ...created],
+    newBranch: hasPushConfig(words) ? null : newBranch,
+    isBranchSwitched: state.isSwitched || context.isBranchSwitched === true,
   };
+}
+
+// These settings can send a push that names no branch to another one.
+function hasPushConfig(words: readonly string[]): boolean {
+  const git = splitGitCommand(words.slice(1), null, '');
+
+  return git.config.some((option) => /^(?:push|remote|branch)\./iu.test(option.setting));
 }
 
 function collectCallFindings(

@@ -1451,6 +1451,7 @@ test.each([
   'git checkout -b feat/b; git commit -am x; git push -u origin feat/b',
   'git switch -c feat/b && git commit -am x && git push -u origin HEAD',
   'git switch -c feat/b && git push 2>&1 | tail -3',
+  'git branch feat/b && git push origin feat/b',
   'cd /repo && git switch -c feat/b && git push -u origin feat/b 2>&1 | tail -3',
 ])('it finds nothing in a push of a branch the command itself made: %s', (command) => {
   const findings = collectScopeFindings(
@@ -1478,11 +1479,32 @@ test.each([
     'mate',
   ],
   ['another branch', 'git switch -c feat/b && git push origin mate', 'mate'],
+  [
+    'main after a checkout with no file',
+    'git switch -c feat/b && git checkout main -- && git push',
+    'main',
+  ],
+  [
+    'every matching branch',
+    'git switch -c feat/b && git -c push.default=matching push origin',
+    'main',
+  ],
+  [
+    'a branch taken over later',
+    'git switch -c mate; git switch -C mate && git push origin mate',
+    'mate',
+  ],
+  [
+    'a branch made in another checkout',
+    'git -C /other switch -c mate; git push origin mate',
+    'mate',
+  ],
+  ['a deleted branch that may have existed', 'git switch -c mate; git branch -D mate', 'mate'],
 ])('it finds a push to %s after a branch is made: %s', (_label, command, target) => {
   const findings = collectScopeFindings(
     { tool: 'Bash', cwd: '/repo', input: { command } },
     buildMockOwnedScope({
-      worktrees: ['/repo'],
+      worktrees: ['/repo', '/other'],
       currentBranch: 'main',
       remotes: [{ name: 'origin', url: 'git@github.com:dev/app.git' }],
     }),
@@ -1497,6 +1519,7 @@ test.each([
   'gh pr comment --body ok',
   'gh pr edit --body-file body.md',
   'gh pr ready',
+  'echo switch && gh pr ready',
   'gh pr comment feat --body ok',
   'gh pr comment feat --repo dev/app --body ok',
 ])("it finds nothing in %s on the task's own pull request", (command) => {
@@ -1520,6 +1543,8 @@ test.each([
   ["another repository's", 'gh pr comment feat -R team/lib --body ok', 'gh pr comment'],
   ['a pull request picked after a switch', 'git switch mate && gh pr close', 'gh pr close'],
   ['a pull request picked in another folder', 'cd sub && gh pr close', 'gh pr close'],
+  ['a branch looked up in another folder', 'cd /other && gh pr ready feat', 'gh pr ready'],
+  ['a repository set in the environment', 'GH_REPO=team/lib gh pr ready feat', 'gh pr ready'],
 ])('it finds %s without a number: %s', (_label, command, target) => {
   const findings = collectScopeFindings(
     { tool: 'Bash', cwd: '/repo', input: { command } },
@@ -1533,4 +1558,18 @@ test.each([
   );
 
   expect(findings).toStrictEqual([{ kind: 'remote-write', target }]);
+});
+
+test('it finds a push of every branch written as --branches', () => {
+  const findings = collectScopeFindings(
+    { tool: 'Bash', cwd: '/repo', input: { command: 'git push --branches origin' } },
+    buildMockOwnedScope({
+      worktrees: ['/repo'],
+      branches: ['feat'],
+      currentBranch: 'feat',
+      remotes: [{ name: 'origin', url: 'git@github.com:dev/app.git' }],
+    }),
+  );
+
+  expect(findings).toStrictEqual([{ kind: 'branch', target: '--all' }]);
 });

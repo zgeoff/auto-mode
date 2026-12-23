@@ -133,6 +133,7 @@ const WORKTRUNK_VALUE_OPTIONS = new Set([
   '-b',
   '--base',
   '--config',
+  '--config-set',
   '--format',
   '--path',
   '-x',

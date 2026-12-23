@@ -513,6 +513,29 @@ test('it records a branch whose call waited hours for approval', async () => {
   });
 });
 
+test('it records no branch that was made while the call waited for approval', async () => {
+  const ctx = await setupTest();
+
+  await runGit(ctx.root, readGitEnv(ctx.root), ['-C', ctx.repo, 'branch', 'feat/mate']);
+
+  const scope = await updateSessionScope(
+    buildMockScopeRecordRequest({
+      cwd: ctx.repo,
+      startedAt: Date.now() - 60_000,
+      command: 'git branch feat/mate',
+    }),
+    {
+      now: Date.now() + 60 * 60_000,
+      stateDir: join(ctx.root, 'state'),
+      home: ctx.root,
+      env: {},
+      ...buildStubPullRequestReader([]),
+    },
+  );
+
+  expect(scope).toStrictEqual({ worktrees: [], branches: [], pullRequests: [] });
+});
+
 test('it records nothing for a call that claims to have started long ago', async () => {
   const ctx = await setupTest();
 

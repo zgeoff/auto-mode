@@ -61,11 +61,11 @@ only if the command runs in the request's working directory. When the command ch
 check paths in the tracked execution directory. Keep using the request checkout's remotes and the
 task's branch list.
 
-A branch that a command creates belongs to the task for the rest of that command, unless it has the
-name of the default branch or of a protected branch. Don't count a new branch when the command may
-skip creating it, or when the command can take over an existing branch. Treat the new branch as
-checked out only while `&&` or a pipe joins each part of the command to the one before it, because
-if the creation fails, the old branch stays checked out.
+Let a push name a branch that the same command created in the same directory, unless it is the
+default branch or a protected one. Don't count a branch when the command may skip creating it, or
+when it resets a branch that may already exist. Treat the new branch as checked out only while `&&`
+or a pipe joins each part of the command to the one before it, because if the creation fails, the
+old branch stays checked out. Deleting the branch still needs it in the task's scope.
 
 Match pull request ownership by repository and number, or by repository and head branch when the
 selector names a branch. Without a selector, use the request's branch only if the command runs in

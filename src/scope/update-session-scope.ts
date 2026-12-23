@@ -39,17 +39,26 @@ export interface ScopeRecordOptions {
 // The mod dates a call from before the permission prompt, and the user can take
 // hours to answer that. A record that claims an older start is ignored.
 const MAX_CALL_AGE_MS = 24 * 60 * 60_000;
+
+// A Bash call runs for at most ten minutes, so what it made is no older than
+// this. Another session may have made what is older, while the prompt waited.
+const MAX_RUN_MS = 15 * 60_000;
 const FUTURE_SLACK_MS = 60_000;
 
 export async function updateSessionScope(
-  request: Readonly<ScopeRecordRequest>,
+  received: Readonly<ScopeRecordRequest>,
   options: Readonly<ScopeRecordOptions>,
 ): Promise<SessionScope> {
-  const age = options.now - request.startedAt;
+  const age = options.now - received.startedAt;
 
   if (age < -FUTURE_SLACK_MS || age > MAX_CALL_AGE_MS) {
     return EMPTY_SESSION_SCOPE;
   }
+
+  const request = {
+    ...received,
+    startedAt: Math.max(received.startedAt, options.now - MAX_RUN_MS),
+  };
 
   const events = collectScopeEvents(request.command, request.cwd, options.home);
 

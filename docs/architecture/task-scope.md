@@ -63,10 +63,12 @@ enabled.
 For a worktree, require a recently written Git link at the root of the checkout the command claims
 to have added. Verify its branch separately. For a branch, require a creation entry in Git's branch
 log and a local branch reference. Require both timestamps to be at or after the call's start,
-allowing for clock precision. For a pull request, check that an address printed by the command
-belongs to a checkout remote and that the forge dates the pull request's creation at or after the
-call's start, allowing for clock skew. Record the head the forge reports so the claimed head cannot
-grant ownership of the pull request. Grant ownership only for resources that pass verification.
+allowing for clock precision. When the call waited for approval, count its start as no earlier than
+the longest a call can run, because another session may have made what is older. For a pull request,
+check that an address printed by the command belongs to a checkout remote and that the forge dates
+the pull request's creation at or after the call's start, allowing for clock skew. Record the head
+the forge reports so the claimed head cannot grant ownership of the pull request. Grant ownership
+only for resources that pass verification.
 
 ## Writes outside scope
 
