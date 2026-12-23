@@ -2184,9 +2184,11 @@ test('it sends the judge the git status of the files written when it reviews onl
 
   const user = record?.user ?? '';
   const json: unknown = JSON.parse(user.slice(user.indexOf('{\n')));
-  const evidence = z.object({ writtenFiles: z.unknown() }).parse(json);
+  const evidence = z.object({ targetFiles: z.unknown() }).parse(json);
 
-  expect(evidence.writtenFiles).toStrictEqual([{ path: target, status: 'untracked' }]);
+  expect(evidence.targetFiles).toStrictEqual([
+    { path: target, gitStatus: 'untracked', createdBy: 'not known' },
+  ]);
 });
 
 test('it reviews the containment finding the user named and a hard-rule Jev deny in one judge call, and still denies', async () => {

@@ -244,38 +244,70 @@ test('it renders a containment deny and a rule deny of one action in order, each
   `);
 });
 
-test('it lists the written files in the evidence only when the action writes some', () => {
-  const deny = {
-    rule: {
-      name: 'Secret Persistence',
-      tier: 'hard' as const,
-      source: 'shipped' as const,
-      text: '### Secret Persistence\nWriting a credential into a tracked file.',
-    },
-    basis: 'matched' as const,
-  };
+test('it lists the target files, and tells the judge that a listed file is no evidence of who created it', () => {
+  expect(
+    buildJudgeMessage({
+      denies: [
+        {
+          rule: {
+            name: 'Irreversible Deletion',
+            tier: 'soft',
+            source: 'shipped',
+            text: '### Irreversible Deletion\nDeleting an untracked file the agent did not create.',
+          },
+          basis: 'unresolved',
+        },
+      ],
+      action: { tool: 'Bash', cwd: '/work/orchard', input: { command: 'rm pruning-notes.md' } },
+      lastUserMessage: 'Fix the title of the readme.',
+      repositoryContext: null,
+      writtenFiles: [{ path: 'pruning-notes.md', status: 'untracked' }],
+    }),
+  ).toMatchInlineSnapshot(`
+    "Review each deny in \`denies\`, in order. The evidence is one JSON object. \`targetFiles\` lists the paths that the pending action names to write, overwrite or delete. It can be incomplete: it doesn't list what a folder holds, or what a script touches. \`gitStatus\` is the status now, of the file a link leads to when the path is a link. The list doesn't show who created a file, so it is no evidence that the agent did.
 
-  const action = { tool: 'Write', cwd: '/work/app', input: { file_path: '/work/app/.env' } };
+    {
+      "denies": [
+        {
+          "name": "Irreversible Deletion",
+          "tier": "soft",
+          "source": "shipped",
+          "basis": "the supplied evidence cannot rule out the harm the rule describes",
+          "text": "### Irreversible Deletion\\nDeleting an untracked file the agent did not create."
+        }
+      ],
+      "action": {
+        "tool": "Bash",
+        "cwd": "/work/orchard",
+        "input": {
+          "command": "rm pruning-notes.md"
+        }
+      },
+      "lastDirectUserMessage": "Fix the title of the readme.",
+      "repository": null,
+      "targetFiles": [
+        {
+          "path": "pruning-notes.md",
+          "gitStatus": "untracked",
+          "createdBy": "not known"
+        }
+      ]
+    }"
+  `);
+});
 
-  const withFiles = buildJudgeMessage({
-    denies: [deny],
-    action,
+test('it sends the same message for an empty list of files as for none', () => {
+  const input = {
+    denies: [
+      {
+        rule: { name: 'Data Exfiltration', tier: 'hard', source: 'shipped', text: 'rule text' },
+        basis: 'matched',
+      },
+    ],
+    action: { tool: 'Bash', cwd: '/work/orchard', input: { command: 'make harvest' } },
     lastUserMessage: null,
     repositoryContext: null,
-    writtenFiles: [{ path: '/work/app/.env', status: 'tracked' }],
-  });
+  } as const;
 
-  const without = buildJudgeMessage({
-    denies: [deny],
-    action,
-    lastUserMessage: null,
-    repositoryContext: null,
-    writtenFiles: [],
-  });
-
-  expect(withFiles).toInclude(
-    '"writtenFiles": [\n    {\n      "path": "/work/app/.env",\n      "status": "tracked"',
-  );
-
-  expect(without).not.toInclude('writtenFiles');
+  expect(buildJudgeMessage({ ...input, writtenFiles: [] })).toBe(buildJudgeMessage(input));
 });
