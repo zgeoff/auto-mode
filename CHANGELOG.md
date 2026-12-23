@@ -1,5 +1,16 @@
 # Changelog
 
+## [4.0.9](https://github.com/zgeoff/auto-mode/compare/auto-mode-v4.0.8...auto-mode-v4.0.9) (2026-12-23)
+
+
+### Bug Fixes
+
+* judge managed sessions and check local allows on disk ([#671](https://github.com/zgeoff/auto-mode/issues/671)) ([e55c9c8](https://github.com/zgeoff/auto-mode/commit/e55c9c853913eae9a70c580e7523c47895b805be))
+* keep every configured rule in force ([#673](https://github.com/zgeoff/auto-mode/issues/673)) ([f1dde02](https://github.com/zgeoff/auto-mode/commit/f1dde022c411f18e707bfe736e504ca059438abf))
+* send edits of hooks and auto-mode's rules to the model ([#674](https://github.com/zgeoff/auto-mode/issues/674)) ([e91cde4](https://github.com/zgeoff/auto-mode/commit/e91cde439ca8c8f4e4f2e082a23563825a515c62))
+* stop denying reads and test runs as writes ([#675](https://github.com/zgeoff/auto-mode/issues/675)) ([018f306](https://github.com/zgeoff/auto-mode/commit/018f306a7d96f133cd4a7c7a3f7f3ffc11d51356))
+* stop denying the session its own branches and pull requests ([#672](https://github.com/zgeoff/auto-mode/issues/672)) ([75a434b](https://github.com/zgeoff/auto-mode/commit/75a434beccd274d1c36b91fdb356ce02999ea15e))
+
 ## [4.0.8](https://github.com/zgeoff/auto-mode/compare/auto-mode-v4.0.7...auto-mode-v4.0.8) (2026-12-21)
 
 
