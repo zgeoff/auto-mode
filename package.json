@@ -73,7 +73,7 @@
     "@types/node": "26.6.6",
     "@zgeoff/agent-hooks": "0.3.26",
     "@zgeoff/bun-test-extended": "0.2.5",
-    "@zgeoff/chex": "0.10.10",
+    "@zgeoff/chex": "0.10.21",
     "@zgeoff/diet": "0.3.15",
     "@zgeoff/format-codemod": "0.4.2",
     "@zgeoff/oxlint-config": "0.16.19",
