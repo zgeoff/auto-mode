@@ -39,7 +39,7 @@ import type { JudgeDiagnostics, JudgeSession } from './judge/types.ts';
 import { buildTaskContext } from './model/build-task-context.ts';
 import { buildTaskScopeSummary } from './model/build-task-scope-summary.ts';
 import { classifyWithJev } from './model/classify-with-jev.ts';
-import type { DecisionDiagnostics, ModelOptions } from './model/types.ts';
+import type { DecisionDiagnostics, ModelOptions, ModelOutcome } from './model/types.ts';
 import { buildGuidedVerdict } from './policy/build-guided-verdict.ts';
 import { buildUnavailableVerdict } from './policy/build-unavailable-verdict.ts';
 import { readContainmentRule } from './policy/read-containment-rule.ts';
@@ -224,7 +224,7 @@ async function classifyStages(
   return { ...reviewed, verdict: buildGuidedVerdict(reviewed.verdict, guidance) };
 }
 
-type StageOutcome = ActionOutcome & { readonly review?: JudgeEvidence };
+type StageOutcome = ActionOutcome & Pick<ModelOutcome, 'review' | 'furtherReviews'>;
 
 type StageDecision =
   | { readonly kind: 'decided'; readonly outcome: StageOutcome }
@@ -529,14 +529,15 @@ async function classifyWithGrant(
   ctx: Readonly<StageContext>,
   decided: StageOutcome,
 ): Promise<ActionOutcome> {
-  const { review, ...outcome } = decided;
+  const { review, furtherReviews = [], ...outcome } = decided;
   const grant = ctx.grant;
   const judge = ctx.config.judge ?? null;
   const denied = outcome.verdict?.kind === 'deny' ? (review ?? null) : null;
 
   const grantEvidence = await readGrantEvidence(ctx, grant?.evidence, denied);
 
-  const evidence = [grantEvidence, denied ?? undefined].filter((entry) => entry !== undefined);
+  const denials = denied === null ? [] : [denied, ...furtherReviews];
+  const evidence = [...(grantEvidence === undefined ? [] : [grantEvidence]), ...denials];
 
   if (judge === null || evidence.length === 0) {
     return outcome;
@@ -550,7 +551,8 @@ async function classifyWithGrant(
   });
 
   const granted = grant === null ? null : (judged[0] ?? null);
-  const reviewed = denied === null ? null : (judged.at(-1) ?? null);
+  const reviews = denials.length === 0 ? [] : judged.slice(-denials.length);
+  const reviewed = reviews.find((entry) => entry.verdict.kind === 'deny') ?? reviews[0] ?? null;
   const elapsedMs = judged[0]?.diagnostics.elapsedMs ?? 0;
 
   const judgedOutcome: ActionOutcome =
