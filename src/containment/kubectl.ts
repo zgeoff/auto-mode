@@ -36,6 +36,7 @@ const VALUE_OPTIONS = [
 const WRITE: ProgramEntry = {
   valueOptions: [
     ...VALUE_OPTIONS,
+    '--applyset',
     '--current-replicas',
     '--field-manager',
     '--field-selector',

@@ -9,6 +9,8 @@ const VALUE_OPTIONS: ReadonlySet<string> = new Set([
 ]);
 
 const CODE_FILE = /\.[cm]?[jt]sx?$/u;
+const PRELOAD = /^(?:-r|--(?:import|preload|require))(?:=|$)/u;
+const REGISTRY_NAME = /^(?:@[^/:]+\/)?[^./~:][^/:]*$/u;
 
 // Whether the words after `npm`, `pnpm`, `yarn` or `bun` run a script that only
 // checks or installs, so a `deploy` in them names what it reads. An option this
@@ -41,15 +43,26 @@ export function isReadScript(words: readonly string[]): boolean {
     return true;
   }
 
-  // `bun test` runs any code file it is given by name.
+  // `bun test` runs any code file it is given by name, and a preload that names
+  // no extension.
   if (/^test(?::|$)/u.test(script)) {
-    return named.every((word) => !CODE_FILE.test(word) || /\.(?:spec|test)\.\w+$/u.test(word));
+    const isPreloaded = args.some(
+      (word, index) =>
+        word.includes('deploy') &&
+        (PRELOAD.test(word) ||
+          (PRELOAD.test(args[index - 1] ?? '') && !args[index - 1]?.includes('='))),
+    );
+
+    return (
+      !isPreloaded &&
+      named.every((word) => !CODE_FILE.test(word) || /\.(?:spec|test)\.\w+$/u.test(word))
+    );
   }
 
-  // An install from a path or a URL runs that package's own scripts.
+  // An install from a path, a repository or an archive runs its own scripts.
   return (
     !isRun &&
     /^(?:add|i|install|remove)$/u.test(script) &&
-    named.every((word) => !/^[./~]|:/u.test(word))
+    named.every((word) => REGISTRY_NAME.test(word) && !/\.(?:tar|tgz|tar\.gz)$/u.test(word))
   );
 }

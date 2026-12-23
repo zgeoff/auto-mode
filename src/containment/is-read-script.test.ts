@@ -10,6 +10,8 @@ test.each([
   '--prefix ./products run test -- src/deploy/index.test.ts',
   '--filter=product-page typecheck deploy',
   'add --filter product-page @acme/deploy',
+  'add @acme/deploy-prod@1.2.0',
+  'test --preload ./setup.ts src/deploy/prod.test.ts',
 ])('it knows that %s only checks or installs', (command) => {
   expect(isReadScript(command.split(' '))).toBeTrue();
 });
@@ -21,7 +23,11 @@ test.each([
   'scripts/deploy.ts --prod',
   'test ./scripts/deploy-prod.ts',
   'test --preload=./deploy/prod.ts',
+  'test --preload ./deploy/prod',
+  'test --preload=./deploy/prod',
   'i ./deploy-prod-pkg',
+  'i acme/deploy-prod',
+  'i deploy-prod.tgz',
   'add git+ssh://git.example/deploy-prod.git',
   'run install deploy prod',
   '--tag test run deploy:prod',
