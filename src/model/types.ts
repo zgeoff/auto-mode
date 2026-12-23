@@ -16,6 +16,9 @@ export interface ModelOutcome {
   readonly diagnostics?: DecisionDiagnostics;
 
   readonly review?: JudgeEvidence;
+
+  // The user's other entries that block; the judge has to clear each one too.
+  readonly furtherReviews?: readonly JudgeEvidence[];
 }
 
 export interface ModelOptions extends EvaluationOptions {

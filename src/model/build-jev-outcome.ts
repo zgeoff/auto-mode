@@ -2,6 +2,7 @@ import type { Config } from '../config/config.ts';
 import { buildUnavailableVerdict } from '../policy/build-unavailable-verdict.ts';
 import type { RepositoryContext, WrittenFile } from '../types.ts';
 import { collectDecisionContributors } from './collect-decision-contributors.ts';
+import { collectFurtherReviews } from './collect-further-reviews.ts';
 import { DecisionRequestError } from './decision-request-error.ts';
 import { findReviewedRule } from './find-reviewed-rule.ts';
 import { formatClassifierNote } from './format-classifier-note.ts';
@@ -46,6 +47,7 @@ export function buildJevOutcome(
   if (attempt.kind === 'reply') {
     const verdict = pickDecisionVerdict(attempt.request, attempt.result, facts.blockThreshold);
     const denied = findReviewedRule(attempt.request, attempt.result, facts.blockThreshold);
+    const configured = collectFurtherReviews(attempt.request, attempt.result, facts.blockThreshold);
 
     return {
       verdict,
@@ -59,6 +61,16 @@ export function buildJevOutcome(
                 ? {}
                 : { writtenFiles: attempt.writtenFiles }),
             },
+          }),
+      ...(configured.length === 0
+        ? {}
+        : {
+            furtherReviews: configured.map((entry) => ({
+              rule: entry.rule,
+              basis: entry.basis,
+              misreadClears: entry.misreadClears,
+              repositoryContext: attempt.repositoryContext,
+            })),
           }),
       diagnostics: {
         status: verdict.kind,

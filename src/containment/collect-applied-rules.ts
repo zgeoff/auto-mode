@@ -1,4 +1,5 @@
 import { hasOption } from './has-option.ts';
+import { isReadScript } from './is-read-script.ts';
 import type { ProgramEntry, WriteRule } from './program-table.ts';
 import { splitAtSeparator, splitProgramCall } from './split-program-call.ts';
 import type { ProgramCall } from './types.ts';
@@ -59,7 +60,10 @@ function isRuleApplied(
 
   return (
     (rule.flags === undefined || hasOption(call, rule.flags)) &&
-    !hasOption(call, rule.readFlags ?? []) &&
+    (!hasOption(call, rule.readFlags ?? []) || hasOption(call, rule.unlessFlags ?? [])) &&
+    call.operands.length >= (rule.minOperands ?? 0) &&
+    !isReadRun(rule, words) &&
+    !(rule.exceptReadScripts === true && isReadScript(words.slice(1))) &&
     (rule.words ?? []).every((pattern) => words.some((word) => pattern.test(word))) &&
     (optionValue === undefined ||
       call.options.some(
@@ -68,5 +72,17 @@ function isRuleApplied(
           option.value !== undefined &&
           optionValue.value.test(option.value),
       ))
+  );
+}
+
+function isReadRun(rule: Readonly<WriteRule>, words: readonly string[]): boolean {
+  const runs = rule.readRuns;
+
+  return (
+    runs !== undefined &&
+    !words.some((word) => runs.unlessWords.test(word)) &&
+    words.every(
+      (word, index) => !runs.options.includes(word) || runs.programs.has(words[index + 1] ?? ''),
+    )
   );
 }

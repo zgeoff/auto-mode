@@ -93,3 +93,14 @@ test('it refuses a classifier file that has nowhere to put the rules', async () 
     loadPolicy({ classifierPath: ctx.classifierPath, rulesPath: ctx.rulesPath }, 'decision.md'),
   ).rejects.toThrowWithMessage(Error, /has no <rules> line/u);
 });
+
+test('it refuses a rules file with a mistyped tier heading and gives the right one', async () => {
+  const ctx = await setupTest();
+
+  await writeFile(ctx.rulesPath, '## Hard block rules\n\n### Never Post Drafts\nBlock a post.\n');
+
+  await expect(loadPolicy({ rulesPath: ctx.rulesPath }, 'decision.md')).rejects.toThrowWithMessage(
+    Error,
+    /line 1 has the heading "## Hard block rules".*write "## HARD BLOCK rules"$/u,
+  );
+});

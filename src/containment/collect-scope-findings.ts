@@ -15,6 +15,7 @@ import type { ProgramContext } from './collect-program-findings.ts';
 import { collectTargetFindings } from './collect-target-findings.ts';
 import { findFixedXargsCommand } from './find-fixed-xargs-command.ts';
 import { isOwnedPullRequest } from './is-owned-pull-request.ts';
+import { isReadTool } from './is-read-tool.ts';
 import type { ScopeFinding } from './types.ts';
 
 interface ScopeAction {
@@ -77,6 +78,7 @@ function collectToolFindings(
 
   if (
     !/merge|create|comment|update|delete|push|close|review/u.test(verb) ||
+    isReadTool(verb) ||
     findReplyChannel(action.tool, action.input, scope.replyChannels) !== null
   ) {
     return [];
