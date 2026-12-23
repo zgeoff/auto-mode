@@ -667,7 +667,7 @@ test.each([
           home: '/home/dev',
           worktrees: ['/work'],
           remotes: [{ name: 'origin', url: 'git@github.com:dev/app.git' }],
-          pullRequests: [{ number: 12, repository: 'github.com/dev/app' }],
+          pullRequests: [{ number: 12, head: 'feat/a', repository: 'github.com/dev/app' }],
         }),
         scratchPaths: [],
       },
@@ -712,7 +712,7 @@ test.each([
         scope: buildMockOwnedScope({
           home: '/home/dev',
           worktrees: ['/work'],
-          pullRequests: [{ number: 12, repository: 'github.com/dev/app' }],
+          pullRequests: [{ number: 12, head: 'feat/a', repository: 'github.com/dev/app' }],
         }),
         scratchPaths: [],
       },

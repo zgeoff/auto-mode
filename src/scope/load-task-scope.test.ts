@@ -247,7 +247,7 @@ test('it unites the sources and owns the PRs whose head branch and repository ar
     branches: ['docs'],
     currentBranch: 'main',
     remotes: [{ name: 'origin', url: 'git@github.com:dev/app.git' }],
-    pullRequests: [{ number: 7, repository: 'github.com/dev/app' }],
+    pullRequests: [{ number: 7, head: 'docs', repository: 'github.com/dev/app' }],
     pathGlobs: ['/scratch/**'],
     paths: [],
     replyChannels: [],

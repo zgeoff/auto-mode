@@ -4,6 +4,7 @@ import { match } from 'ts-pattern';
 import type { HostEnvironment } from '../config/types.ts';
 import { loadCheckoutFacts } from '../git/load-checkout-facts.ts';
 import { readBranchCreatedAt } from '../git/read-branch-created-at.ts';
+import { readBranchWorktree } from '../git/read-branch-worktree.ts';
 import { readCheckout } from '../git/read-checkout.ts';
 import { toRepositorySlug } from '../git/to-repository-slug.ts';
 import type { ScopeRecordRequest } from '../request/types.ts';
@@ -35,20 +36,29 @@ export interface ScopeRecordOptions {
   readonly verifyEvent?: ScopeEventVerifier | undefined;
 }
 
-// A Bash call runs for at most ten minutes, so a record that claims an older
-// start is not one the mod sent for a call that just finished.
-const MAX_CALL_AGE_MS = 15 * 60_000;
+// The mod dates a call from before the permission prompt, and the user can take
+// hours to answer that. A record that claims an older start is ignored.
+const MAX_CALL_AGE_MS = 24 * 60 * 60_000;
+
+// A Bash call runs for at most ten minutes, so what it made is no older than
+// this. Another session may have made what is older, while the prompt waited.
+const MAX_RUN_MS = 15 * 60_000;
 const FUTURE_SLACK_MS = 60_000;
 
 export async function updateSessionScope(
-  request: Readonly<ScopeRecordRequest>,
+  received: Readonly<ScopeRecordRequest>,
   options: Readonly<ScopeRecordOptions>,
 ): Promise<SessionScope> {
-  const age = options.now - request.startedAt;
+  const age = options.now - received.startedAt;
 
   if (age < -FUTURE_SLACK_MS || age > MAX_CALL_AGE_MS) {
     return EMPTY_SESSION_SCOPE;
   }
+
+  const request = {
+    ...received,
+    startedAt: Math.max(received.startedAt, options.now - MAX_RUN_MS),
+  };
 
   const events = collectScopeEvents(request.command, request.cwd, options.home);
 
@@ -92,6 +102,9 @@ function verifyScopeEvent(
     .returnType<Promise<SessionScope>>()
     .with({ kind: 'worktree' }, (worktree) => verifyWorktreeEvent(worktree.path, request, options))
     .with({ kind: 'branch' }, (branch) => verifyBranchEvent(branch, request, options))
+    .with({ kind: 'branch-worktree' }, (worktree) =>
+      verifyBranchWorktreeEvent(worktree, request, options),
+    )
     .with({ kind: 'pull-request' }, (pull) =>
       verifyPullRequestEvent(pull.directory, request, options),
     )
@@ -168,6 +181,19 @@ async function verifyBranchEvent(
   return isNew
     ? { ...EMPTY_SESSION_SCOPE, branches: [{ name: event.name, commonDir: checkout.commonDir }] }
     : EMPTY_SESSION_SCOPE;
+}
+
+async function verifyBranchWorktreeEvent(
+  event: Readonly<Extract<ScopeEvent, { kind: 'branch-worktree' }>>,
+  request: Readonly<ScopeRecordRequest>,
+  options: Readonly<ScopeRecordOptions>,
+): Promise<SessionScope> {
+  const checkout = await readCheckout(event.directory, options.env);
+
+  const path =
+    checkout === null ? null : await readBranchWorktree(checkout.commonDir, event.branch);
+
+  return path === null ? EMPTY_SESSION_SCOPE : verifyWorktreeEvent(path, request, options);
 }
 
 // The forge's clock and this machine's can disagree by this much.
