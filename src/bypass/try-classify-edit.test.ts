@@ -200,35 +200,64 @@ test('it sends a write to the file that a linked config.json leads to to Jev', a
 
 test.each([
   ['tools/hooks/pre-commit', { kind: 'jev', reason: 'target is a hook file' }],
-  ['tools/notes.md', { kind: 'bypass' }],
-])('it reads a write to %s while core.hooksPath names tools/hooks', async (path, expected) => {
+  ['checks/lint.sh', { kind: 'jev', reason: 'target is a hook file' }],
+  ['team.conf', { kind: 'jev', reason: 'target is git configuration' }],
+  ['tools/notes.md', { kind: 'bypass', target: expect.stringMatching(/tools\/notes\.md$/u) }],
+] as const)(
+  'it reads a write to %s while an included config names tools/hooks',
+  async (path, expected) => {
+    const ctx = await setupTest();
+
+    await mkdir(join(ctx.repo, 'tools/hooks'), { recursive: true });
+    await symlink('../../checks/lint.sh', join(ctx.repo, 'tools/hooks/commit-msg'));
+    await mkdir(join(ctx.repo, 'checks'));
+    await writeFile(join(ctx.repo, 'checks/lint.sh'), 'true\n');
+    await writeFile(join(ctx.repo, 'team.conf'), '[core]\n\thooksPath = tools/hooks\n');
+
+    await runGit(ctx.directory, readGitEnv(ctx.directory), [
+      '-C',
+      ctx.repo,
+      'config',
+      'include.path',
+      '../team.conf',
+    ]);
+
+    const classification = await tryClassifyEdit(
+      buildMockActionRequest({
+        cwd: ctx.repo,
+        toolName: 'Write',
+        toolInput: { file_path: path, content: 'text\n' },
+      }),
+      buildMockOwnedScope({ worktrees: [ctx.repo] }),
+      { host: buildMockHostEnvironment({ env: {}, home: ctx.directory }), config: {} },
+    );
+
+    expect(classification).toStrictEqual(expected);
+  },
+);
+
+test.each([
+  [
+    'a worktree config',
+    { file: '.git/config.worktree', text: '[core]\n\thooksPath = tools\n' },
+    {},
+  ],
+  ['a config the reader cannot parse', { file: '.git/config', text: '[core\n' }, {}],
+  [
+    'a hook command in the config',
+    { file: '.git/config', text: '[hook "a"]\n\tcommand = x\n' },
+    {},
+  ],
+  [
+    "another user's folder",
+    { file: '.git/config', text: '[core]\n\thooksPath = ~mate/hooks\n' },
+    {},
+  ],
+  ['settings in the environment', { file: 'notes.md', text: '' }, { GIT_CONFIG_COUNT: '1' }],
+])('it sends a write to Jev when the hooks come from %s', async (_label, seed, env) => {
   const ctx = await setupTest();
 
-  await runGit(ctx.directory, readGitEnv(ctx.directory), [
-    '-C',
-    ctx.repo,
-    'config',
-    'core.hooksPath',
-    'tools/hooks',
-  ]);
-
-  const classification = await tryClassifyEdit(
-    buildMockActionRequest({
-      cwd: ctx.repo,
-      toolName: 'Write',
-      toolInput: { file_path: path, content: 'text\n' },
-    }),
-    buildMockOwnedScope({ worktrees: [ctx.repo] }),
-    { host: buildMockHostEnvironment({ env: {}, home: ctx.directory }), config: {} },
-  );
-
-  expect(classification).toMatchObject(expected);
-});
-
-test('it sends a write to Jev when the config that names the hooks folder cannot be read', async () => {
-  const ctx = await setupTest();
-
-  await writeFile(join(ctx.repo, '.git/config.worktree'), '[core]\n\thooksPath = tools\n');
+  await writeFile(join(ctx.repo, seed.file), seed.text);
 
   const classification = await tryClassifyEdit(
     buildMockActionRequest({
@@ -237,11 +266,34 @@ test('it sends a write to Jev when the config that names the hooks folder cannot
       toolInput: { file_path: 'a.ts', content: 'text\n' },
     }),
     buildMockOwnedScope({ worktrees: [ctx.repo] }),
+    { host: buildMockHostEnvironment({ env, home: ctx.directory }), config: {} },
+  );
+
+  expect(classification).toStrictEqual({
+    kind: 'jev',
+    reason: 'the hooks of the checkout cannot be told',
+  });
+});
+
+test('it sends a write to the file that the Claude settings link to to Jev', async () => {
+  const ctx = await setupTest();
+
+  await mkdir(join(ctx.directory, '.claude'));
+  await writeFile(join(ctx.repo, 'claude.json'), '{}');
+  await symlink(join(ctx.repo, 'claude.json'), join(ctx.directory, '.claude/settings.json'));
+
+  const classification = await tryClassifyEdit(
+    buildMockActionRequest({
+      cwd: ctx.repo,
+      toolName: 'Write',
+      toolInput: { file_path: 'claude.json', content: '{}' },
+    }),
+    buildMockOwnedScope({ worktrees: [ctx.repo] }),
     { host: buildMockHostEnvironment({ env: {}, home: ctx.directory }), config: {} },
   );
 
   expect(classification).toStrictEqual({
     kind: 'jev',
-    reason: 'the hooks folder of the checkout cannot be read',
+    reason: 'target is auto-mode configuration or state',
   });
 });

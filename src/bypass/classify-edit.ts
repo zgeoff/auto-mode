@@ -99,7 +99,7 @@ function findWorktree(target: string, worktrees: readonly string[]): string | nu
 function isWithin(path: string, directory: string): boolean {
   const offset = relative(directory, path);
 
-  return offset !== '' && !offset.startsWith('..') && !offset.startsWith(sep);
+  return offset !== '' && offset.split(sep)[0] !== '..' && !offset.startsWith(sep);
 }
 
 const EXCLUDED_PATHS: readonly (readonly [string, string])[] = [
