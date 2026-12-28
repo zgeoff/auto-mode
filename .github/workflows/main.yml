@@ -31,12 +31,12 @@ jobs:
     permissions:
       contents: read
       actions: read # reads past runs to find the base
-    uses: zgeoff/tools/.github/workflows/pick-tests.yml@9b7b768809c92210d7d2fba383cab82abba41b84 # main
+    uses: zgeoff/tools/.github/workflows/pick-tests.yml@dd9d4d48abcaec71a21dd3f0ef8d81fed98d7cea # main
     with:
       only: ${{ inputs.tests }}
 
   checks:
-    uses: zgeoff/tools/.github/workflows/checks.yml@9b7b768809c92210d7d2fba383cab82abba41b84 # main
+    uses: zgeoff/tools/.github/workflows/checks.yml@dd9d4d48abcaec71a21dd3f0ef8d81fed98d7cea # main
 
   # Packs auto-mode with no credential, so its build never shares a runner with one. The publish
   # job sends this tarball, after it checks the digest.
@@ -84,7 +84,7 @@ jobs:
     permissions:
       contents: write
       pull-requests: write
-    uses: zgeoff/tools/.github/workflows/release-please.yml@9b7b768809c92210d7d2fba383cab82abba41b84 # main
+    uses: zgeoff/tools/.github/workflows/release-please.yml@dd9d4d48abcaec71a21dd3f0ef8d81fed98d7cea # main
     with:
       app-id: ${{ vars.RELEASE_APP_ID }}
       # a person merges the release PR, so one release can hold several breaking changes
@@ -111,7 +111,7 @@ jobs:
     permissions:
       contents: read
       id-token: write
-    uses: zgeoff/tools/.github/workflows/npm-publish.yml@9b7b768809c92210d7d2fba383cab82abba41b84 # main
+    uses: zgeoff/tools/.github/workflows/npm-publish.yml@dd9d4d48abcaec71a21dd3f0ef8d81fed98d7cea # main
     with:
       artifact: npm-tarballs
       packed: ${{ needs.pack.outputs.packed }}
