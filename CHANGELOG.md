@@ -1,5 +1,12 @@
 # Changelog
 
+## [4.0.11](https://github.com/zgeoff/auto-mode/compare/auto-mode-v4.0.10...auto-mode-v4.0.11) (2027-01-02)
+
+
+### Bug Fixes
+
+* **deps:** update js-yaml to fix a high advisory ([cd40b12](https://github.com/zgeoff/auto-mode/commit/cd40b127c0f998ce3bc19857bf4dc8f98ec56125))
+
 ## [4.0.10](https://github.com/zgeoff/auto-mode/compare/auto-mode-v4.0.9...auto-mode-v4.0.10) (2026-12-23)
 
 
